@@ -69,15 +69,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isEnglish = i18n.language.startsWith('en');
 
   const navLinks = [
-    { to: '/', label: t('nav.home', 'Trang Chủ'), icon: BookOpen },
-    { to: '/game-map', label: isEnglish ? 'Game Map' : 'Bản Đồ KHTN', icon: Compass, highlight: true },
-    { to: '/periodic-game', label: isEnglish ? 'Periodic Table' : 'Bảng Tuần Hoàn', icon: LayoutGrid },
-    { to: '/virtual-lab', label: t('nav.virtualLab', 'Phòng Lab Ảo'), icon: Atom },
-    { to: '/lab', label: t('nav.labs', 'Bài Thực Hành'), icon: FlaskConical },
-    { to: '/curriculum', label: isEnglish ? 'Curriculum 6-12' : 'Lộ Trình KHTN', icon: GraduationCap },
-    { to: '/practice', label: t('nav.practice', 'Luyện Tập & PTHH'), icon: Sparkles },
-    { to: '/teacher', label: t('nav.teacher', 'Cổng Giáo Viên'), icon: Users },
-    { to: '/pricing', label: t('nav.pricing', 'Gói Bản Quyền'), icon: Crown },
+    { to: '/virtual-lab', label: isEnglish ? 'Virtual Lab' : 'Phòng thí nghiệm', icon: Atom },
+    { to: '/lab', label: isEnglish ? 'Chemical Cabinet' : 'Tủ hóa chất', icon: FlaskConical },
+    { to: '/periodic-game', label: isEnglish ? 'Periodic Arena' : 'Đấu trường Bảng tuần hoàn', icon: LayoutGrid },
+    { to: '/teacher', label: isEnglish ? 'Teacher Corner' : 'Góc Giáo viên', icon: Users },
   ];
 
   const handleMemeClick = () => {
@@ -92,20 +87,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header
         className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-all duration-300 ${
           hasScrolled
-            ? 'bg-white/95 border-slate-200/90 shadow-sm'
-            : 'bg-white/85 border-slate-200/60 shadow-none'
+            ? 'bg-white/90 border-slate-200/90 shadow-sm'
+            : 'bg-white/75 border-slate-200/60 shadow-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
 
           {/* Brand Logo - LabVerse */}
-          <Link to="/" className="flex items-center">
+          <Link to="/" className="flex items-center flex-shrink-0">
             <LabVerseLogo
               variant="light"
-              size="md"
+              size="sm"
               showText={true}
-              showBadge={true}
-              subtitle={t('brandSubtitle', 'Nền Tảng Thực Nghiệm KHTN Số')}
+              showBadge={false}
             />
           </Link>
 
@@ -118,91 +112,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                    link.highlight
-                      ? isActive
-                        ? 'bg-cyan-600 text-white font-black shadow-md shadow-cyan-600/20'
-                        : 'bg-cyan-50 text-cyan-700 border border-cyan-200 hover:bg-cyan-100 shadow-sm'
-                      : isActive
-                      ? 'bg-slate-100 text-cyan-700 font-bold border border-slate-200'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                    isActive
+                      ? 'bg-cyan-50 text-cyan-700 font-bold border border-cyan-200'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${link.highlight && !isActive ? 'text-cyan-600' : ''}`} />
+                  <Icon className="w-3.5 h-3.5" />
                   <span>{link.label}</span>
-                  {link.highlight && !isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Actions & Switches */}
-          <div className="flex items-center space-x-2 sm:space-x-2.5">
-
-            {/* 24/7 AI Tutor Trigger Button */}
-            {onOpenAITutor && (
-              <button
-                onClick={onOpenAITutor}
-                className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white shadow-md shadow-cyan-600/20 hover:shadow-cyan-600/30 hover:scale-[1.02] active:scale-95 transition-all"
-                title="Mở Gia sư AI 24/7"
-              >
-                <BotMessageSquare className="w-3.5 h-3.5 text-cyan-100" />
-                <span>{t('nav.aiTutor', 'AI 24/7')}</span>
-                <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
-                </span>
-              </button>
-            )}
-
-            {/* Meme Mode */}
-            <button
-              onClick={handleMemeClick}
-              title={memeMode ? 'Tắt chế độ Meme' : 'Bật Meme Hóa Học'}
-              className={`hidden sm:flex items-center space-x-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                memeMode
-                  ? 'bg-amber-50 text-amber-800 border border-amber-300 shadow-sm'
-                  : 'bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 border border-slate-200 shadow-sm'
-              }`}
-            >
-              <Smile className={`w-3.5 h-3.5 ${memeMode ? 'text-amber-600 animate-bounce' : 'text-slate-400'}`} />
-              <span className="hidden md:inline">Meme</span>
-              <span className={`text-[9px] px-1 py-0.5 rounded font-mono ${memeMode ? 'bg-amber-500 text-white font-bold' : 'bg-slate-100 text-slate-500'}`}>
-                {memeMode ? 'ON' : 'OFF'}
-              </span>
-            </button>
-
-            {/* Tier Badge */}
-            <button
-              onClick={() => {
-                if (currentTier === 'standard') {
-                  onOpenUpgradeModal();
-                } else {
-                  onTierChange('standard');
-                  storageService.setTier('standard');
-                }
-              }}
-              className={`hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
-                currentTier === 'premium'
-                  ? 'bg-amber-50 text-amber-800 border border-amber-300 shadow-sm'
-                  : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-sm'
-              }`}
-              title="Nhấn để đổi gói Standard / Pro"
-            >
-              {currentTier === 'premium' ? (
-                <>
-                  <Crown className="w-3.5 h-3.5 text-amber-500" />
-                  <span className="font-bold text-amber-700">Pro 👑</span>
-                </>
-              ) : (
-                <>
-                  <GraduationCap className="w-3.5 h-3.5 text-cyan-600" />
-                  <span className="font-medium hidden md:inline text-slate-600">THPT 2018</span>
-                </>
-              )}
-            </button>
+          {/* Right Quick Grade Selector + Language */}
+          <div className="flex items-center space-x-2">
+            {/* Quick Grade Selector (Hóa 10 / 11 / 12) */}
+            <div className="hidden sm:flex items-center bg-slate-100/80 border border-slate-200/80 rounded-xl p-0.5">
+              {(['10', '11', '12'] as const).map((g) => {
+                const isGradeActive = location.pathname === '/lab' && location.search.includes(`grade=${g}`);
+                return (
+                  <Link
+                    key={g}
+                    to={`/lab?grade=${g}`}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                      isGradeActive
+                        ? 'bg-white text-cyan-700 shadow-sm'
+                        : 'text-slate-600 hover:text-cyan-700'
+                    }`}
+                  >
+                    {isEnglish ? `Gr ${g}` : `Hóa ${g}`}
+                  </Link>
+                );
+              })}
+            </div>
 
             {/* Language Switcher - Clean VI | EN toggle */}
             <button

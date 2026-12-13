@@ -1,6 +1,6 @@
 // src/pages/LabListPage.tsx
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { 
   FlaskConical, 
@@ -33,7 +33,18 @@ export const LabListPage: React.FC<LabListPageProps> = ({
   const isEn = i18n.language.startsWith('en');
   const currentLang = isEn ? 'en' : 'vi';
 
-  const [selectedGrade, setSelectedGrade] = useState<'all' | '10' | '11' | '12' | 'University'>('all');
+  const [searchParams] = useSearchParams();
+  const [selectedGrade, setSelectedGrade] = useState<'all' | '10' | '11' | '12' | 'University'>(() => {
+    const g = searchParams.get('grade');
+    return g === '10' || g === '11' || g === '12' || g === 'University' ? g : 'all';
+  });
+
+  useEffect(() => {
+    const g = searchParams.get('grade');
+    if (g === '10' || g === '11' || g === '12' || g === 'University') {
+      setSelectedGrade(g);
+    }
+  }, [searchParams]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedExpForGuide, setSelectedExpForGuide] = useState<ExperimentConfig | null>(null);
 

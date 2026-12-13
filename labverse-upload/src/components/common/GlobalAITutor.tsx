@@ -252,7 +252,7 @@ export const GlobalAITutor: React.FC<GlobalAITutorProps> = ({
       {/* Floating Trigger Widget at Bottom-Right */}
       <button
         onClick={onOpen}
-        className="fixed bottom-6 right-6 z-40 group flex items-center space-x-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:brightness-110 text-white p-3.5 sm:px-4 sm:py-3.5 rounded-full shadow-xl shadow-blue-500/25 border border-white/20 transition-all duration-300 hover:scale-105 active:scale-95 no-print"
+        className="fixed bottom-8 right-6 z-40 group flex items-center space-x-3 bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:brightness-110 text-white p-3.5 sm:px-4 sm:py-3 rounded-full shadow-xl shadow-blue-500/25 border border-white/20 transition-all duration-300 hover:scale-105 active:scale-95 no-print"
         title="Mở Gia sư Hóa học LabVerse AI 24/7"
       >
         <div className="relative">
