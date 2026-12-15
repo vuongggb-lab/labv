@@ -1,0 +1,665 @@
+// server/index.mjs
+// LabVerse Real Backend API: Auth, Classrooms, Digital Materials, Real Progress & Admin Access Logs
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
+const PORT = Number(process.env.PORT || 3001);
+const TOKEN_SECRET = process.env.LABVERSE_TOKEN_SECRET || 'labverse-gdpt2018-secret-key-change-in-prod';
+const ADMIN_USERNAME = process.env.LABVERSE_ADMIN_USER || 'admin';
+const ADMIN_DEFAULT_PASSWORD = process.env.LABVERSE_ADMIN_PASS || 'LabVerse@Admin2026';
+
+// Ensure data directory exists
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const [salt, key] = (storedHash || '').split(':');
+  if (!salt || !key) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
+}
+
+function signToken(payload) {
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [data, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(data).digest('base64url');
+  if (sig !== expected) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (payload.exp && Date.now() > payload.exp) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function createInitialDb() {
+  const now = new Date().toISOString();
+  return {
+    users: [
+      {
+        id: 'usr_admin_root',
+        username: ADMIN_USERNAME,
+        fullName: 'Quản trị viên LabVerse',
+        email: 'admin@labverse.local',
+        role: 'admin',
+        grade: '',
+        passwordHash: hashPassword(ADMIN_DEFAULT_PASSWORD),
+        createdAt: now,
+        lastActiveAt: now,
+        stats: {
+          completedExperiments: [],
+          totalQuestionsAnswered: 0,
+          correctAnswersCount: 0,
+          labRunsCount: 0,
+          xp: 0,
+          stageStars: {},
+        },
+      },
+    ],
+    classes: [],
+    materials: [],
+    assignments: [],
+    submissions: [],
+    accessLogs: [],
+  };
+}
+
+function loadDb() {
+  try {
+    if (!fs.existsSync(DB_FILE)) {
+      const init = createInitialDb();
+      fs.writeFileSync(DB_FILE, JSON.stringify(init, null, 2), 'utf8');
+      return init;
+    }
+    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      users: parsed.users || [],
+      classes: parsed.classes || [],
+      materials: parsed.materials || [],
+      assignments: parsed.assignments || [],
+      submissions: parsed.submissions || [],
+      accessLogs: parsed.accessLogs || [],
+    };
+  } catch (err) {
+    console.error('Failed to load db.json:', err);
+    return createInitialDb();
+  }
+}
+
+function saveDb(db) {
+  const tmp = `${DB_FILE}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
+  fs.renameSync(tmp, DB_FILE);
+}
+
+function sanitizeUser(u) {
+  const { passwordHash, ...safe } = u;
+  return safe;
+}
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length > 0) return fwd.split(',')[0].trim();
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function appendAccessLog(db, req, user, action, detail = '', page = '') {
+  const entry = {
+    id: `log_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+    timestamp: new Date().toISOString(),
+    userId: user ? user.id : 'guest',
+    username: user ? user.username : 'khach',
+    fullName: user ? user.fullName : 'Khách vãng lai',
+    role: user ? user.role : 'guest',
+    action,
+    detail,
+    page,
+    ip: getClientIp(req),
+    userAgent: (req.headers['user-agent'] || '').slice(0, 140),
+  };
+  db.accessLogs.unshift(entry);
+  if (db.accessLogs.length > 2000) {
+    db.accessLogs = db.accessLogs.slice(0, 2000);
+  }
+  return entry;
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  });
+  res.end(JSON.stringify(data));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > 2_000_000) {
+        reject(new Error('Payload too large'));
+      }
+    });
+    req.on('end', () => {
+      if (!body) return resolve({});
+      try {
+        resolve(JSON.parse(body));
+      } catch {
+        reject(new Error('Invalid JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function getAuthUser(req, db) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const payload = verifyToken(token);
+  if (!payload) return null;
+  return db.users.find((u) => u.id === payload.userId) || null;
+}
+
+function generateInviteCode(existingCodes) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  do {
+    code = 'LV';
+    for (let i = 0; i < 4; i++) {
+      code += chars[Math.floor(Math.random() * chars.length)];
+    }
+  } while (existingCodes.has(code));
+  return code;
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    });
+    return res.end();
+  }
+
+  const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+  const pathname = url.pathname;
+  const db = loadDb();
+
+  try {
+    // Health check
+    if (req.method === 'GET' && pathname === '/api/health') {
+      return sendJson(res, 200, { ok: true, time: new Date().toISOString() });
+    }
+
+    // Public real stats (NO fabricated numbers)
+    if (req.method === 'GET' && pathname === '/api/stats/public') {
+      const totalUsers = db.users.filter((u) => u.role !== 'admin').length;
+      const totalTeachers = db.users.filter((u) => u.role === 'teacher').length;
+      const totalStudents = db.users.filter((u) => u.role === 'student').length;
+      const totalLabRuns = db.users.reduce((sum, u) => sum + (u.stats?.labRunsCount || 0), 0);
+      const totalQuizAttempts = db.users.reduce((sum, u) => sum + (u.stats?.totalQuestionsAnswered || 0), 0);
+      return sendJson(res, 200, {
+        totalUsers,
+        totalTeachers,
+        totalStudents,
+        totalClasses: db.classes.length,
+        totalLabRuns,
+        totalQuizAttempts,
+      });
+    }
+
+    // Register
+    if (req.method === 'POST' && pathname === '/api/auth/register') {
+      const body = await readBody(req);
+      const username = String(body.username || '').trim().toLowerCase();
+      const password = String(body.password || '');
+      const fullName = String(body.fullName || '').trim();
+      const email = String(body.email || '').trim();
+      const role = body.role === 'teacher' ? 'teacher' : 'student';
+      const grade = String(body.grade || '').trim();
+
+      if (!username || username.length < 3 || !/^[a-z0-9_.-]+$/.test(username)) {
+        return sendJson(res, 400, { error: 'Tên đăng nhập phải có ít nhất 3 ký tự (chữ thường, số, _, ., -).' });
+      }
+      if (!password || password.length < 6) {
+        return sendJson(res, 400, { error: 'Mật khẩu phải có ít nhất 6 ký tự.' });
+      }
+      if (!fullName) {
+        return sendJson(res, 400, { error: 'Vui lòng nhập họ và tên.' });
+      }
+      if (db.users.some((u) => u.username === username)) {
+        return sendJson(res, 409, { error: 'Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.' });
+      }
+
+      const now = new Date().toISOString();
+      const newUser = {
+        id: `usr_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+        username,
+        fullName,
+        email,
+        role,
+        grade,
+        passwordHash: hashPassword(password),
+        createdAt: now,
+        lastActiveAt: now,
+        stats: {
+          completedExperiments: [],
+          totalQuestionsAnswered: 0,
+          correctAnswersCount: 0,
+          labRunsCount: 0,
+          xp: 0,
+          stageStars: {},
+        },
+      };
+
+      db.users.push(newUser);
+      appendAccessLog(db, req, newUser, 'REGISTER', `Đăng ký tài khoản mới (${role === 'teacher' ? 'Giáo viên' : 'Học sinh'})`, '/auth');
+      saveDb(db);
+
+      const token = signToken({ userId: newUser.id, role: newUser.role, exp: Date.now() + 7 * 86400_000 });
+      return sendJson(res, 201, { token, user: sanitizeUser(newUser) });
+    }
+
+    // Login
+    if (req.method === 'POST' && pathname === '/api/auth/login') {
+      const body = await readBody(req);
+      const username = String(body.username || '').trim().toLowerCase();
+      const password = String(body.password || '');
+
+      const user = db.users.find((u) => u.username === username);
+      if (!user || !verifyPassword(password, user.passwordHash)) {
+        appendAccessLog(db, req, null, 'LOGIN_FAILED', `Đăng nhập thất bại với tên "${username}"`, '/auth');
+        saveDb(db);
+        return sendJson(res, 401, { error: 'Sai tên đăng nhập hoặc mật khẩu.' });
+      }
+
+      user.lastActiveAt = new Date().toISOString();
+      appendAccessLog(db, req, user, 'LOGIN', `Đăng nhập thành công (${user.role})`, '/auth');
+      saveDb(db);
+
+      const token = signToken({ userId: user.id, role: user.role, exp: Date.now() + 7 * 86400_000 });
+      return sendJson(res, 200, { token, user: sanitizeUser(user) });
+    }
+
+    // Logout
+    if (req.method === 'POST' && pathname === '/api/auth/logout') {
+      const user = getAuthUser(req, db);
+      if (user) {
+        user.lastActiveAt = new Date().toISOString();
+        appendAccessLog(db, req, user, 'LOGOUT', 'Đăng xuất khỏi hệ thống', '/');
+        saveDb(db);
+      }
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // Current user
+    if (req.method === 'GET' && pathname === '/api/auth/me') {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Chưa đăng nhập.' });
+      user.lastActiveAt = new Date().toISOString();
+      saveDb(db);
+      return sendJson(res, 200, { user: sanitizeUser(user) });
+    }
+
+    // Update real user progress (experiments, quiz, game map, lab runs)
+    if (req.method === 'POST' && pathname === '/api/user/progress') {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Chưa đăng nhập.' });
+      const body = await readBody(req);
+      user.lastActiveAt = new Date().toISOString();
+      if (!user.stats) {
+        user.stats = { completedExperiments: [], totalQuestionsAnswered: 0, correctAnswersCount: 0, labRunsCount: 0, xp: 0, stageStars: {} };
+      }
+
+      if (body.completedExperimentId && !user.stats.completedExperiments.includes(body.completedExperimentId)) {
+        user.stats.completedExperiments.push(body.completedExperimentId);
+      }
+      if (body.incrementLabRuns) {
+        user.stats.labRunsCount = (user.stats.labRunsCount || 0) + 1;
+      }
+      if (typeof body.questionsDelta === 'number') {
+        user.stats.totalQuestionsAnswered = (user.stats.totalQuestionsAnswered || 0) + body.questionsDelta;
+      }
+      if (typeof body.correctDelta === 'number') {
+        user.stats.correctAnswersCount = (user.stats.correctAnswersCount || 0) + body.correctDelta;
+      }
+      if (typeof body.xpDelta === 'number') {
+        user.stats.xp = (user.stats.xp || 0) + body.xpDelta;
+      }
+      if (body.stageId && typeof body.stars === 'number') {
+        const prev = user.stats.stageStars?.[body.stageId] || 0;
+        user.stats.stageStars = { ...(user.stats.stageStars || {}), [body.stageId]: Math.max(prev, body.stars) };
+      }
+
+      saveDb(db);
+      return sendJson(res, 200, { user: sanitizeUser(user) });
+    }
+
+    // Log user activity / page visit
+    if (req.method === 'POST' && pathname === '/api/logs/event') {
+      const user = getAuthUser(req, db);
+      const body = await readBody(req);
+      const action = String(body.action || 'PAGE_VIEW').slice(0, 40);
+      const detail = String(body.detail || '').slice(0, 300);
+      const page = String(body.page || '').slice(0, 120);
+      if (user) {
+        user.lastActiveAt = new Date().toISOString();
+      }
+      appendAccessLog(db, req, user, action, detail, page);
+      saveDb(db);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // ADMIN ONLY: Get access logs
+    if (req.method === 'GET' && pathname === '/api/admin/logs') {
+      const user = getAuthUser(req, db);
+      if (!user || user.role !== 'admin') {
+        return sendJson(res, 403, { error: 'Chỉ tài khoản Quản trị viên (Admin) mới được phép xem nhật ký hệ thống.' });
+      }
+      const actionFilter = url.searchParams.get('action') || '';
+      const search = (url.searchParams.get('search') || '').toLowerCase();
+      const limit = Math.min(Number(url.searchParams.get('limit') || 200), 500);
+
+      let logs = db.accessLogs;
+      if (actionFilter && actionFilter !== 'ALL') {
+        logs = logs.filter((l) => l.action === actionFilter);
+      }
+      if (search) {
+        logs = logs.filter(
+          (l) =>
+            (l.username || '').toLowerCase().includes(search) ||
+            (l.fullName || '').toLowerCase().includes(search) ||
+            (l.detail || '').toLowerCase().includes(search) ||
+            (l.page || '').toLowerCase().includes(search)
+        );
+      }
+
+      return sendJson(res, 200, {
+        logs: logs.slice(0, limit),
+        totalLogs: db.accessLogs.length,
+        serverTime: new Date().toISOString(),
+      });
+    }
+
+    // ADMIN ONLY: List all registered users
+    if (req.method === 'GET' && pathname === '/api/admin/users') {
+      const user = getAuthUser(req, db);
+      if (!user || user.role !== 'admin') {
+        return sendJson(res, 403, { error: 'Chỉ Quản trị viên mới có quyền xem danh sách người dùng.' });
+      }
+      return sendJson(res, 200, {
+        users: db.users.map(sanitizeUser),
+      });
+    }
+
+    // CLASSROOMS: List classes for current user
+    if (req.method === 'GET' && pathname === '/api/classes') {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Vui lòng đăng nhập để xem lớp học.' });
+
+      let visibleClasses = [];
+      if (user.role === 'admin') {
+        visibleClasses = db.classes;
+      } else if (user.role === 'teacher') {
+        visibleClasses = db.classes.filter((c) => c.teacherId === user.id);
+      } else {
+        visibleClasses = db.classes.filter((c) => (c.studentIds || []).includes(user.id));
+      }
+
+      const enriched = visibleClasses.map((cls) => {
+        const teacher = db.users.find((u) => u.id === cls.teacherId);
+        const students = (cls.studentIds || [])
+          .map((sid) => db.users.find((u) => u.id === sid))
+          .filter(Boolean)
+          .map((s) => {
+            const sSubs = db.submissions.filter((sub) => sub.classId === cls.id && sub.studentId === s.id);
+            const graded = sSubs.filter((sub) => typeof sub.score === 'number');
+            const avgScore = graded.length > 0
+              ? Number((graded.reduce((acc, cur) => acc + cur.score, 0) / graded.length).toFixed(1))
+              : null;
+            return {
+              id: s.id,
+              username: s.username,
+              fullName: s.fullName,
+              grade: s.grade,
+              lastActiveAt: s.lastActiveAt,
+              completedLabsCount: s.stats?.completedExperiments?.length || 0,
+              labRunsCount: s.stats?.labRunsCount || 0,
+              submissionsCount: sSubs.length,
+              averageScore: avgScore,
+            };
+          });
+
+        const materials = db.materials.filter((m) => m.classId === cls.id);
+        const assignments = db.assignments
+          .filter((a) => a.classId === cls.id)
+          .map((a) => ({
+            ...a,
+            submissions: db.submissions.filter((sub) => sub.assignmentId === a.id),
+          }));
+
+        return {
+          ...cls,
+          teacherName: teacher ? teacher.fullName : 'Giáo viên',
+          students,
+          materials,
+          assignments,
+        };
+      });
+
+      return sendJson(res, 200, { classes: enriched });
+    }
+
+    // CLASSROOMS: Create class (Teacher or Admin)
+    if (req.method === 'POST' && pathname === '/api/classes') {
+      const user = getAuthUser(req, db);
+      if (!user || (user.role !== 'teacher' && user.role !== 'admin')) {
+        return sendJson(res, 403, { error: 'Chỉ tài khoản Giáo viên mới có thể tạo lớp học.' });
+      }
+      const body = await readBody(req);
+      const name = String(body.name || '').trim();
+      const grade = String(body.grade || '10').trim();
+      const description = String(body.description || '').trim();
+      if (!name) return sendJson(res, 400, { error: 'Vui lòng nhập tên lớp học.' });
+
+      const existingCodes = new Set(db.classes.map((c) => c.inviteCode));
+      const newClass = {
+        id: `cls_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
+        name,
+        grade,
+        description,
+        inviteCode: generateInviteCode(existingCodes),
+        teacherId: user.id,
+        studentIds: [],
+        createdAt: new Date().toISOString(),
+      };
+      db.classes.unshift(newClass);
+      appendAccessLog(db, req, user, 'CLASS_ACTION', `Tạo lớp học mới: ${name} (Mã: ${newClass.inviteCode})`, '/teacher');
+      saveDb(db);
+      return sendJson(res, 201, { classItem: newClass });
+    }
+
+    // CLASSROOMS: Join class by inviteCode (Student)
+    if (req.method === 'POST' && pathname === '/api/classes/join') {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Vui lòng đăng nhập để tham gia lớp học.' });
+      const body = await readBody(req);
+      const code = String(body.inviteCode || '').trim().toUpperCase();
+      const cls = db.classes.find((c) => c.inviteCode === code);
+      if (!cls) return sendJson(res, 404, { error: 'Không tìm thấy lớp học với mã mời này.' });
+      if (!cls.studentIds.includes(user.id)) {
+        cls.studentIds.push(user.id);
+        appendAccessLog(db, req, user, 'CLASS_ACTION', `Tham gia lớp học ${cls.name} (${code})`, '/teacher');
+        saveDb(db);
+      }
+      return sendJson(res, 200, { classItem: cls });
+    }
+
+    // MATERIALS: Add digital material to class (Teacher)
+    const matMatch = pathname.match(/^\/api\/classes\/([^/]+)\/materials$/);
+    if (req.method === 'POST' && matMatch) {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Chưa đăng nhập.' });
+      const classId = matMatch[1];
+      const cls = db.classes.find((c) => c.id === classId);
+      if (!cls) return sendJson(res, 404, { error: 'Không tìm thấy lớp học.' });
+      if (user.role !== 'admin' && cls.teacherId !== user.id) {
+        return sendJson(res, 403, { error: 'Bạn không phải giáo viên phụ trách lớp này.' });
+      }
+      const body = await readBody(req);
+      const title = String(body.title || '').trim();
+      const content = String(body.content || '').trim();
+      const type = String(body.type || 'document');
+      const linkUrl = String(body.linkUrl || '').trim();
+      if (!title) return sendJson(res, 400, { error: 'Vui lòng nhập tiêu đề học liệu.' });
+
+      const mat = {
+        id: `mat_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
+        classId,
+        authorId: user.id,
+        authorName: user.fullName,
+        title,
+        type,
+        content,
+        linkUrl,
+        createdAt: new Date().toISOString(),
+      };
+      db.materials.unshift(mat);
+      appendAccessLog(db, req, user, 'CLASS_ACTION', `Đăng học liệu "${title}" vào lớp ${cls.name}`, '/teacher');
+      saveDb(db);
+      return sendJson(res, 201, { material: mat });
+    }
+
+    // ASSIGNMENTS: Create assignment in class (Teacher)
+    const assignMatch = pathname.match(/^\/api\/classes\/([^/]+)\/assignments$/);
+    if (req.method === 'POST' && assignMatch) {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Chưa đăng nhập.' });
+      const classId = assignMatch[1];
+      const cls = db.classes.find((c) => c.id === classId);
+      if (!cls) return sendJson(res, 404, { error: 'Không tìm thấy lớp học.' });
+      if (user.role !== 'admin' && cls.teacherId !== user.id) {
+        return sendJson(res, 403, { error: 'Chỉ giáo viên lớp mới có quyền giao bài.' });
+      }
+      const body = await readBody(req);
+      const title = String(body.title || '').trim();
+      const description = String(body.description || '').trim();
+      const dueDate = String(body.dueDate || '').trim();
+      if (!title) return sendJson(res, 400, { error: 'Vui lòng nhập tên bài tập.' });
+
+      const assignment = {
+        id: `asg_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
+        classId,
+        teacherId: user.id,
+        title,
+        description,
+        dueDate,
+        createdAt: new Date().toISOString(),
+      };
+      db.assignments.unshift(assignment);
+      appendAccessLog(db, req, user, 'CLASS_ACTION', `Giao bài tập "${title}" cho lớp ${cls.name}`, '/teacher');
+      saveDb(db);
+      return sendJson(res, 201, { assignment });
+    }
+
+    // SUBMISSIONS: Student submits assignment
+    const subMatch = pathname.match(/^\/api\/assignments\/([^/]+)\/submit$/);
+    if (req.method === 'POST' && subMatch) {
+      const user = getAuthUser(req, db);
+      if (!user) return sendJson(res, 401, { error: 'Vui lòng đăng nhập để nộp bài.' });
+      const assignmentId = subMatch[1];
+      const assignment = db.assignments.find((a) => a.id === assignmentId);
+      if (!assignment) return sendJson(res, 404, { error: 'Không tìm thấy bài tập.' });
+
+      const body = await readBody(req);
+      const answerText = String(body.answerText || '').trim();
+      if (!answerText) return sendJson(res, 400, { error: 'Vui lòng nhập nội dung bài làm.' });
+
+      const existingIdx = db.submissions.findIndex(
+        (s) => s.assignmentId === assignmentId && s.studentId === user.id
+      );
+      const submission = {
+        id: existingIdx >= 0 ? db.submissions[existingIdx].id : `sub_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
+        assignmentId,
+        classId: assignment.classId,
+        studentId: user.id,
+        studentName: user.fullName,
+        studentUsername: user.username,
+        answerText,
+        score: existingIdx >= 0 ? db.submissions[existingIdx].score : null,
+        teacherFeedback: existingIdx >= 0 ? db.submissions[existingIdx].teacherFeedback : '',
+        submittedAt: new Date().toISOString(),
+      };
+      if (existingIdx >= 0) {
+        db.submissions[existingIdx] = submission;
+      } else {
+        db.submissions.unshift(submission);
+      }
+
+      appendAccessLog(db, req, user, 'QUIZ_SUBMIT', `Nộp bài "${assignment.title}"`, '/teacher');
+      saveDb(db);
+      return sendJson(res, 200, { submission });
+    }
+
+    // SUBMISSIONS: Teacher grades submission
+    const gradeMatch = pathname.match(/^\/api\/submissions\/([^/]+)\/grade$/);
+    if (req.method === 'POST' && gradeMatch) {
+      const user = getAuthUser(req, db);
+      if (!user || (user.role !== 'teacher' && user.role !== 'admin')) {
+        return sendJson(res, 403, { error: 'Chỉ giáo viên mới có quyền chấm điểm.' });
+      }
+      const submissionId = gradeMatch[1];
+      const sub = db.submissions.find((s) => s.id === submissionId);
+      if (!sub) return sendJson(res, 404, { error: 'Không tìm thấy bài nộp.' });
+
+      const body = await readBody(req);
+      const score = Number(body.score);
+      if (Number.isNaN(score) || score < 0 || score > 10) {
+        return sendJson(res, 400, { error: 'Điểm số phải từ 0 đến 10.' });
+      }
+      sub.score = score;
+      sub.teacherFeedback = String(body.teacherFeedback || '').trim();
+      sub.gradedAt = new Date().toISOString();
+      appendAccessLog(db, req, user, 'CLASS_ACTION', `Chấm điểm ${score}/10 cho ${sub.studentName}`, '/teacher');
+      saveDb(db);
+      return sendJson(res, 200, { submission: sub });
+    }
+
+    return sendJson(res, 404, { error: 'API endpoint not found' });
+  } catch (err) {
+    console.error('Server error:', err);
+    return sendJson(res, 500, { error: 'Lỗi máy chủ nội bộ.' });
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`LabVerse API server running on http://localhost:${PORT}`);
+});

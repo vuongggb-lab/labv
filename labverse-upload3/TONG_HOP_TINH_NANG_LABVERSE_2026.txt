@@ -1,0 +1,85 @@
+================================================================================
+TỔNG HỢP TOÀN BỘ TÍNH NĂNG & KIẾN TRÚC NỀN TẢNG LABVERSE (CẬP NHẬT 2026)
+================================================================================
+
+1. TỔNG QUAN CÔNG NGHỆ (TECH STACK)
+--------------------------------------------------------------------------------
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons, Zustand (quản lý trạng thái Lab 3D), i18next (hỗ trợ Tiếng Việt chuẩn danh pháp IUPAC & Tiếng Anh).
+- Đồ họa 3D: Three.js, @react-three/fiber, @react-three/drei (OrbitControls xoay 360°, MeshPhysicalMaterial thủy tinh trong suốt).
+- Backend API: Node.js HTTP server (server/index.mjs) lưu trữ dữ liệu thực tế tại server/data/db.json, xác thực mật khẩu bằng scrypt + token HMAC-SHA256.
+- Trí tuệ nhân tạo (AI): Google Gemini API (model gemini-3.5-flash-lite) dùng chung cho cả Trợ lý AI trong Lab 3D và Gia sư AI 24/7 toàn trang.
+
+2. CÁC PHÂN KHU & TRANG CHỨC NĂNG CHÍNH TRÊN WEB
+--------------------------------------------------------------------------------
+[A] Trang Chủ (/) - src/pages/HomePage.tsx
+- Giao diện nền xanh dịu mắt, bố cục hiện đại:
+  + Khu vực Hero kèm mô hình Bình cầu thí nghiệm SVG/CSS có animation sóng chất lỏng, bọt khí bay lên và 2 vòng quỹ đạo electron (HeroFlaskVisual.tsx).
+  + 4 thẻ truy cập nhanh: Tra cứu kiến thức (/lectures), Giải bài tập nhanh (/practice), Bản đồ KHTN (/game-map), Trợ lý giải đáp 24/7 (/lab-3d).
+  + Khung Xem trước phản ứng trực quan (Phức [Cu(NH3)4]2+, Glucose + Cu(OH)2, Xà phòng hóa).
+  + Danh mục thí nghiệm theo tab (Phổ biến, Thí nghiệm mới, Ôn thi THPT) và bảng thống kê số liệu thật 100% từ cơ sở dữ liệu (tài khoản thật, lớp học, lượt thực hành, số bài thí nghiệm).
+
+[B] Hệ thống Tài khoản & Bảo mật (/auth) - src/pages/AuthPage.tsx
+- Đăng ký & Đăng nhập tài khoản Học sinh / Sinh viên hoặc Giáo viên.
+- Không bắt buộc email trường học (dùng email cá nhân bất kỳ hoặc bỏ trống).
+- Hỗ trợ chọn khối lớp từ Lớp 6 -> Lớp 12 và khối Đại học.
+- Tự động yêu cầu đăng ký/đăng nhập (RequireLabAuth) khi người dùng mở Phòng Lab 3D hoặc Danh mục thí nghiệm.
+
+[C] Nhật ký Ra / Vào Hệ thống dành riêng cho Admin (/admin/logs) - src/pages/AdminLogPage.tsx
+- Chỉ tài khoản Quản trị viên (role: admin) mới nhìn thấy trên thanh menu và truy cập được.
+- Tự động ghi nhận theo thời gian thực (làm mới mỗi 5 giây): Đăng nhập, Đăng xuất, Đăng ký mới, Đăng nhập lỗi, Truy cập trang, Tương tác lớp học, Nộp bài.
+- Hỗ trợ tìm kiếm, lọc theo loại hành động, xem danh sách tài khoản đã đăng ký và xuất file CSV.
+
+[D] Quản lý Lớp học & Học liệu số thực tế (/teacher) - src/pages/TeacherPage.tsx
+- Dữ liệu thật 100% giữa Giáo viên và Học sinh (không dùng số liệu giả):
+  + Giáo viên: Tạo lớp (tự sinh mã mời dạng LVxxxx), đăng học liệu số, giao bài tập, xem danh sách học sinh thật trong lớp, chấm điểm (0-10) và ghi nhận xét.
+  + Học sinh: Nhập mã mời để tham gia lớp, xem học liệu, nộp bài trực tiếp và xem điểm/nhận xét từ giáo viên.
+
+[E] Hệ thống Bài giảng Online chuẩn GDPT 2018 (/lectures) - src/components/Lectures/OnlineLecturesModule.tsx
+- Bố cục 3 cột (tự động thích ứng trên điện thoại dọc & ngang):
+  + Cột trái (Cây chương trình): THCS (KHTN 8, KHTN 9), THPT (Hóa 10, Hóa 11, Hóa 12) và khối Đại học (Hóa Đại cương & Nhiệt động học, Hóa Phân tích & Phức chất). Hiển thị dấu tích xanh hoàn thành và thanh tiến độ thực tế.
+  + Cột giữa: Khung trình phát bài giảng (đang chờ dữ liệu giảng viên tải lên, không dùng tên giả) + 3 tab: Tóm tắt kiến thức trọng tâm, PTHH & Hiện tượng, Bài tập vận dụng nhanh (Đúng/Sai & Trả lời ngắn).
+  + Cột phải: Nút "Mở trong Phòng Lab 3D" nạp sẵn hóa chất của bài học vào Lab 3D.
+- Bổ sung đầy đủ chuyên đề: Nhóm Halogen, Nitrogen - Sulfur, Điện phân, Kim loại IA/IIA & Nước cứng, Phức chất, Vô cơ, Hữu cơ (Hydrocarbon, Alcohol - Phenol, Aldehyde, Ester - Chất béo, Carbohydrate, Amine - Protein, Polymer) và Bảng tra cứu màu kết tủa, dung dịch ion, chất khí, mẹo phân biệt.
+
+[F] Phòng Thí Nghiệm Ảo 3D (/lab-3d) - src/pages/Lab3DPage.tsx
+- Hợp nhất thành 1 Phòng Lab 3D duy nhất (đường dẫn cũ /virtual-lab, /sandbox tự động chuyển về /lab-3d).
+- Giao diện 3 khu vực linh hoạt:
+  + Có thanh kéo thay đổi bề rộng (col-resize) và nút thu gọn/mở rộng cho cả Kho Hóa Chất (trái) và Trợ Lý AI (phải).
+  + Trên điện thoại (dọc & ngang): có thanh chuyển nhanh 3 vùng (Hóa chất / Bàn Lab 3D / Trợ lý AI).
+- Bàn thí nghiệm 3D (LabScene3D.tsx):
+  + Mặc định 1 cốc thủy tinh trên bàn, có nút "+ Thêm cốc", "Để cốc rỗng", "Bỏ cốc", và nút "Trang chủ" thoát khỏi Lab.
+  + 7 loại dụng cụ 3D trong suốt (opacity 0.08): Cốc đong (250 mL), Bình tam giác (250 mL), Ống nghiệm (50 mL), Ống đong chia vạch (100 mL), Bình định mức cổ dài (250 mL), Bình cầu đáy tròn (250 mL), Chén nung / Đĩa thủy tinh (60 mL).
+  + Animation rót chất lỏng qua Phễu thủy tinh & Đũa thủy tinh dẫn dòng giữa các cốc.
+  + Đèn cồn 3D đặt trên mặt bàn, tự động nhấc cốc lên cao trên Kiềng 3 chân + Kẹp sắt giữ thân bình; đổi màu ngọn lửa theo kim loại nhóm IA/IIA (Li+ đỏ tía, Na+ vàng tươi, K+ tím nhạt, Ca2+ đỏ cam, Ba2+ lục hơi vàng).
+  + Hệ thống điện phân 3D kèm 2 điện cực (-) / (+) cho CuSO4, NaCl, H2O.
+  + Phân biệt 3 hình dạng chất rắn: Bột (đống mịn), Viên (hạt tròn), Lá/Thanh (thanh kim loại).
+  + 4 cấp độ animation phản ứng: Nhẹ (đổi màu, kết tủa rơi lắng đáy, tráng bạc Ag), Sủi bọt vừa (↑ H2, CO2, SO2, NO2 bay lên khỏi miệng cốc kèm nhãn), Mãnh liệt (tia lửa, khói), Cháy nổ dữ dội (quả cầu lửa, sóng xung kích, 36 tia lửa văng tung tóe, rung lắc cốc khi thả Na/K lượng lớn).
+  + Hiệu ứng dấu chữ thập (X) dưới đáy cốc cho phản ứng tốc độ Na2S2O3 + H2SO4.
+  + Âm thanh phòng thí nghiệm (nhỏ giọt, sủi bọt khí, chuông thành công, còi cảnh báo nguy hiểm) kèm nút Bật/Tắt tiếng.
+  + Nhãn tên cốc & kết tủa tự động mờ dần khi zoom camera lại gần.
+- Kho Hóa Chất chuẩn IUPAC (ChemicalInventoryPanel.tsx & virtualLabData.ts):
+  + Đầy đủ 50+ hóa chất phân loại theo tab (Tất cả, Dung môi, Acid, Base, Muối, Rắn/KL, Hữu cơ, Chỉ thị, Dụng cụ), nút bấm nhanh "+ Nước cất (H2O - 50 mL)".
+  + Có đầy đủ dạng Rắn và dạng Lỏng cho các chất phổ biến: Đường Saccharose (rắn & dd), Glucose (rắn & dd), NaOH (rắn & dd), CuSO4 (rắn & dd), NaCl (rắn & dd), Phenol (rắn & dd), cùng các Acid đặc (H2SO4 đặc 98%, HNO3 đặc 68%, HCl đặc 12M).
+  + Hiển thị icon cảnh báo an toàn trên từng thẻ hóa chất (Cháy, Nổ/Nguy hiểm nước, Độc hại, Acid ăn mòn, Kiềm mạnh, Oxi hóa mạnh, Hữu cơ).
+- Chế độ Kép (Lab3DHud.tsx & lab3DStore.ts):
+  + Tự thao tác (Sandbox): Tùy chỉnh khối lượng m (g), dạng bột/viên/lá, thể tích V (mL), nồng độ CM (M); thử que đóm khí (O2, H2, CO2); khuấy từ; cảnh báo an toàn khi rót nước vào H2SO4 đặc hoặc cho Na quá lớn.
+  + Thí nghiệm mẫu (Auto-Guided): Quy trình đầy đủ nhiều bước (lấy chất -> tác nhân -> khuấy/đun/điện phân -> quan sát kết quả), thanh tiến độ %, nút Phát tự động / Tạm dừng / Bước trước / Bước tiếp theo / Chạy lại từ đầu.
+
+[G] Danh mục Thí nghiệm (/lab) - src/pages/LabListPage.tsx
+- Gồm 25+ bài thí nghiệm chuẩn Lớp 10, 11, 12 và Đại học (trong đó có Xà phòng hóa, Ester hóa, Điện phân CuSO4/NaCl, H2SO4 đặc + Đường Saccharose, Cu + HNO3 đặc, Phức đỏ máu Fe3+ + KSCN, [CuCl4]2-, Lưỡng tính Al(OH)3, Thử lửa IA/IIA, Biuret, Tráng bạc Tollens, Hồ tinh bột + Iodine, Phenol + Br2, NH4Cl + NaOH, FeCl3 + NaOH, CuO + H2SO4...).
+- Bấm "Vào Làm 3D" mở thẳng /lab-3d?preset=... kèm hướng dẫn từng bước.
+
+[H] Trợ lý AI đồng nhất (Gemini 3.5 Flash Lite)
+- Lab3DAIChatbox.tsx (bên phải Lab 3D): Tự động giải thích ngay khi phản ứng vừa xảy ra, đọc ngữ cảnh bình đang chọn, trả lời câu hỏi tự do qua Google Gemini API.
+- GlobalAITutor.tsx (Gia sư AI 24/7 ở các trang ngoài): Dùng chung hàm askSocraticTutor và API Key Gemini từ .env.
+
+[I] Bản đồ KHTN (/game-map) & Đấu trường Bảng tuần hoàn (/periodic-game) & Luyện tập (/practice)
+- Bản đồ KHTN (AdventureMap.tsx & adventureChallenges.ts): Bắt đầu từ 0 XP, mở khóa tuần tự từng chặng qua bộ câu hỏi chuẩn GDPT 2018 (đã xóa toàn bộ số liệu XP/chuỗi ngày giả), lưu tiến độ thật và hộp ôn tập Leitner thật.
+- Đấu trường Bảng tuần hoàn (PeriodicTableGame.tsx): Ôn tập 20 nguyên tố đầu và bảng tuần hoàn theo tên IUPAC.
+
+================================================================================
+3. CÁCH CHẠY CỤC BỘ TRÊN MÁY
+================================================================================
+- Terminal 1 (Backend API): npm run server  (chạy ở cổng 3001)
+- Terminal 2 (Frontend Web): npm run dev    (chạy ở cổng 5173)
+================================================================================
