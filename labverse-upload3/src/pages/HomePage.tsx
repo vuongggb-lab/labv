@@ -97,7 +97,7 @@ export const HomePage: React.FC = () => {
 
             <div className="flex items-center space-x-3.5">
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-blue-100 shadow-md flex items-center justify-center shrink-0">
-                <LabVerseIcon size={44} />
+                <LabVerseIcon className="w-11 h-11" />
               </div>
               <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900">
                 Lab<span className="text-blue-600">Verse</span>

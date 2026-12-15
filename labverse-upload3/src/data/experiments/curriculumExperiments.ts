@@ -19,7 +19,7 @@ const makeExp = (cfg: {
   subtitle: { vi: cfg.subtitleVi, en: cfg.subtitleVi },
   grade: cfg.grade,
   curriculumTopic: { vi: cfg.topicVi, en: cfg.topicVi },
-  difficulty: cfg.difficulty,
+  difficulty: cfg.difficulty === 'Beginner' ? 'Basic' : cfg.difficulty,
   durationMinutes: 10,
   isPremium: false,
   safetyLevel: cfg.safetyLevel || 'safe',
