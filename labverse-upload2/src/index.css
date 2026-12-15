@@ -1,0 +1,717 @@
+/* Google Fonts import for premium typography */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 6 182 212; /* cyan-500 */
+    --color-accent: 99 102 241; /* indigo-500 */
+    --bg-main: #f8fafc; /* slate-50 light */
+    --bg-secondary: #f1f5f9; /* slate-100 */
+    --surface: #ffffff;
+    --surface-card: #ffffff;
+    --text-primary: #0f172a; /* slate-900 */
+    --text-secondary: #475569; /* slate-600 */
+    --text-muted: #94a3b8; /* slate-400 */
+    --border-color: #e2e8f0; /* slate-200 */
+    --glow-primary: rgba(6, 182, 212, 0.12);
+    --glow-accent: rgba(99, 102, 241, 0.1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ========================================
+   GLASS PANEL & CARD SYSTEM (Light Theme)
+   ======================================== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow:
+    0 4px 24px 0 rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.08);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(6, 182, 212, 0.5);
+  box-shadow:
+    0 8px 24px -4px rgba(6, 182, 212, 0.12),
+    0 4px 12px -4px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   SCROLLBAR - Light Theme
+   ======================================== */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #06b6d4;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ========================================
+   LAB SURFACE TEXTURES (Light Studio)
+   ======================================== */
+.lab-bench-surface {
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(6, 182, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: inset 0 2px 8px 0 rgba(0, 0, 0, 0.04);
+}
+
+.lab-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ========================================
+   SUBTLE GLOW EFFECTS
+   ======================================== */
+.glow-cyan {
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.15);
+}
+
+.glow-cyan-lg {
+  box-shadow: 0 0 28px rgba(6, 182, 212, 0.2);
+}
+
+.glow-orange {
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.15);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.15);
+}
+
+.glow-indigo {
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.15);
+}
+
+/* ========================================
+   HERO SECTION - Gradient Mesh Background (Light)
+   ======================================== */
+.hero-gradient-mesh {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-gradient-mesh::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -10%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(6, 182, 212, 0.08) 0%, transparent 70%);
+  animation: meshFloat1 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hero-gradient-mesh::after {
+  content: '';
+  position: absolute;
+  bottom: -15%;
+  right: -10%;
+  width: 55%;
+  height: 55%;
+  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+  animation: meshFloat2 15s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes meshFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(8%, 5%) scale(1.05); }
+  66% { transform: translate(-3%, -4%) scale(0.97); }
+}
+
+@keyframes meshFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-6%, 4%) scale(1.04); }
+}
+
+/* ========================================
+   FLOATING MOLECULE ANIMATION (Hero section)
+   ======================================== */
+@keyframes moleculeFloat {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  25% { transform: translateY(-18px) rotate(45deg); opacity: 0.8; }
+  50% { transform: translateY(-30px) rotate(90deg); opacity: 0.5; }
+  75% { transform: translateY(-15px) rotate(135deg); opacity: 0.7; }
+  100% { transform: translateY(0) rotate(180deg); opacity: 0.6; }
+}
+
+.animate-molecule-float {
+  animation: moleculeFloat var(--duration, 8s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* ========================================
+   ENTRANCE ANIMATIONS
+   ======================================== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Staggered delay helpers */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-700 { animation-delay: 700ms; }
+
+/* ========================================
+   BUNSEN FLAME ANIMATIONS
+   ======================================== */
+@keyframes flameFlicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1) skewX(0deg);
+  }
+  25% {
+    transform: scaleY(1.08) scaleX(0.95) skewX(1deg);
+  }
+  50% {
+    transform: scaleY(0.96) scaleX(1.04) skewX(-1.5deg);
+  }
+  75% {
+    transform: scaleY(1.04) scaleX(0.98) skewX(0.8deg);
+  }
+}
+
+@keyframes flameInnerCone {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scaleY(1.1) scaleX(0.92);
+    opacity: 1;
+  }
+}
+
+.animate-flame-outer {
+  animation: flameFlicker 0.4s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+
+.animate-flame-inner {
+  animation: flameInnerCone 0.25s infinite ease-in-out;
+  transform-origin: bottom center;
+}
+
+/* ========================================
+   BUBBLES RISING IN GLASSWARE
+   ======================================== */
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-95px) translateX(var(--drift-x, 4px)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-bubble-rise {
+  animation: bubbleRise var(--duration, 1.4s) infinite ease-out;
+}
+
+/* ========================================
+   STEAM & VAPOR PUFF
+   ======================================== */
+@keyframes steamPuff {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-85px) scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-steam {
+  animation: steamPuff 2.2s infinite ease-out;
+}
+
+/* ========================================
+   STIRRER VORTEX SPIN
+   ======================================== */
+@keyframes vortexSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animate-vortex {
+  animation: vortexSpin 0.3s linear infinite;
+}
+
+/* ========================================
+   LIQUID SURFACE WAVE
+   ======================================== */
+@keyframes liquidWave {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.008);
+  }
+}
+
+.animate-wave {
+  animation: liquidWave 2.8s ease-in-out infinite;
+}
+
+/* ========================================
+   GOLDEN RAIN SHIMMER (PbI₂)
+   ======================================== */
+@keyframes shimmerGold {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(234, 179, 8, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(234, 179, 8, 0.8));
+  }
+}
+
+.animate-golden-rain {
+  animation: shimmerGold 1.6s ease-in-out infinite;
+}
+
+/* ========================================
+   SUBTLE PULSE RING (for CTA buttons)
+   ======================================== */
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(2, 132, 199, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ========================================
+   GENTLE SPIN (for atom icon in hero)
+   ======================================== */
+@keyframes gentleSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-gentle-spin {
+  animation: gentleSpin 20s linear infinite;
+}
+
+/* ========================================
+   TYPING CURSOR BLINK
+   ======================================== */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-cursor-blink {
+  animation: cursorBlink 0.85s ease-in-out infinite;
+}
+
+/* ========================================
+   CARD HOVER LIFT - Premium Micro Animation
+   ======================================== */
+.card-hover-lift {
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 40px -12px rgba(15, 23, 42, 0.08),
+    0 8px 20px -8px rgba(15, 23, 42, 0.04);
+}
+
+/* ========================================
+   GRADIENT TEXT EFFECT
+   ======================================== */
+.gradient-text-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 40%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-warm {
+  background: linear-gradient(135deg, #ea580c 0%, #dc2626 50%, #c026d3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ========================================
+   FEATURE ICON CONTAINER
+   ======================================== */
+.feature-icon {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.feature-icon::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(79, 70, 229, 0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.feature-icon:hover::after {
+  opacity: 1;
+}
+
+/* ========================================
+   COUNTER / STAT ANIMATION
+   ======================================== */
+@keyframes countPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.animate-count-pulse {
+  animation: countPulse 0.4s ease-out;
+}
+
+/* ========================================
+   TOOLTIP UTILITY
+   ======================================== */
+.tooltip-trigger {
+  position: relative;
+}
+
+.tooltip-trigger::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 50;
+}
+
+.tooltip-trigger:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ========================================
+   MOBILE RESPONSIVE HELPERS
+   ======================================== */
+@media (max-width: 640px) {
+  .hero-gradient-mesh::before,
+  .hero-gradient-mesh::after {
+    width: 80%;
+    height: 40%;
+  }
+}
+
+/* ========================================
+   PRINT STYLES for Lab Reports
+   ======================================== */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .glass-panel,
+  .glass-card {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+  }
+}
+
+/* ========================================
+   LABVERSE LIGHT LAB STYLING & ANIMATIONS
+   ======================================== */
+.labverse-stage-bg {
+  background: radial-gradient(ellipse at 50% 35%, #f8fafc 0%, #f1f5f9 45%, #e2e8f0 100%);
+  position: relative;
+}
+
+.labverse-neon-border {
+  border: 1px solid rgba(14, 165, 233, 0.4);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.08), inset 0 0 10px rgba(6, 182, 212, 0.03);
+}
+
+.labverse-glow-teal {
+  box-shadow: 0 0 16px rgba(13, 148, 136, 0.2);
+}
+
+.labverse-glow-blue {
+  box-shadow: 0 0 16px rgba(2, 132, 199, 0.2);
+}
+
+.labverse-glow-amber {
+  box-shadow: 0 0 12px rgba(217, 119, 6, 0.25);
+}
+
+/* Bunsen Flame Realistic Dynamic Animation */
+@keyframes flameFlickerCore {
+  0%, 100% {
+    transform: scale(1) translateY(0) skewX(0deg);
+    opacity: 0.95;
+  }
+  25% {
+    transform: scale(1.04, 1.08) translateY(-2px) skewX(0.8deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.97, 0.95) translateY(1px) skewX(-0.6deg);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scale(1.02, 1.05) translateY(-1px) skewX(0.4deg);
+    opacity: 0.98;
+  }
+}
+
+@keyframes flameAuraPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.animate-flame-core {
+  animation: flameFlickerCore 0.35s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+.animate-flame-aura {
+  animation: flameAuraPulse 0.5s ease-in-out infinite alternate;
+}
+
+/* Water Vapor Steam Drift */
+@keyframes steamWisp1 {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7) translateX(0);
+  }
+  30% {
+    opacity: 0.55;
+    transform: translateY(-25px) scale(1) translateX(6px);
+  }
+  70% {
+    opacity: 0.35;
+    transform: translateY(-60px) scale(1.3) translateX(-8px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-90px) scale(1.7) translateX(12px);
+  }
+}
+
+@keyframes steamWisp2 {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6) translateX(0);
+  }
+  40% {
+    opacity: 0.5;
+    transform: translateY(-30px) scale(1.1) translateX(-8px);
+  }
+  80% {
+    opacity: 0.25;
+    transform: translateY(-70px) scale(1.4) translateX(10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-105px) scale(1.8) translateX(-5px);
+  }
+}
+
+.animate-steam-1 {
+  animation: steamWisp1 3.2s ease-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamWisp2 2.8s ease-out infinite 1.2s;
+}
+
+.animate-steam-3 {
+  animation: steamWisp1 3.6s ease-out infinite 2s;
+}
+
+/* Digital LCD Glow */
+.digital-lcd-text {
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.8), 0 0 20px rgba(16, 185, 129, 0.5);
+}
+
+.digital-temp-badge {
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+}
+

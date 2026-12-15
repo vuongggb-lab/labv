@@ -1,0 +1,272 @@
+================================================================================
+                    BẢN TỔNG QUAN SẢN PHẨM TOÀN DIỆN
+      LABVERSE - NỀN TẢNG THỰC NGHIỆM KHOA HỌC TỰ NHIÊN ẢO & GAMIFICATION 6-12
+                  (Chuẩn Chương trình Giáo dục Phổ thông 2018)
+                           Phiên bản cập nhật: 11/2026
+================================================================================
+
+1. GIỚI THIỆU TỔNG QUAN (EXECUTIVE SUMMARY)
+--------------------------------------------------------------------------------
+- Tên sản phẩm: LabVerse (Nền tảng Phòng Thí Nghiệm Ảo KHTN 6-12 & Đấu Trường Khoa Học)
+- Lĩnh vực: Công nghệ Giáo dục (EdTech), STEM/STEAM, Khoa học Tự nhiên (Hóa học, Vật lý, Sinh học)
+- Đối tượng phục vụ:
+  + Học sinh THCS & THPT (Lớp 6 đến Lớp 12, độ tuổi 11 - 18) trên toàn quốc.
+  + Giáo viên giảng dạy bộ môn Khoa học tự nhiên (KHTN), Hóa học, Vật lý, Sinh học.
+  + Tổ chuyên môn, ban giám hiệu các trường THCS/THPT, trung tâm STEM và phụ huynh học sinh.
+- Khẩu hiệu (Slogan): "Biến phòng thí nghiệm khoa học thành đấu trường khám phá trực quan, an toàn và đầy cảm hứng."
+- Định vị sản phẩm: Nền tảng thực nghiệm khoa học ảo kết hợp trò chơi hóa (Gamification) toàn diện đầu tiên tại Việt Nam bám sát 100% Chương trình GDPT 2018 (3 bộ sách giáo khoa: Kết nối tri thức, Cánh diều, Chân trời sáng tạo).
+
+--------------------------------------------------------------------------------
+2. BỐI CẢNH THỰC TIỄN, VẤN ĐỀ & SỨ MỆNH GIẢI QUYẾT
+--------------------------------------------------------------------------------
+2.1. Thực trạng & Khó khăn tại các trường phổ thông:
+- Thiếu hụt phòng thí nghiệm & cơ sở vật chất: Rất nhiều trường học (đặc biệt vùng xa hoặc trường công lập quy mô lớn) thiếu phòng thực hành đạt chuẩn, dụng cụ thủy tinh dễ vỡ, hóa chất nhanh hết hạn và kinh phí vật tư tiêu hao đắt đỏ.
+- Nguy cơ an toàn học đường: Nhiều phản ứng trọng tâm thi cử chứa nguy cơ cháy nổ, ăn mòn hoặc sinh khí độc (như phản ứng kim loại kiềm Natri với nước, nước clo Cl2, nước brom Br2, axit đặc H2SO4, HNO3, khí độc SO2...). Giáo viên thường chỉ dám làm biểu diễn hoặc cho học sinh xem video thụ động.
+- Rào cản lý thuyết trừu tượng: Học sinh học vẹt phương trình mà không hiểu bản chất vi mô (sự trao đổi electron, liên kết ion, sự tạo phức chất, hiệu ứng Tyndall của dung dịch keo).
+- Trách nhiệm đổi mới của Chương trình GDPT 2018: Yêu cầu chuyển hóa căn bản từ "truyền thụ kiến thức một chiều" sang "đánh giá năng lực thực hành, tư duy thực nghiệm và giải quyết vấn đề thực tế".
+
+2.2. Giải pháp đột phá từ LabVerse:
+- 100% An toàn & Không giới hạn: Học sinh thoải mái thử sai, pha trộn các chất, đun nóng, quan sát phản ứng mãnh liệt mà không có bất kỳ rủi ro cháy nổ hay ngộ độc nào.
+- Luôn sẵn sàng hóa chất & dụng cụ: Toàn bộ 47+ hóa chất chuẩn GDPT 2018 và dụng cụ phòng lab (cốc đun, ống nghiệm, bình tam giác, đèn Bunsen, máy khuấy từ, bút đo pH, nhiệt kế điện tử...) luôn có sẵn, tinh khiết và nạp tức thì chỉ với 1 click.
+- Hướng dẫn từng bước & Lưu ý chi tiết: Mọi bài thí nghiệm đều có hướng dẫn từng bước kèm lý do sư phạm "Vì sao" và bảng quy tắc an toàn.
+- Trò chơi hóa (Gamification) truyền cảm hứng: Biến các bài học thành chuỗi thử thách hấp dẫn, nhận điểm kinh nghiệm XP, mở khóa huy hiệu và phiêu lưu trên bản đồ tri thức.
+
+--------------------------------------------------------------------------------
+3. NGUYÊN TẮC BẤT BIẾN & GIÁ TRỊ CỐT LÕI (CORE PRINCIPLES)
+--------------------------------------------------------------------------------
+3.1. Tính chính xác khoa học là tôn chỉ số 1:
+- Tuyệt đối không hư cấu hoặc làm sai lệch hiện tượng hóa - lý: Màu sắc dung dịch, trạng thái kết tủa, tốc độ sinh bọt khí, sự biến thiên nhiệt độ và pH được tính toán theo mô hình động học và nhiệt động học chân thực.
+- Danh pháp chuẩn quốc tế IUPAC: Toàn bộ hóa chất sử dụng danh pháp IUPAC tiếng Anh theo quy định GDPT 2018 kèm tên gọi tiếng Việt quen thuộc (Ví dụ: sodium thiosulfate / natri thiosunfat, chlorine water / nước clo, glycerol / glixerol, aniline / anilin...).
+- Phương trình phản ứng chuẩn mực: Cân bằng chính xác cả số nguyên tử và điện tích, biểu thị rõ trạng thái chất (aq, s, l, g) và dấu mũi tên kết tủa (↓), bay hơi (↑).
+
+3.2. Phương pháp sư phạm tích cực & Nhân văn:
+- Tiếp cận từ Vĩ mô đến Vi mô: Học sinh quan sát hiện tượng thực tế (đổi màu, kết tủa) -> tiếp cận cơ chế vi mô (ion, electron, liên kết) -> viết và cân bằng phương trình hóa học.
+- Khuyến khích tư duy phản biện (Socratic): Gia sư AI không giải bài thay học sinh mà đóng vai trò người thầy đặt câu hỏi gợi mở, giúp người học tự khám phá và ghi nhớ sâu sắc bản chất khoa học.
+- Môi trường không phán xét: Học sinh được phép làm lại nhiều lần, có gợi ý 3 tầng (nhẹ -> chi tiết -> giải thích nguyên nhân), không có cơ chế phạt điểm tiêu cực.
+
+--------------------------------------------------------------------------------
+4. DANH MỤC 7 THÍ NGHIỆM TIÊU BIỂU CHƯƠNG TRÌNH THPT (GDPT 2018)
+--------------------------------------------------------------------------------
+LabVerse đã phát triển hoàn chỉnh 7 bài thí nghiệm trọng tâm bậc THPT (Lớp 10, 11, 12) với hướng dẫn chi tiết từng bước, lưu ý an toàn và động cơ mô phỏng tương ứng:
+
+4.1. Thí nghiệm 1 (Hóa học 10): Nghiên cứu Tốc độ phản ứng hóa học (Thí nghiệm Dấu thập)
+- Hóa chất: Dung dịch Natri thiosunfat (Na2S2O3 0.1M), Axit Sunfuric (H2SO4 1M), Nước cất.
+- Phương trình: Na2S2O3 + H2SO4 ⟶ Na2SO4 + S↓ (vàng đục che dấu thập) + SO2↑ + H2O
+- Ý nghĩa sư phạm: Khảo sát ảnh hưởng của nồng độ chất phản ứng đến tốc độ phản ứng. Lưu huỳnh nguyên tố (S) dạng hạt keo phân tán làm dung dịch chuyển vàng đục dần cho đến khi che khuất hoàn toàn dấu chữ thập dưới đáy cốc.
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn 30 mL Na2S2O3 0.1M vào cốc đun 250mL; nút 1-click nạp nhanh 20 mL H2SO4; mô phỏng đục dần theo thời gian thực.
+
+4.2. Thí nghiệm 2 (Hóa học 10): So sánh Tính oxi hóa của nhóm Halogen (Nước Clo đẩy Brom)
+- Hóa chất: Dung dịch Natri bromua (NaBr 0.5M), Nước clo bão hòa (Cl2).
+- Phương trình: Cl2 + 2NaBr ⟶ 2NaCl + Br2 (dung dịch hóa vàng cam rực rỡ)
+- Ý nghĩa sư phạm: Khẳng định quy luật biến đổi tính chất nhóm Halogen (Nhóm VIIA): Tính oxi hóa của Clo mạnh hơn Brom (Cl2 > Br2), Clo đẩy ion Br- thành đơn chất Brom màu vàng cam hổ phách.
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn 30 mL NaBr không màu vào ống nghiệm; nút 1-click thêm 25 mL nước clo Cl2; dung dịch lập tức chuyển sang sắc vàng cam rực rỡ.
+
+4.3. Thí nghiệm 3 (Hóa học 11): Phản ứng tạo Phức chất Đồng - Amoniac [Cu(NH3)4]2+
+- Hóa chất: Dung dịch Đồng(II) sunfat (CuSO4 0.5M), Dung dịch Amoniac (NH3 1M).
+- Phương trình:
+  + Giai đoạn 1: CuSO4 + 2NH3 + 2H2O ⟶ Cu(OH)2↓ (xanh lam nhạt) + (NH4)2SO4
+  + Giai đoạn 2: Cu(OH)2 + 4NH3 ⟶ [Cu(NH3)4](OH)2 (dung dịch phức chất xanh lam thẫm / sapphire)
+- Ý nghĩa sư phạm: Bài thực hành kinh điển chuyên đề Phức chất lớp 11 mới. Quan sát sự chuyển pha ngoạn mục từ kết tủa lam nhạt hòa tan thành phức chất tan màu xanh thẫm.
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn 30 mL CuSO4 vào bình tam giác; nút 1-click thêm NH3 phân đợt để quan sát trọn vẹn cả 2 giai đoạn tạo và tan kết tủa.
+
+4.4. Thí nghiệm 4 (Hóa học 11): Tính chất của Ancol đa chức có nhóm -OH liền kề (Glixerol + Cu(OH)2)
+- Hóa chất: Glixerol (C3H5(OH)3), Đồng(II) sunfat (CuSO4), Natri hidroxit (NaOH 1M).
+- Phương trình: 2C3H5(OH)3 + Cu(OH)2 ⟶ [C3H5(OH)2O]2Cu (xanh lam thẫm) + 2H2O
+- Ý nghĩa sư phạm: Thuốc thử đặc trưng nhận biết polyalcohol có các nhóm hydroxy liền kề (như glycerol, ethylene glycol) phân biệt với ancol đơn chức (ethanol).
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn hỗn hợp Cu(OH)2 tươi; nút 1-click nhỏ 10 mL Glixerol; kết tủa tan thành dung dịch phức đồng-glixerol xanh lam thẫm.
+
+4.5. Thí nghiệm 5 (Hóa học 12): Tính chất của Glucose tác dụng với Cu(OH)2 (Nhiệt độ thường & Đun nóng)
+- Hóa chất: Dung dịch Glucose 1% (C6H12O6), CuSO4, NaOH 1M, Đèn cồn Bunsen.
+- Phương trình:
+  + Ở nhiệt độ phòng: Tạo phức đồng-glucose màu xanh lam thẫm (do có nhiều nhóm -OH kề nhau).
+  + Khi đun nóng (>= 65°C): CH2OH[CHOH]4CHO + 2Cu(OH)2 + NaOH ⟶ CH2OH[CHOH]4COONa + Cu2O↓ (đỏ gạch) + 3H2O
+- Ý nghĩa sư phạm: Chứng minh cấu trúc phân tử glucose vừa có tính chất của ancol đa chức, vừa có tính chất của anđehit đơn chức.
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn thuốc thử Cu(OH)2; nút 1-click thêm 20 mL Glucose; bật đèn cồn đun sôi và quan sát dung dịch chuyển sang màu đỏ gạch của đồng(I) oxit Cu2O.
+
+4.6. Thí nghiệm 6 (Hóa học 12): Phản ứng thế ở nhân thơm của Anilin tác dụng Nước Brom
+- Hóa chất: Anilin tinh khiết (C6H5NH2), Nước brom bão hòa (Br2).
+- Phương trình: C6H5NH2 + 3Br2 ⟶ C6H2Br3NH2↓ (2,4,6-tribromoanilin kết tủa trắng) + 3HBr
+- Ý nghĩa sư phạm: Ảnh hưởng qua lại giữa nhóm amino (-NH2) làm tăng mật độ electron ở các vị trí ortho và para của vòng benzen, khiến anilin phản ứng thế brom cực kỳ dễ dàng ở điều kiện thường mà không cần xúc tác.
+- Sẵn sàng trong phòng lab: Tự động nạp sẵn 5 mL Anilin; nút 1-click thêm 15 mL nước brom Br2; dung dịch mất màu vàng của brom và xuất hiện kết tủa trắng bông mịn đặc trưng.
+
+4.7. Thí nghiệm 7 (Hóa học 12): Hiện tượng Ăn mòn điện hóa học (Pin Fe - Cu trong dung dịch Axit)
+- Dụng cụ & Hóa chất: Đinh sắt (Fe), Dây đồng (Cu) hoặc CuSO4, Axit sunfuric loãng (H2SO4 1M).
+- Cơ chế:
+  + Cực âm (anot - Fe): Fe ⟶ Fe2+ + 2e (Sắt bị ăn mòn điện hóa)
+  + Cực dương (catot - Cu): 2H+ + 2e ⟶ H2↑ (Bọt khí hiđro thoát ra ồ ạt ở bề mặt dây đồng)
+- Ý nghĩa sư phạm: Minh họa sinh động cơ chế ăn mòn điện hóa pin galvanic: Khi sắt tiếp xúc với đồng trong chất điện ly, sắt bị ăn mòn với tốc độ tăng vọt, bọt khí H2 chuyển sang thoát ra chủ yếu trên thanh Cu.
+- Sẵn sàng trong phòng lab: Nạp sẵn thanh Fe và dung dịch H2SO4; nút 1-click cắm dây Cu tạo cặp pin điện hóa; bọt khí H2 sủi bọt cuồn cuộn với âm thanh bọt khí thời gian thực.
+
+--------------------------------------------------------------------------------
+5. CÁC TÍNH NĂNG VÀ PHÂN HỆ NỔI BẬT CỦA LABVERSE
+--------------------------------------------------------------------------------
+
+5.1. BÀN THỰC NGHIỆM ẢO TƯƠNG TÁC CAO CẤP (VIRTUAL LAB WORKSPACE)
+- Chế độ Studio Hiện Đại (Futuristic Studio) & Bàn Cổ Điển (Classic Workbench):
+  + Tự do chuyển đổi 1-click giữa không gian phòng lab số tương lai và bàn thực nghiệm tiêu chuẩn.
+- Thanh Banner Trạng Thái Thí Nghiệm (Active Experiment Status Banner):
+  + Nằm cố định trên đầu bàn lab: Hiển thị tên bài đang làm, badge khối lớp, phương trình phản ứng trọng tâm.
+  + Cụm nút thao tác nhanh: [🔄 Đặt lại bài] (khôi phục hóa chất ban đầu), [📋 Hướng dẫn & Lưu ý] (mở quy trình chi tiết), [✨ Đổi bài khác] (mở danh mục thí nghiệm).
+- Trạm Hóa Chất Thông Minh (Chemical Reagents Station - Zone 2):
+  + Mục ghim ưu tiên: "HÓA CHẤT BÀI THỰC HÀNH NÀY": Tự động trích xuất các hóa chất cần thiết cho bài đang chọn, trang bị nút 1-click nạp nhanh chuẩn liều lượng (ví dụ: `+ 30 mL Na₂S₂O₃`, `+ 20 mL H₂SO₄`).
+  + Mục "HÓA CHẤT THPT (10 - 12)": Khay 15 hóa chất tiêu biểu của chương trình phổ thông.
+  + Bộ điều khiển định lượng (Dosage Controller): Nhập chính xác số gam (g) cho chất rắn hoặc mililit (mL) cho dung dịch, kèm các nút liều nhanh [1, 2, 5, 10, 25, 50].
+  + Các ngăn Axit, Bazơ, Muối, Kim loại (Na, Mg, Al, Zn, Fe, Cu) và Chỉ thị màu (Quỳ tím, Phenolphthalein, Vạn năng).
+- Tủ Hóa Chất Toàn Năng (Universal Chemical Cabinet - 47+ Hóa chất):
+  + Modal tìm kiếm toàn diện theo công thức hóa học hoặc tên tiếng Việt / tiếng Anh.
+  + Bộ lọc danh mục thông minh: Tất Cả (47), ⭐ Trọng Tâm THPT (15), Axit, Bazơ, Muối, Kim Loại & Rắn, Hữu Cơ, Chỉ Thị.
+  + Nạp chất tức thì kèm phản hồi trực quan và âm thanh giọt rơi / bọt sủi chân thực.
+- Cụm Thiết Bị Đo Đạc Điện Tử (Live Telemetry):
+  + Bút đo pH điện tử thời gian thực: Cập nhật chỉ số pH từ 0.0 đến 14.0, tự động phân loại môi trường (Axit mạnh, Axit yếu, Trung tính, Kiềm yếu, Kiềm mạnh).
+  + Nhiệt kế kỹ thuật số: Theo dõi sự tăng/giảm nhiệt độ khi tỏa nhiệt, thu nhiệt hoặc khi đun đèn Bunsen / bếp điện.
+  + Cân phân tích chuẩn xác đến 0.1g và thước đo thể tích chất lỏng.
+- Dụng cụ hỗ trợ phong phú:
+  + Đèn cồn Bunsen (ngọn lửa xanh không khói / ngọn lửa vàng).
+  + Bếp điện gia nhiệt kỹ thuật số (tùy chỉnh nhiệt độ mong muốn).
+  + Máy khuấy từ tự động (Magnetic Stirrer) và đũa thủy tinh khuấy đều.
+  + Kẹp gắp kim loại, bình tia nước cất, que đốm thử khí (O2 bùng cháy, H2 nổ bop, CO2 tắt).
+  + Cốc điện phân dung dịch chuyên dụng (Electrolysis Cell) kèm nguồn DC, dây nối và 2 điện cực than chì/đồng.
+
+5.2. HỆ THỐNG HƯỚNG DẪN TỪNG BƯỚC & LƯU Ý AN TOÀN (EXPERIMENT GUIDE SYSTEM)
+- Tích hợp cửa sổ hướng dẫn đa năng (Experiment Guide Modal) gồm 3 tab chuyên sâu:
+  1. Tab "📋 Hướng Dẫn Cách Làm (Từng Bước)":
+     - Trình bày mạch lạc từng thao tác theo đúng quy chuẩn thực hành GDPT 2018.
+     - Mỗi bước đều có phần "💡 Bản chất khoa học & Vì sao (Why)": Giải thích nguyên nhân tại sao phải làm thao tác đó, học sinh hiểu bản chất thay vì làm theo máy móc.
+  2. Tab "⚠️ Các Lưu Ý Khi Làm & Quy Tắc An Toàn":
+     - Cảnh báo các nguy cơ rủi ro cao (bỏng axit, khí độc, dung dịch trào sôi).
+     - Quy tắc an toàn: Đeo kính bảo hộ, găng tay, kẹp ống nghiệm ở 1/3 từ miệng xuống, hướng miệng ống nghiệm về phía không có người.
+     - Hướng dẫn sơ cứu tức thời: Rửa dưới vòi nước chảy khi dính hóa chất, xử lý dung dịch tràn bằng cát hoặc NaHCO3.
+  3. Tab "🎯 Mục Tiêu Đạt Được & Dụng Cụ, Hóa Chất":
+     - Khung năng lực cần đạt theo chuẩn chương trình GDPT 2018.
+     - Bảng kê đầy đủ hóa chất, nồng độ (M) và dụng cụ cần dùng.
+
+5.3. BẢN ĐỒ PHIÊU LƯU KHOA HỌC DẠNG GAME (ADVENTURE GAMIFICATION MAP)
+- 4 Vùng đất tri thức (Adventure Zones):
+  + Vùng 1: Thung Lũng Chuyển Động & Năng Lượng (Vật Lý 6 - 9)
+  + Vùng 2: Đảo Nguyên Tử & Liên Kết Hóa Học (Hóa Học 7 - 8)
+  + Vùng 3: Vương Quốc Tế Bào & Hệ Sinh Thái (Sinh Học 6 - 8)
+  + Vùng 4: Đấu Trường Phản Ứng & Cân Bằng pH (Hóa Học 8 - 12)
+- Hệ thống vinh danh 16 Huy hiệu thành tích (Collectible Badges):
+  + Bậc Thầy Chuẩn Độ, Thợ Săn Electron, Nhà Giả Kim Trẻ, Vệ Binh An Toàn Phòng Lab, Bác Học Đa Tài...
+- Hộp thẻ ghi nhớ ngắt quãng Leitner 5 ngăn (Spaced Repetition System):
+  + Áp dụng thuật toán ghi nhớ theo chu kỳ Ebbinghaus, củng cố các định nghĩa khó quên lâu dài.
+
+5.4. ĐẤU TRƯỜNG BẢNG TUẦN HOÀN (PERIODIC TABLE GAME)
+- 4 Chế độ chơi thử thách:
+  1. Đoán Nguyên Tố Bí Ẩn (Element Guesser): Tìm ra nguyên tố dựa trên dữ liệu chu kỳ, nhóm, tính chất đặc trưng.
+  2. Ghép Nhóm Nguyên Tố (Group Matching): Phân biệt kim loại kiềm, kiềm thổ, halogen, khí hiếm.
+  3. Xếp Ô Tuần Hoàn Kéo Thả (Drag & Drop): Lắp ráp 20 nguyên tố đầu tiên vào đúng vị trí ô.
+  4. Thử Thách Tốc Độ 60 Giây (Time Attack): Thi phản xạ ghi nhớ ký hiệu và nguyên tử khối.
+- Bộ tra cứu nguyên tố tương tác (Element Inspector): Cung cấp thông số IUPAC, cấu hình electron, số hiệu nguyên tử, nguyên tử khối chuẩn SGK và hình ảnh ứng dụng đời sống.
+
+5.5. CÂY LỘ TRÌNH KHOA HỌC TỰ NHIÊN 6 - 12 (CURRICULUM ROADMAP)
+- Toàn bộ mạch kiến thức GDPT 2018 phân bổ chi tiết theo 7 khối lớp:
+  + Lớp 6: Mở đầu KHTN, Đo lường, Tế bào, Lực & Năng lượng, Trái Đất.
+  + Lớp 7: Nguyên tử, Bảng tuần hoàn, Âm thanh, Ánh sáng, Trao đổi chất & Năng lượng.
+  + Lớp 8: Phản ứng hóa học, Định luật bảo toàn khối lượng, Axit - Bazơ - Muối - pH, Áp suất, Điện học, Cơ thể người.
+  + Lớp 9: Kim loại & Phi kim, Hợp chất hữu cơ cơ bản, Khúc xạ ánh sáng, Điện từ học, Di truyền & Biến dị.
+  + Lớp 10: Cấu tạo nguyên tử, Liên kết hóa học, Phản ứng Oxi hóa - khử, Năng lượng hóa học, Tốc độ phản ứng.
+  + Lớp 11: Cân bằng hóa học, Cân bằng dung dịch nước (pH, chuẩn độ), Nitrogen - Sulfur, Hóa học hữu cơ & Hydrocarbon.
+  + Lớp 12: Ester - Lipid, Carbohydrate, Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide), Polymer, Pin điện & Điện phân, Kim loại chuyển tiếp dãy thứ nhất.
+
+5.6. CÔNG CỤ LUYỆN TẬP & MÔ PHỎNG KHTN ĐA MÔN (HÓA - LÝ - SINH)
+- Bộ cân bằng PTHH tự động: Nhập phương trình tùy ý, bảng ma trận đối chiếu nguyên tử hai vế và hướng dẫn sửa sai tức thì.
+- Mô phỏng Vật lý KHTN (`PhysicsSimulatorModule.tsx` + `physicsEngine.ts`):
+  + Mặt phẳng nghiêng & Ma sát: Tương tác góc nghiêng, khối lượng, hệ số ma sát nghỉ/trượt kèm biểu diễn vector lực (FBD) và chứng minh gia tốc độc lập với khối lượng.
+  + Mạch điện một chiều & Định luật Ohm: Mắc nối tiếp / song song R1-R2-R3, tính toán Rtđ, cường độ dòng điện I và công suất P từng nhánh.
+  + Động học Ném ngang & Rơi tự do: Mô phỏng quỹ đạo parabol theo thời gian thực, tính thời gian rơi, tầm ném xa và vận tốc chạm đất.
+- Mô phỏng Sinh học KHTN (`BiologySimulatorModule.tsx` + `biologyEngine.ts`):
+  + Quang hợp & Định luật giới hạn Liebig: Điều chỉnh cường độ sáng (lux), nồng độ CO2 (ppm) và nhiệt độ để quan sát tốc độ bọt khí O2 thoát ra và phát hiện yếu tố đang kìm hãm.
+  + Co nguyên sinh tế bào thực vật (Thẩm thấu Osmosis): Quan sát trực quan dưới kính hiển vi 400x khi tế bào ở trong môi trường nhược trương, đẳng trương và ưu trương.
+  + Lai di truyền Mendel & Định luật số lớn: Mô phỏng gieo hạt F2 (Aa x Aa) với kích thước mẫu tùy biến (10 -> 1000) để kiểm chứng sự hội tụ về tỉ lệ 3 : 1.
+- Hệ thống 12+ câu hỏi trắc nghiệm Socratic có gợi ý tư duy nhiều tầng.
+
+5.7. NHẬN DIỆN THƯƠNG HIỆU ĐẶC TRƯNG (LABVERSE SIGNATURE LOGO)
+- Logo SVG đa phân giải sắc nét (`LabVerseLogo.tsx`, `public/favicon.svg`, `public/logo-labverse.svg`) kết hợp:
+  + Khung lục giác phân tử (Hexagonal Benzene Crest): Tượng trưng cho Hóa học chuẩn xác.
+  + Bình tam giác phát quang đa sắc & bọt khí phản ứng: Đại diện thực nghiệm sống động.
+  + Vành quỹ đạo nguyên tử Vật lý & hạt electron: Kết nối đa môn KHTN.
+  + Ngôi sao tri thức 4 cánh (AI Sparkle): Đại diện Gia sư AI Socratic 24/7.
+
+5.8. BẢNG ĐIỀU KHIỂN DÀNH CHO GIÁO VIÊN (TEACHER DASHBOARD)
+- Theo dõi tiến độ học tập, thời gian làm thí nghiệm ảo và tỷ lệ hoàn thành bài tập của học sinh.
+- Phân tích biểu đồ các quan niệm sai lầm phổ biến nhất trong lớp học.
+- Hỗ trợ giao nhiệm vụ thực hành và xem báo cáo thí nghiệm trực tuyến.
+
+5.8. GIA SƯ AI SOCRATIC 24/7 (AI LAB TUTOR)
+- Tích hợp khung chat thông minh với Gia sư AI được huấn luyện theo phương pháp Socratic.
+- Tự động nhận biết bài thí nghiệm và hóa chất đang có trong bình để đưa ra phản hồi chính xác.
+- Tự động phát hiện phản ứng mới và báo cáo ngay phương trình, hiện tượng kết tủa, khí thoát ra vào khung chat.
+
+--------------------------------------------------------------------------------
+6. KIẾN TRÚC KỸ THUẬT & ĐỘNG CƠ MÔ PHỎNG (TECHNICAL ARCHITECTURE)
+--------------------------------------------------------------------------------
+6.1. Ngăn xếp Công nghệ Hiện đại (Modern Tech Stack):
+- Frontend Framework: React 18 (Single Page Application - SPA).
+- Ngôn ngữ: TypeScript (Strict Type Safety, 100% không lỗi biên dịch).
+- Công cụ đóng gói & Build: Vite 5 (Thời gian khởi động mili-giây, Hot Module Replacement siêu tốc).
+- Định kiểu giao diện: Tailwind CSS (Giao diện sáng công thái học, tối ưu tương phản WCAG AA, hoàn toàn responsive từ máy tính đến điện thoại/máy tính bảng).
+- Thư viện biểu tượng: Lucide React (Đồng bộ, hiện đại, sắc nét).
+- Đa ngôn ngữ: i18next (Tiếng Việt mặc định, sẵn sàng mở rộng tiếng Anh).
+
+6.2. Động cơ Mô phỏng Vật lý & Hóa học (Virtual Lab Simulation Engine):
+- Mô hình tính toán động học và nhiệt động lực học trong file `virtualLabEngine.ts`:
+  + Tự động tính toán pH dựa trên nồng độ ion H+ và OH- trong dung dịch.
+  + Tính toán độ tan, cân bằng tạo kết tủa (Cu(OH)2, S, AgCl, BaSO4, Fe(OH)3, Cu2O, 2,4,6-tribromoanilin...).
+  + Tính toán tốc độ thoát bọt khí và thể tích khí sinh ra (H2, CO2, SO2, Cl2, O2).
+  + Mô phỏng chính xác màu sắc dung dịch apparentLiquidColor (xanh lam ngọc, xanh sapphire, vàng cam hổ phách, đỏ gạch, vàng đục keo...).
+  + Tích hợp định luật Faraday cho cốc điện phân dung dịch CuSO4 và NaCl có màng ngăn.
+- Hệ thống âm thanh tương tác Web Audio API:
+  + Âm thanh giọt nước rơi, bọt khí sủi tăm, ngọn lửa đèn cồn, âm chuông hoàn thành và thông báo phản ứng.
+
+--------------------------------------------------------------------------------
+7. ĐÁNH GIÁ TÍNH ỨNG DỤNG THỰC TIỄN & GIÁ TRỊ GIÁO DỤC
+--------------------------------------------------------------------------------
+7.1. Đối với Học sinh:
+- Xóa bỏ nỗi sợ hãi môn Hóa học: Biến các công thức trừu tượng thành trải nghiệm thị giác sống động, có thể cầm nắm, pha trộn và quan sát.
+- Học tập chủ động: Học sinh tự mình khám phá nguyên nhân, không còn học vẹt theo lý thuyết suông.
+- Động lực học tập bền bỉ: Cơ chế nhận XP, thẻ huy hiệu và bản đồ game kích thích tinh thần chinh phục.
+
+7.2. Đối với Giáo viên & Nhà trường:
+- Tiết kiệm 90% chi phí hóa chất tiêu hao và dụng cụ phòng lab bị vỡ hàng năm.
+- An toàn tuyệt đối: Không lo cháy nổ, không lo hóa chất độc hại ảnh hưởng sức khỏe học sinh và giáo viên.
+- Công cụ giảng dạy trực quan trên lớp: Giáo viên có thể chiếu trực tiếp web lên màn hình tương tác / máy chiếu để giảng bài, đặt câu hỏi tình huống cho học sinh tương tác ngay tại lớp.
+- Phù hợp hoàn hảo cho việc học tập kết hợp (Blended Learning) và ôn thi THPT Quốc gia / Đánh giá năng lực.
+
+--------------------------------------------------------------------------------
+8. HƯỚNG DẪN TRUY CẬP & CÁC ĐƯỜNG DẪN ĐIỀU HƯỚNG (SITE MAP)
+--------------------------------------------------------------------------------
+- Yêu cầu hệ thống: Trình duyệt web hiện đại (Google Chrome, Microsoft Edge, Firefox, Safari).
+- Lệnh chạy máy chủ xem trước (Preview Server):
+  + Lệnh build: npm run build
+  + Lệnh chạy: node node_modules/vite/bin/vite.js preview --port 5173 --host
+- Các đường dẫn chính:
+  + Trang chủ:                               http://localhost:5173/
+  + Danh mục thí nghiệm LabVerse:             http://localhost:5173/lab
+  + Phòng thí nghiệm ảo (Virtual Lab):        http://localhost:5173/virtual-lab
+  + Thí nghiệm Tốc độ phản ứng Na2S2O3:       http://localhost:5173/virtual-lab?preset=thpt_speed_thiosulfate
+  + Thí nghiệm Nước clo đẩy brom:             http://localhost:5173/virtual-lab?preset=thpt_halogen_displacement
+  + Thí nghiệm Phức đồng amoniac:             http://localhost:5173/virtual-lab?preset=thpt_copper_ammonia_complex
+  + Thí nghiệm Glixerol tác dụng Cu(OH)2:     http://localhost:5173/virtual-lab?preset=thpt_polyalcohol_glycerol
+  + Thí nghiệm Glucose tráng bạc & Cu(OH)2:   http://localhost:5173/virtual-lab?preset=thpt_glucose_cuoh2_heat
+  + Thí nghiệm Anilin tác dụng Nước brom:     http://localhost:5173/virtual-lab?preset=thpt_aniline_bromine
+  + Thí nghiệm Ăn mòn điện hóa Fe - Cu:       http://localhost:5173/virtual-lab?preset=thpt_electrochemical_corrosion
+  + Bản đồ trò chơi phiêu lưu:                http://localhost:5173/game-map
+  + Đấu trường Bảng tuần hoàn:                http://localhost:5173/periodic-game
+  + Cây Lộ trình KHTN 6-12:                   http://localhost:5173/curriculum
+  + Luyện tập & Cân bằng phương trình:        http://localhost:5173/practice
+  + Cổng điều hành dành cho Giáo viên:        http://localhost:5173/teacher
+  + Bảng giá gói tài khoản:                   http://localhost:5173/pricing
+
+--------------------------------------------------------------------------------
+9. KẾ HOẠCH PHÁT TRIỂN & MỞ RỘNG (FUTURE ROADMAP)
+--------------------------------------------------------------------------------
+- Bổ sung chế độ thi đấu trực tuyến nhiều người chơi (Multiplayer Lab Arena) cho phép các nhóm học sinh cùng tham gia giải cứu phòng lab ảo.
+- Mở rộng thêm 30+ bài thí nghiệm chuyên sâu cho môn Vật lý (Quang hình học, Mạch điện xoay chiều, Sóng âm) và Sinh học (Mô phỏng kính hiển vi phân giải cao, Tách chiết ADN).
+- Đồng bộ hóa dữ liệu học tập với Google Classroom, Microsoft Teams và hệ thống Quản lý trường học VnEdu / SMAS.
+- Tích hợp trợ lý giọng nói AI (Voice AI Lab Assistant) cho phép học sinh điều khiển thí nghiệm bằng giọng nói rảnh tay.
+
+================================================================================
+Bản quyền tài liệu thuộc về Nhóm Phát Triển Nền Tảng LabVerse KHTN 6-12 © 2026.
+Tệp tài liệu: TONG_QUAN_SAN_PHAM_LABVERSE.txt
+================================================================================
