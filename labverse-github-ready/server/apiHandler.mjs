@@ -313,7 +313,10 @@ export async function handleApiRequest(req, res) {
 
   const host = req.headers.host || 'localhost:3001';
   const url = new URL(req.url || '/', `http://${host}`);
-  const pathname = url.pathname;
+  let pathname = url.pathname;
+  if (!pathname.startsWith('/api')) {
+    pathname = '/api' + (pathname.startsWith('/') ? pathname : `/${pathname}`);
+  }
   const db = loadDb();
 
   try {
