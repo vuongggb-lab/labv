@@ -30,7 +30,7 @@ const CATEGORY_TABS: Array<{ id: 'all' | ChemicalCategory | 'apparatus'; vi: str
   { id: 'apparatus', vi: 'Dụng cụ', en: 'Apparatus' },
 ];
 
-export const ChemicalInventoryPanel: React.FC = () => {
+export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = ({ onActionDone }) => {
   const { i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
   const {
@@ -91,6 +91,7 @@ export const ChemicalInventoryPanel: React.FC = () => {
       molarity: configChem.state === 'aqueous' ? molarity : undefined,
     });
     setConfigChem(null);
+    onActionDone?.();
   };
 
   return (
@@ -116,13 +117,13 @@ export const ChemicalInventoryPanel: React.FC = () => {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
           {CATEGORY_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
                 filter === tab.id
                   ? 'bg-cyan-500 text-slate-950'
                   : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
@@ -137,10 +138,11 @@ export const ChemicalInventoryPanel: React.FC = () => {
         <button
           type="button"
           disabled={interactionMode === 'guided' || !selectedVessel}
-          onClick={() =>
-            selectedVessel &&
-            addChemicalToVessel(selectedVessel.id, { chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 })
-          }
+          onClick={() => {
+            if (!selectedVessel) return;
+            addChemicalToVessel(selectedVessel.id, { chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 });
+            onActionDone?.();
+          }}
           className="w-full py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 text-sm font-extrabold flex items-center justify-between transition-colors disabled:opacity-50"
         >
           <span>{isEn ? '💧 + Distilled Water (H₂O — 50 mL)' : '💧 + Nước cất (H₂O — 50 mL)'}</span>
@@ -193,7 +195,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                       key={item.kind}
                       type="button"
                       disabled={interactionMode === 'guided'}
-                      onClick={() => spawnVessel(item.kind)}
+                      onClick={() => {
+                        spawnVessel(item.kind);
+                        onActionDone?.();
+                      }}
                       className="w-full p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-cyan-500/60 flex items-center justify-between text-left transition-all disabled:opacity-50"
                     >
                       <div className="flex items-start space-x-2.5 min-w-0">
@@ -228,7 +233,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                       key={item.kind}
                       type="button"
                       disabled={interactionMode === 'guided'}
-                      onClick={() => spawnVessel(item.kind)}
+                      onClick={() => {
+                        spawnVessel(item.kind);
+                        onActionDone?.();
+                      }}
                       className="w-full p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/60 flex items-center justify-between text-left transition-all disabled:opacity-50"
                     >
                       <div className="flex items-start space-x-2.5 min-w-0">
@@ -254,7 +262,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                 <button
                   type="button"
                   disabled={interactionMode === 'guided'}
-                  onClick={() => spawnVessel('watch_glass')}
+                  onClick={() => {
+                    spawnVessel('watch_glass');
+                    onActionDone?.();
+                  }}
                   className="w-full p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/60 flex items-center justify-between text-left transition-all disabled:opacity-50"
                 >
                   <div className="flex items-start space-x-2.5 min-w-0">
@@ -308,7 +319,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                         key={tool.id}
                         type="button"
                         disabled={interactionMode === 'guided'}
-                        onClick={tool.onClick}
+                        onClick={() => {
+                          tool.onClick();
+                          onActionDone?.();
+                        }}
                         className={`w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all disabled:opacity-50 ${
                           tool.active
                             ? 'bg-amber-950/70 border-amber-400 text-amber-100'
@@ -337,9 +351,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                   <button
                     type="button"
                     disabled={interactionMode === 'guided'}
-                    onClick={() =>
-                      addChemicalToVessel(selectedVessel.id, { chemId: 'boiling_chips', massGrams: 1, solidForm: 'viên' })
-                    }
+                    onClick={() => {
+                      addChemicalToVessel(selectedVessel.id, { chemId: 'boiling_chips', massGrams: 1, solidForm: 'viên' });
+                      onActionDone?.();
+                    }}
                     className="w-full p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 flex items-center justify-between text-left disabled:opacity-50"
                   >
                     <div className="flex items-start space-x-2.5">
@@ -393,7 +408,10 @@ export const ChemicalInventoryPanel: React.FC = () => {
                       key={tool.id}
                       type="button"
                       disabled={interactionMode === 'guided'}
-                      onClick={tool.onClick}
+                      onClick={() => {
+                        tool.onClick();
+                        onActionDone?.();
+                      }}
                       className={`w-full p-2.5 rounded-xl border flex items-center justify-between text-left transition-all disabled:opacity-50 ${
                         tool.active
                           ? 'bg-emerald-950/70 border-emerald-400 text-emerald-100'

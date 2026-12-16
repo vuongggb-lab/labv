@@ -407,6 +407,6 @@ export function buildInnerCoatingGeometry(built: BuiltVessel, upToY: number, seg
     pts.push(new THREE.Vector2(Math.max(0, x - 0.002), y + 0.001));
   }
   pts.push(new THREE.Vector2(Math.max(0, built.radiusAt(upToY) - 0.002), upToY));
-  // đảo ngược để mặt hướng vào trong lòng bình
-  return new THREE.LatheGeometry(pts.reverse(), segments);
+  // Giữ chiều từ đáy lên miệng để mặt ngoài (nhìn xuyên qua thành kính) có pháp tuyến hướng ra camera; kết hợp DoubleSide cho lòng trong
+  return new THREE.LatheGeometry(pts, segments);
 }

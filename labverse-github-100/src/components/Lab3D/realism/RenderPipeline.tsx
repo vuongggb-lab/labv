@@ -22,8 +22,9 @@ export const RenderPipeline: React.FC = () => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
 
-    // Nhận diện GPU yếu / phần mềm để đặt DPR khởi đầu mượt ngay từ giây đầu tiên
-    let initialDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Nhận diện điện thoại / GPU yếu để đặt DPR khởi đầu mượt & tránh tràn RAM WebGL trên màn hình Retina 3x
+    const isMobileDevice = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 1;
+    let initialDpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.35 : 1.5);
     try {
       const ctx = gl.getContext();
       const dbg = ctx?.getExtension('WEBGL_debug_renderer_info');
@@ -50,13 +51,14 @@ export const RenderPipeline: React.FC = () => {
     }
 
     // Tự động điều chỉnh độ phân giải (Adaptive DPR) hoàn toàn ngầm, không cần nút bấm:
-    // Máy mạnh giữ nguyên 2.0 (4K sắc nét), máy yếu tự hạ nhẹ về 0.85–1.0 để luôn mượt!
+    // Máy mạnh giữ nguyên 2.0 (4K sắc nét), điện thoại giới hạn 1.5 để không tụt pin/crash, máy yếu tự hạ nhẹ về 0.85–1.0!
     const acc = frameAccumRef.current;
     acc.frames += 1;
     acc.time += dt;
     if (acc.time >= 1.2 && acc.frames >= 10) {
       const fps = acc.frames / acc.time;
-      const maxNative = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobileDevice = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 1;
+      const maxNative = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
       let next = dprRef.current;
       if (fps < 32 && next > 0.85) {
         next = Math.max(0.85, Number((next - 0.2).toFixed(2)));

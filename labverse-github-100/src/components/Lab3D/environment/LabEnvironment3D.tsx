@@ -147,19 +147,37 @@ export const LabEnvironment3D: React.FC = React.memo(() => {
   const whiteboardTex = useMemo(() => getWhiteboardTexture(), []);
   const poster = useMemo(() => getSafetyPosterTexture(), []);
   const periodicPoster = useMemo(() => getPeriodicPosterTexture(), []);
+  const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+  const shadowSize = isCompactViewport ? 1024 : ULTRA_4K_PROFILE.shadowMapSize;
 
   return (
     <group>
       <color attach="background" args={['#2b384c']} />
       <fog attach="fog" args={['#2b384c', 18, 38]} />
 
-      {/* HDRI Studio nội bộ 100% offline — phản chiếu dọc sắc nét trên thủy tinh & ấm áp như phòng Lab thật */}
+      {/* HDRI Studio nội bộ 100% offline — vòm phòng sáng 360° + dải đèn trước/sau/hai bên giúp gương bạc Ag & inox phản chiếu sáng bóng, KHÔNG bị đen! */}
       <Environment resolution={ULTRA_4K_PROFILE.envResolution} frames={1}>
-        <Lightformer form="rect" intensity={1.75} color="#f8fbff" position={[0, 6.0, 0.5]} rotation={[Math.PI / 2, 0, 0]} scale={[11, 5, 1]} />
-        <Lightformer form="rect" intensity={3.3} color="#ffffff" position={[-5.4, 2.0, 1.4]} rotation={[0, Math.PI / 2.2, 0]} scale={[0.9, 5.4, 1]} />
-        <Lightformer form="rect" intensity={2.9} color="#e6f2ff" position={[5.4, 2.1, 1.2]} rotation={[0, -Math.PI / 2.2, 0]} scale={[0.9, 5.2, 1]} />
+        {/* Vòm môi trường phòng Lab sáng dịu 360° chống nền đen cubemap */}
+        <mesh scale={24}>
+          <sphereGeometry args={[1, 24, 16]} />
+          <meshBasicMaterial side={THREE.BackSide} color="#9eb4cb" />
+        </mesh>
+        {/* Nền bàn đá bên dưới tạo đường chân trời tương phản kim loại chân thực */}
+        <mesh position={[0, -5.5, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[36, 36]} />
+          <meshBasicMaterial color="#4a5a6e" />
+        </mesh>
+        {/* Đèn trần phòng Lab */}
+        <Lightformer form="rect" intensity={1.85} color="#f8fbff" position={[0, 6.0, 0.5]} rotation={[Math.PI / 2, 0, 0]} scale={[11, 5.5, 1]} />
+        {/* Đèn mềm phía trước (+Z hướng về phía camera) giúp mặt trước gương bạc & ống nghiệm sáng lấp lánh */}
+        <Lightformer form="rect" intensity={1.75} color="#f8fbff" position={[0, 2.3, 6.2]} rotation={[0, Math.PI, 0]} scale={[9.5, 4.4, 1]} />
+        <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[-3.8, 2.1, 4.6]} rotation={[0, Math.PI * 0.78, 0]} scale={[1.4, 5.0, 1]} />
+        <Lightformer form="rect" intensity={2.2} color="#eef6ff" position={[3.8, 2.1, 4.6]} rotation={[0, -Math.PI * 0.78, 0]} scale={[1.4, 5.0, 1]} />
+        {/* Dải phản chiếu hai bên tạo vệt sáng dọc đặc trưng trên thủy tinh & kim loại */}
+        <Lightformer form="rect" intensity={3.1} color="#ffffff" position={[-5.4, 2.0, 1.4]} rotation={[0, Math.PI / 2.2, 0]} scale={[1.1, 5.4, 1]} />
+        <Lightformer form="rect" intensity={2.8} color="#e6f2ff" position={[5.4, 2.1, 1.2]} rotation={[0, -Math.PI / 2.2, 0]} scale={[1.1, 5.2, 1]} />
         <Lightformer form="rect" intensity={1.5} color="#fff5e4" position={[-4.8, 3.0, -2.0]} rotation={[0, Math.PI / 3, 0]} scale={[2.6, 3.2, 1]} />
-        <Lightformer form="rect" intensity={1.1} color="#dbeafe" position={[0, 2.4, -5.2]} scale={[8, 3.2, 1]} />
+        <Lightformer form="rect" intensity={1.3} color="#dbeafe" position={[0, 2.4, -5.2]} scale={[8.5, 3.4, 1]} />
       </Environment>
 
       {/* Chiếu sáng phòng thí nghiệm 360° đồng đều — tường trước, tường sau & trần đều sáng rõ, không bao giờ tối đen */}
@@ -169,8 +187,8 @@ export const LabEnvironment3D: React.FC = React.memo(() => {
         intensity={1.45}
         color="#fffbf2"
         castShadow
-        shadow-mapSize-width={ULTRA_4K_PROFILE.shadowMapSize}
-        shadow-mapSize-height={ULTRA_4K_PROFILE.shadowMapSize}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
         shadow-camera-near={1}
         shadow-camera-far={16}
         shadow-camera-left={-5.0}

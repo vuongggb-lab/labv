@@ -17,7 +17,7 @@ import { useLab3DStore } from '../store/lab3DStore';
 export const Lab3DPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
-  const { isAiChatOpen, loadPresetInto3D } = useLab3DStore();
+  const { isAiChatOpen, setIsAiChatOpen, loadPresetInto3D, vessels, selectedVesselId } = useLab3DStore();
   const [searchParams] = useSearchParams();
   const presetParam = searchParams.get('preset');
 
@@ -29,6 +29,8 @@ export const Lab3DPage: React.FC = () => {
 
   const [mobileZone, setMobileZone] = useState<'bench' | 'inventory' | 'ai'>('bench');
   const [showSafetyRules, setShowSafetyRules] = useState<boolean>(() => shouldShowSafetyRulesOnEntry());
+  const selectedVessel = vessels.find((v) => v.id === selectedVesselId) || vessels[0];
+  const chemCount = selectedVessel?.contents.length || 0;
 
   // Resizable & collapsible sidebars for Desktop
   const [isLeftOpen, setIsLeftOpen] = useState(true);
@@ -65,49 +67,15 @@ export const Lab3DPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-slate-950 text-white min-h-screen">
-      {/* Mobile Zone Switcher (Portrait & Small Landscape) */}
-      <div className="lg:hidden grid grid-cols-3 bg-slate-900 border-b border-slate-800 p-1.5 gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => setMobileZone('inventory')}
-          className={`py-2 rounded-xl text-sm font-bold flex items-center justify-center space-x-1.5 ${
-            mobileZone === 'inventory' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-200'
-          }`}
-        >
-          <FlaskConical className="w-4 h-4" />
-          <span>{isEn ? 'Chemicals' : 'Hóa chất'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileZone('bench')}
-          className={`py-2 rounded-xl text-sm font-bold flex items-center justify-center space-x-1.5 ${
-            mobileZone === 'bench' ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-200'
-          }`}
-        >
-          <Box className="w-4 h-4" />
-          <span>{isEn ? '3D Bench' : 'Bàn Lab 3D'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileZone('ai')}
-          className={`py-2 rounded-xl text-sm font-bold flex items-center justify-center space-x-1.5 ${
-            mobileZone === 'ai' ? 'bg-teal-500 text-slate-950' : 'bg-slate-800 text-slate-200'
-          }`}
-        >
-          <BotMessageSquare className="w-4 h-4" />
-          <span>{isEn ? 'AI Tutor' : 'Trợ lý AI'}</span>
-        </button>
-      </div>
-
+    <div className="lab3d-shell flex-1 flex flex-col bg-slate-950 text-white overflow-hidden pt-safe">
       {/* Main Responsive 3-Zone Workspace */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
         {/* Left: Resizable Chemical Inventory */}
         {isLeftOpen ? (
           <aside
             style={{ '--panel-w': `${leftWidth}px` } as React.CSSProperties}
-            className={`w-full lg:w-[var(--panel-w)] shrink-0 lg:h-screen relative ${
-              mobileZone === 'inventory' ? 'block h-[78vh]' : 'hidden lg:block'
+            className={`w-full lg:w-[var(--panel-w)] lg:shrink-0 lg:h-full relative min-h-0 overflow-hidden ${
+              mobileZone === 'inventory' ? 'flex-1 flex flex-col' : 'hidden lg:flex lg:flex-col'
             }`}
           >
             <button
@@ -118,7 +86,7 @@ export const Lab3DPage: React.FC = () => {
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
-            <ChemicalInventoryPanel />
+            <ChemicalInventoryPanel onActionDone={() => setMobileZone('bench')} />
           </aside>
         ) : (
           <button
@@ -145,12 +113,12 @@ export const Lab3DPage: React.FC = () => {
 
         {/* Center: HUD + 3D Scene */}
         <main
-          className={`flex-1 flex flex-col min-w-0 lg:h-screen ${
+          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-full overflow-hidden ${
             mobileZone === 'bench' ? 'flex' : 'hidden lg:flex'
           }`}
         >
           <Lab3DHud onOpenSafetyRules={() => setShowSafetyRules(true)} />
-          <div className="flex-1 relative min-h-[340px]">
+          <div className="flex-1 relative min-h-0 overflow-hidden">
             <LabScene3D />
           </div>
         </main>
@@ -166,15 +134,22 @@ export const Lab3DPage: React.FC = () => {
           </div>
         )}
 
-        {/* Right: Resizable AI Chatbox */}
-        {isAiChatOpen && (
+        {/* Right: Resizable AI Chatbox (Luôn mở đầy đủ khi chọn tab AI trên điện thoại) */}
+        {(isAiChatOpen || mobileZone === 'ai') && (
           <aside
             style={{ '--panel-w': `${rightWidth}px` } as React.CSSProperties}
-            className={`w-full lg:w-[var(--panel-w)] shrink-0 lg:h-screen ${
-              mobileZone === 'ai' ? 'block h-[78vh]' : 'hidden lg:block'
+            className={`w-full lg:w-[var(--panel-w)] lg:shrink-0 lg:h-full min-h-0 overflow-hidden ${
+              mobileZone === 'ai'
+                ? 'flex-1 flex flex-col'
+                : isAiChatOpen
+                ? 'hidden lg:flex lg:flex-col'
+                : 'hidden'
             }`}
           >
-            <Lab3DAIChatbox />
+            <Lab3DAIChatbox
+              forceOpenMobile={mobileZone === 'ai'}
+              onMobileClose={() => setMobileZone('bench')}
+            />
           </aside>
         )}
         {!isAiChatOpen && (
@@ -183,6 +158,59 @@ export const Lab3DPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Mobile Ergonomic Bottom Navigation Bar (Thuận tay cầm dọc & xoay ngang điện thoại) */}
+      <nav className="lg:hidden grid grid-cols-3 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 px-2 pt-1.5 pb-safe gap-1.5 shrink-0 z-30">
+        <button
+          type="button"
+          onClick={() => setMobileZone('inventory')}
+          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
+            mobileZone === 'inventory'
+              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
+              : 'bg-slate-800/90 text-slate-200'
+          }`}
+        >
+          <FlaskConical className="w-4 h-4 shrink-0" />
+          <span>{isEn ? 'Chemicals' : 'Hóa chất'}</span>
+          {chemCount > 0 && (
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                mobileZone === 'inventory' ? 'bg-slate-950/20 text-slate-950' : 'bg-cyan-500/25 text-cyan-300'
+              }`}
+            >
+              {chemCount}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileZone('bench')}
+          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
+            mobileZone === 'bench'
+              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
+              : 'bg-slate-800/90 text-slate-200'
+          }`}
+        >
+          <Box className="w-4 h-4 shrink-0" />
+          <span>{isEn ? '3D Bench' : 'Bàn Lab 3D'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setIsAiChatOpen(true);
+            setMobileZone('ai');
+          }}
+          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
+            mobileZone === 'ai'
+              ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
+              : 'bg-slate-800/90 text-slate-200'
+          }`}
+        >
+          <BotMessageSquare className="w-4 h-4 shrink-0" />
+          <span>{isEn ? 'AI Tutor' : 'Trợ lý AI'}</span>
+        </button>
+      </nav>
+
       {/* Modal Quy Tắc An Toàn Phòng Thí Nghiệm 3D & Thông Báo Nổ Vỡ Bình */}
       <Lab3DSafetyRulesModal open={showSafetyRules} onClose={() => setShowSafetyRules(false)} />
       <Lab3DExplosionModal />

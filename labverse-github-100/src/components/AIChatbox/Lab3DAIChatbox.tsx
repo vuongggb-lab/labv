@@ -12,7 +12,10 @@ interface ChatMsg {
   text: string;
 }
 
-export const Lab3DAIChatbox: React.FC = () => {
+export const Lab3DAIChatbox: React.FC<{ forceOpenMobile?: boolean; onMobileClose?: () => void }> = ({
+  forceOpenMobile = false,
+  onMobileClose,
+}) => {
   const { i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
   const { vessels, selectedVesselId, isAiChatOpen, setIsAiChatOpen } = useLab3DStore();
@@ -135,7 +138,7 @@ export const Lab3DAIChatbox: React.FC = () => {
     }
   };
 
-  if (!isAiChatOpen) {
+  if (!isAiChatOpen && !forceOpenMobile) {
     return (
       <button
         type="button"
@@ -177,7 +180,13 @@ export const Lab3DAIChatbox: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => setIsAiChatOpen(false)}
+            onClick={() => {
+              if (onMobileClose && window.innerWidth < 1024) {
+                onMobileClose();
+              } else {
+                setIsAiChatOpen(false);
+              }
+            }}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
             title={isEn ? 'Collapse AI panel' : 'Thu gọn Trợ lý AI'}
           >
@@ -187,7 +196,7 @@ export const Lab3DAIChatbox: React.FC = () => {
       </div>
 
       {/* Quick Action Chips */}
-      <div className="p-2.5 border-b border-slate-800 flex flex-wrap gap-1.5 bg-slate-950/30">
+      <div className="p-2 border-b border-slate-800 flex flex-nowrap lg:flex-wrap overflow-x-auto no-scrollbar gap-1.5 bg-slate-950/30 shrink-0">
         {(isEn
           ? [
               'Explain the reaction phenomenon',
@@ -204,7 +213,7 @@ export const Lab3DAIChatbox: React.FC = () => {
             key={chip}
             type="button"
             onClick={() => handleSend(chip)}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-900/60 border border-slate-700 hover:border-teal-500/50 text-xs font-semibold text-teal-200 flex items-center space-x-1 text-left transition-colors"
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-900/60 border border-slate-700 hover:border-teal-500/50 text-xs font-semibold text-teal-200 flex items-center space-x-1 text-left whitespace-nowrap lg:whitespace-normal shrink-0 transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5 shrink-0 text-teal-400" />
             <span>{chip}</span>

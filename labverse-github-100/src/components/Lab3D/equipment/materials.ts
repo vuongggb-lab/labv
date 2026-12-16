@@ -100,8 +100,8 @@ export function createBubbleMaterial(tint: THREE.ColorRepresentation = '#ffffff'
 }
 
 export const sharedMaterials = {
-  chrome: new THREE.MeshStandardMaterial({ color: '#dde3ea', metalness: 1, roughness: 0.14 }),
-  brushedSteel: new THREE.MeshStandardMaterial({ color: '#bcc4cc', metalness: 0.96, roughness: 0.3 }),
+  chrome: new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.94, roughness: 0.16, envMapIntensity: 1.4 }),
+  brushedSteel: new THREE.MeshStandardMaterial({ color: '#c4ccd4', metalness: 0.9, roughness: 0.3, envMapIntensity: 1.3 }),
   castIron: new THREE.MeshStandardMaterial({ color: '#272c33', metalness: 0.55, roughness: 0.54 }),
   blackPaint: new THREE.MeshStandardMaterial({ color: '#14171c', metalness: 0.3, roughness: 0.48 }),
   blueEnamel: new THREE.MeshPhysicalMaterial({ color: '#1d4ed8', metalness: 0.1, roughness: 0.32, clearcoat: 0.85, clearcoatRoughness: 0.14 }),
@@ -114,7 +114,17 @@ export const sharedMaterials = {
   copper: new THREE.MeshStandardMaterial({ color: '#ce6d3d', roughness: 0.24, metalness: 1 }),
   wick: new THREE.MeshStandardMaterial({ color: '#f5f0e6', roughness: 1, metalness: 0 }),
   wickBurnt: new THREE.MeshStandardMaterial({ color: '#2b2118', roughness: 1, metalness: 0 }),
-  silverMirror: new THREE.MeshStandardMaterial({ color: '#f4f6f8', metalness: 1, roughness: 0.03, side: THREE.DoubleSide }),
+  silverMirror: new THREE.MeshPhysicalMaterial({
+    color: '#f4f7fb',
+    metalness: 0.86,
+    roughness: 0.12,
+    envMapIntensity: 2.1,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    emissive: '#475569',
+    emissiveIntensity: 0.16,
+    side: THREE.DoubleSide,
+  }),
   plasticWhite: new THREE.MeshPhysicalMaterial({ color: '#eef2f6', roughness: 0.3, metalness: 0, clearcoat: 0.5 }),
   plasticGrey: new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.44, metalness: 0.12 }),
   ledRed: new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3b30').multiplyScalar(2.4), toneMapped: false }),

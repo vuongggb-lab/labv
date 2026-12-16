@@ -84,7 +84,11 @@ const AppContent: React.FC<AppContentProps> = ({
   }, [location.pathname, logEvent]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white relative overflow-x-hidden">
+    <div
+      className={`${
+        isLab3D ? 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-950' : 'min-h-screen bg-slate-50 overflow-x-hidden'
+      } text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white relative`}
+    >
       {/* Ambient Top Glow Orbs (Standard pages only) */}
       {!isLab3D && (
         <>
@@ -107,7 +111,7 @@ const AppContent: React.FC<AppContentProps> = ({
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col">
+      <main className={`flex-1 flex flex-col ${isLab3D ? 'min-h-0 overflow-hidden' : ''}`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/virtual-lab" element={<Navigate to="/lab-3d" replace />} />

@@ -272,7 +272,10 @@ export const VesselMesh3D: React.FC<{
     if (silverMeshRef.current && vessel.hasSilverMirror) {
       silverProgressRef.current = Math.min(1, silverProgressRef.current + delta * 0.35);
       const ease = 1 - Math.pow(1 - silverProgressRef.current, 2.5);
-      silverMeshRef.current.scale.set(1, Math.max(0.05, ease), 1);
+      const sy = Math.max(0.05, ease);
+      silverMeshRef.current.scale.set(1, sy, 1);
+      // Neo cố định đáy lớp tráng bạc tại built.floorY khi mọc dần lên thành ống nghiệm
+      silverMeshRef.current.position.y = built.floorY * (1 - sy);
     }
 
     if (vesselGroupRef.current) {
@@ -742,6 +745,11 @@ export const VesselMesh3D: React.FC<{
               {vessel.precipitateName && (
                 <span className="px-2 py-0.5 rounded-full bg-amber-400/95 text-slate-950 text-[10px] font-extrabold whitespace-nowrap shadow">
                   ↓ {vessel.precipitateName}
+                </span>
+              )}
+              {vessel.hasSilverMirror && (
+                <span className="px-2 py-0.5 rounded-full bg-slate-100/95 text-slate-900 text-[10px] font-extrabold border border-slate-300 whitespace-nowrap shadow">
+                  ✨ Gương bạc Ag
                 </span>
               )}
               {vessel.hasExploded && (
