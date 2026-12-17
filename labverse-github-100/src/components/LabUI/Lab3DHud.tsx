@@ -46,6 +46,7 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
   const {
     vessels,
     selectedVesselId,
+    benchReagents,
     interactionMode,
     setInteractionMode,
     activePresetId,
@@ -64,7 +65,8 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
     removeVessel,
     clearVessel,
     replaceShatteredVessel,
-    addChemicalToVessel,
+    placeReagentOnBench,
+    clearBenchReagents,
     resetLab,
     safetyAlert,
     clearSafetyAlert,
@@ -263,12 +265,25 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar lg:flex-wrap pb-0.5">
           <button
             type="button"
-            onClick={() => addChemicalToVessel(selectedVessel.id, { chemId: 'h2o_distilled', volumeMl: 50 })}
+            onClick={() => placeReagentOnBench({ chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 })}
             className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white flex items-center space-x-1 whitespace-nowrap shrink-0"
+            title={isEn ? 'Place distilled water bottle on bench' : 'Đặt chai Nước cất lên bàn để tự mở nắp & rót'}
           >
             <Droplets className="w-3.5 h-3.5" />
             <span>+ H₂O</span>
           </button>
+
+          {benchReagents.length > 0 && (
+            <button
+              type="button"
+              onClick={clearBenchReagents}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1 whitespace-nowrap shrink-0"
+              title={isEn ? 'Return all reagent bottles on bench to shelves' : 'Cất tất cả chai hóa chất trên bàn về kệ'}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{isEn ? `Clear Bottles (${benchReagents.length})` : `Cất chai (${benchReagents.length})`}</span>
+            </button>
+          )}
 
           <button
             type="button"

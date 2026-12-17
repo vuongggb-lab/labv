@@ -104,9 +104,41 @@ export interface AddingAnimationState {
   chemName: string;
   formula: string;
   sourceWorldPos?: [number, number, number];
+  returnWorldPos?: [number, number, number];
   sourceRotY?: number;
+  fromBenchReagentId?: string;
+  skipShelfApproach?: boolean;
   startedAt: number;
   durationMs: number;
+}
+
+export interface BenchReagent3D {
+  id: string;
+  chemId: string;
+  position: [number, number, number];
+  volumeMl?: number;
+  molarity?: number;
+  massGrams?: number;
+  solidForm?: SolidForm;
+  isUncapped: boolean;
+  dispenseCount: number;
+  spawnedAt: number;
+  sourceWorldPos?: [number, number, number];
+  sourceRotY?: number;
+}
+
+export interface ActiveDragState {
+  kind: 'reagent' | 'vessel';
+  id: string;
+  hoveredTargetVesselId: string | null;
+  requiresUncap?: boolean;
+}
+
+export interface ManualStepFeedback {
+  id: number;
+  type: 'info' | 'warning' | 'success';
+  messageVi: string;
+  messageEn: string;
 }
 
 export interface SafetyAlertState {
@@ -1235,9 +1267,60 @@ function createDefaultVessels(kind: VesselKind = 'beaker'): LabVessel3D[] {
   return [base1];
 }
 
+const BENCH_REAGENT_SLOTS: Array<[number, number, number]> = [
+  [-0.78, 0, 0.44],
+  [0.78, 0, 0.44],
+  [-1.12, 0, -0.02],
+  [1.12, 0, -0.02],
+  [-0.56, 0, 0.82],
+  [0.56, 0, 0.82],
+  [-1.46, 0, 0.44],
+  [1.46, 0, 0.44],
+  [-0.96, 0, 0.88],
+  [0.96, 0, 0.88],
+  [-1.82, 0, 0.08],
+  [1.82, 0, 0.08],
+];
+
+function findOpenBenchSlot(
+  vessels: LabVessel3D[],
+  reagents: BenchReagent3D[]
+): [number, number, number] {
+  const isClear = (x: number, z: number) => {
+    for (const v of vessels) {
+      if (Math.hypot(x - v.position[0], z - v.position[2]) < 0.56) return false;
+    }
+    for (const r of reagents) {
+      if (Math.hypot(x - r.position[0], z - r.position[2]) < 0.34) return false;
+    }
+    return true;
+  };
+
+  for (const slot of BENCH_REAGENT_SLOTS) {
+    if (isClear(slot[0], slot[2])) return slot;
+  }
+
+  for (const z of [0.65, 1.02, 0.22, -0.35]) {
+    for (const x of [-0.9, 0.9, -1.35, 1.35, -1.8, 1.8, -2.2, 2.2]) {
+      if (isClear(x, z)) return [x, 0, z];
+    }
+  }
+  return [-0.85, 0, 0.65];
+}
+
+function clampBenchPosition(pos: [number, number, number]): [number, number, number] {
+  const x = Math.max(-2.85, Math.min(2.85, pos[0]));
+  const z = Math.max(-1.18, Math.min(1.48, pos[2]));
+  return [Number(x.toFixed(3)), 0, Number(z.toFixed(3))];
+}
+
 interface Lab3DStore {
   vessels: LabVessel3D[];
   selectedVesselId: string;
+  benchReagents: BenchReagent3D[];
+  selectedReagentId: string | null;
+  activeDrag: ActiveDragState | null;
+  manualStepFeedback: ManualStepFeedback | null;
   interactionMode: 'manual' | 'guided';
   activePresetId: string;
   guidedStepIndex: number;
@@ -1253,10 +1336,36 @@ interface Lab3DStore {
   setIsAiChatOpen: (open: boolean) => void;
   clearSafetyAlert: () => void;
   clearExplosionEvent: () => void;
+  clearManualStepFeedback: () => void;
+  setActiveDrag: (drag: ActiveDragState | null) => void;
   replaceShatteredVessel: (vesselId: string) => void;
   spawnVessel: (kind: VesselKind) => void;
+  moveVessel: (vesselId: string, position: [number, number, number]) => void;
   removeVessel: (id: string) => void;
   clearVessel: (id: string) => void;
+  placeReagentOnBench: (payload: {
+    chemId: string;
+    volumeMl?: number;
+    molarity?: number;
+    massGrams?: number;
+    solidForm?: SolidForm;
+    sourceWorldPos?: [number, number, number];
+    sourceRotY?: number;
+  }) => void;
+  selectBenchReagent: (id: string | null) => void;
+  toggleReagentCap: (id: string) => void;
+  updateBenchReagentDose: (
+    id: string,
+    patch: { volumeMl?: number; molarity?: number; massGrams?: number; solidForm?: SolidForm }
+  ) => void;
+  moveBenchReagent: (id: string, position: [number, number, number]) => void;
+  dispenseBenchReagentToVessel: (
+    reagentId: string,
+    vesselId: string,
+    dropWorldPos?: [number, number, number]
+  ) => void;
+  removeBenchReagent: (id: string) => void;
+  clearBenchReagents: () => void;
   addChemicalToVessel: (
     vesselId: string,
     payload: {
@@ -1266,7 +1375,10 @@ interface Lab3DStore {
       massGrams?: number;
       solidForm?: SolidForm;
       sourceWorldPos?: [number, number, number];
+      returnWorldPos?: [number, number, number];
       sourceRotY?: number;
+      fromBenchReagentId?: string;
+      skipShelfApproach?: boolean;
     }
   ) => void;
   pourBetweenVessels: (fromId: string, toId: string) => void;
@@ -1290,6 +1402,10 @@ interface Lab3DStore {
 export const useLab3DStore = create<Lab3DStore>((set, get) => ({
   vessels: createDefaultVessels(),
   selectedVesselId: 'vessel_1',
+  benchReagents: [],
+  selectedReagentId: null,
+  activeDrag: null,
+  manualStepFeedback: null,
   interactionMode: 'manual',
   activePresetId: GUIDED_PRESETS_3D[0]?.id || '',
   guidedStepIndex: -1,
@@ -1301,10 +1417,20 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
   addingState: null,
 
   selectVessel: (id) => set({ selectedVesselId: id }),
-  setInteractionMode: (mode) => set({ interactionMode: mode, isPlayingGuided: false }),
+  setInteractionMode: (mode) =>
+    set((state) => ({
+      interactionMode: mode,
+      isPlayingGuided: false,
+      activeDrag: null,
+      ...(mode === 'guided'
+        ? { benchReagents: [], selectedReagentId: null, manualStepFeedback: null }
+        : { benchReagents: state.benchReagents }),
+    })),
   setIsAiChatOpen: (open) => set({ isAiChatOpen: open }),
   clearSafetyAlert: () => set({ safetyAlert: null }),
   clearExplosionEvent: () => set({ explosionEvent: null }),
+  clearManualStepFeedback: () => set({ manualStepFeedback: null }),
+  setActiveDrag: (drag) => set({ activeDrag: drag }),
 
   replaceShatteredVessel: (vesselId) => {
     sound.playDropSound();
@@ -1353,6 +1479,256 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     };
     sound.playDropSound();
     set({ vessels: [...vessels, newVessel], selectedVesselId: newVessel.id });
+  },
+
+  moveVessel: (vesselId, position) => {
+    const clamped = clampBenchPosition(position);
+    sound.playGlassPlace();
+    set({
+      vessels: get().vessels.map((v) => (v.id === vesselId ? { ...v, position: clamped } : v)),
+      selectedVesselId: vesselId,
+    });
+  },
+
+  placeReagentOnBench: (payload) => {
+    const rawId = payload.chemId;
+    const engineId = TO_ENGINE_ID[rawId] || rawId;
+    const def = CHEMICAL_INVENTORY.find((c) => c.id === rawId) || CHEMICAL_INVENTORY.find((c) => c.id === engineId);
+    const shelfMeta = getShelfItemMeta(rawId) || getShelfItemMeta(engineId);
+    const isSolid = def?.state === 'solid' || rawId === 'boiling_chips' || rawId === 'da_bot' || (payload.massGrams ?? 0) > 0;
+    const resolvedSolidForm: SolidForm | undefined = isSolid
+      ? payload.solidForm || getDefaultSolidForm(rawId)
+      : undefined;
+    const isAlkali = rawId === 'solid_na' || rawId === 'na' || rawId === 'k' || rawId === 'li';
+    const resolvedVolumeMl = !isSolid
+      ? payload.volumeMl ?? (def?.category === 'indicator' ? 3 : 30)
+      : undefined;
+    const resolvedMassGrams = isSolid
+      ? payload.massGrams ?? (isAlkali ? 0.5 : 2.0)
+      : undefined;
+    const resolvedMolarity = def?.state === 'aqueous' ? payload.molarity ?? 1.0 : undefined;
+
+    const current = get().benchReagents;
+    const existing = current.find(
+      (r) => r.chemId === rawId && (!isSolid || r.solidForm === resolvedSolidForm)
+    );
+    const chemNameVi = def?.name.vi || (rawId === 'boiling_chips' ? 'Đá bọt điều hòa sôi' : rawId);
+    const chemNameEn = def?.name.en || (rawId === 'boiling_chips' ? 'Porous Boiling Chips' : rawId);
+    const feedbackId = Date.now() + Math.floor(Math.random() * 1000);
+
+    if (existing) {
+      sound.playGlassPlace();
+      const updated = current.map((r) =>
+        r.id === existing.id
+          ? {
+              ...r,
+              volumeMl: resolvedVolumeMl,
+              molarity: resolvedMolarity,
+              massGrams: resolvedMassGrams,
+              solidForm: resolvedSolidForm,
+              spawnedAt: performance.now(),
+            }
+          : r
+      );
+      set({
+        benchReagents: updated,
+        selectedReagentId: existing.id,
+        manualStepFeedback: {
+          id: feedbackId,
+          type: 'info',
+          messageVi: existing.isUncapped
+            ? `🧪 ${chemNameVi} đã mở nắp trên bàn — kéo chai thả lên miệng bình để rót!`
+            : `🧪 Đã cập nhật liều ${chemNameVi} trên bàn — bước tiếp theo: nhấp vào chai để mở nắp!`,
+          messageEn: existing.isUncapped
+            ? `🧪 ${chemNameEn} is uncapped on the bench — drag and drop it over a vessel to dispense!`
+            : `🧪 Updated ${chemNameEn} on the bench — next step: click the bottle to uncap!`,
+        },
+      });
+      setTimeout(() => {
+        if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+      }, 4800);
+      return;
+    }
+
+    if (current.length >= 10) {
+      sound.playBeep();
+      set({
+        manualStepFeedback: {
+          id: feedbackId,
+          type: 'warning',
+          messageVi: '⚠️ Bàn đã có tối đa 10 chai hóa chất — hãy cất bớt chai về kệ trước khi lấy thêm.',
+          messageEn: '⚠️ Bench is full (max 10 reagent bottles) — return a bottle to the shelf first.',
+        },
+      });
+      setTimeout(() => {
+        if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+      }, 4500);
+      return;
+    }
+
+    const slot = findOpenBenchSlot(get().vessels, current);
+    const newReagent: BenchReagent3D = {
+      id: `reagent_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      chemId: rawId,
+      position: slot,
+      volumeMl: resolvedVolumeMl,
+      molarity: resolvedMolarity,
+      massGrams: resolvedMassGrams,
+      solidForm: resolvedSolidForm,
+      isUncapped: false,
+      dispenseCount: 0,
+      spawnedAt: performance.now(),
+      sourceWorldPos: payload.sourceWorldPos || shelfMeta?.worldPos,
+      sourceRotY: payload.sourceRotY ?? shelfMeta?.worldRotY ?? 0,
+    };
+
+    sound.playGlassPlace();
+    set({
+      benchReagents: [...current, newReagent],
+      selectedReagentId: newReagent.id,
+      manualStepFeedback: {
+        id: feedbackId,
+        type: 'info',
+        messageVi: `Đã đặt ${chemNameVi} lên bàn! Bước tiếp theo: nhấp vào chai để mở nắp, rồi kéo thả vào bình.`,
+        messageEn: `Placed ${chemNameEn} on the bench! Next: click the bottle to uncap, then drag & drop onto a vessel.`,
+      },
+    });
+    setTimeout(() => {
+      if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+    }, 5200);
+  },
+
+  selectBenchReagent: (id) => set({ selectedReagentId: id }),
+
+  toggleReagentCap: (id) => {
+    const target = get().benchReagents.find((r) => r.id === id);
+    if (!target) return;
+    const nextOpen = !target.isUncapped;
+    sound.playCapToggle(nextOpen);
+
+    const def = CHEMICAL_INVENTORY.find((c) => c.id === target.chemId);
+    const nameVi = def?.name.vi || (target.chemId === 'boiling_chips' ? 'Đá bọt' : target.chemId);
+    const nameEn = def?.name.en || (target.chemId === 'boiling_chips' ? 'Boiling Chips' : target.chemId);
+    const feedbackId = Date.now() + Math.floor(Math.random() * 1000);
+
+    set({
+      benchReagents: get().benchReagents.map((r) =>
+        r.id === id ? { ...r, isUncapped: nextOpen } : r
+      ),
+      selectedReagentId: id,
+      manualStepFeedback: {
+        id: feedbackId,
+        type: nextOpen ? 'success' : 'info',
+        messageVi: nextOpen
+          ? `🔓 Đã mở nắp ${nameVi}! Bây giờ hãy kéo chai lên trên miệng bình rồi thả để cho hóa chất.`
+          : `🔒 Đã đậy nắp ${nameVi} an toàn.`,
+        messageEn: nextOpen
+          ? `🔓 Uncapped ${nameEn}! Now drag the bottle over a vessel and drop to dispense.`
+          : `🔒 Safely recapped ${nameEn}.`,
+      },
+    });
+    setTimeout(() => {
+      if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+    }, 4500);
+  },
+
+  updateBenchReagentDose: (id, patch) => {
+    set({
+      benchReagents: get().benchReagents.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+    });
+  },
+
+  moveBenchReagent: (id, position) => {
+    const clamped = clampBenchPosition(position);
+    sound.playGlassPlace();
+    set({
+      benchReagents: get().benchReagents.map((r) => (r.id === id ? { ...r, position: clamped } : r)),
+      selectedReagentId: id,
+    });
+  },
+
+  dispenseBenchReagentToVessel: (reagentId, vesselId, dropWorldPos) => {
+    const reagent = get().benchReagents.find((r) => r.id === reagentId);
+    const vessel = get().vessels.find((v) => v.id === vesselId);
+    if (!reagent || !vessel) return;
+
+    const def = CHEMICAL_INVENTORY.find((c) => c.id === reagent.chemId);
+    const nameVi = def?.name.vi || (reagent.chemId === 'boiling_chips' ? 'Đá bọt' : reagent.chemId);
+    const nameEn = def?.name.en || (reagent.chemId === 'boiling_chips' ? 'Boiling Chips' : reagent.chemId);
+    const feedbackId = Date.now() + Math.floor(Math.random() * 1000);
+
+    if (!reagent.isUncapped) {
+      sound.playBeep();
+      set({
+        selectedReagentId: reagent.id,
+        manualStepFeedback: {
+          id: feedbackId,
+          type: 'warning',
+          messageVi: `🔒 Chai ${nameVi} đang đóng nắp! Hãy nhấp vào chai (hoặc bấm "Mở nắp") trước khi rót.`,
+          messageEn: `🔒 ${nameEn} is still capped! Click the bottle (or press "Uncap") before pouring.`,
+        },
+      });
+      setTimeout(() => {
+        if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+      }, 4500);
+      return;
+    }
+
+    if (vessel.isShattered) {
+      get().addChemicalToVessel(vessel.id, { chemId: reagent.chemId });
+      return;
+    }
+
+    const prevExplosionId = get().explosionEvent?.id;
+    get().addChemicalToVessel(vessel.id, {
+      chemId: reagent.chemId,
+      volumeMl: reagent.volumeMl,
+      molarity: reagent.molarity,
+      massGrams: reagent.massGrams,
+      solidForm: reagent.solidForm,
+      sourceWorldPos: dropWorldPos || reagent.position,
+      returnWorldPos: reagent.position,
+      sourceRotY: 0,
+      fromBenchReagentId: reagent.id,
+      skipShelfApproach: Boolean(dropWorldPos),
+    });
+
+    const didExplode = get().explosionEvent?.id !== prevExplosionId && Boolean(get().explosionEvent);
+    set({
+      selectedVesselId: vessel.id,
+      selectedReagentId: reagent.id,
+      benchReagents: get().benchReagents.map((r) =>
+        r.id === reagent.id ? { ...r, dispenseCount: r.dispenseCount + 1 } : r
+      ),
+      manualStepFeedback: didExplode
+        ? null
+        : {
+            id: feedbackId,
+            type: 'success',
+            messageVi: `✅ Đã cho ${reagent.massGrams ? `${reagent.massGrams}g` : `${reagent.volumeMl ?? 30} mL`} ${nameVi} vào ${vessel.label.split('(')[0].trim()}! Bạn có thể rót thêm, đậy nắp hoặc chọn hóa chất tiếp theo.`,
+            messageEn: `✅ Dispensed ${reagent.massGrams ? `${reagent.massGrams}g` : `${reagent.volumeMl ?? 30} mL`} ${nameEn} into ${vessel.label.split('(')[0].trim()}!`,
+          },
+    });
+    setTimeout(() => {
+      if (get().manualStepFeedback?.id === feedbackId) set({ manualStepFeedback: null });
+    }, 4500);
+  },
+
+  removeBenchReagent: (id) => {
+    sound.playGlassPlace();
+    const remaining = get().benchReagents.filter((r) => r.id !== id);
+    const nextSelected =
+      get().selectedReagentId === id ? remaining[remaining.length - 1]?.id ?? null : get().selectedReagentId;
+    set({
+      benchReagents: remaining,
+      selectedReagentId: nextSelected,
+      activeDrag: get().activeDrag?.id === id ? null : get().activeDrag,
+    });
+  },
+
+  clearBenchReagents: () => {
+    sound.playGlassPlace();
+    set({ benchReagents: [], selectedReagentId: null, activeDrag: null, manualStepFeedback: null });
   },
 
   removeVessel: (id) => {
@@ -1555,7 +1931,18 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     const rawColor = parseCssColorForThree(def?.color || '#bae6fd').color;
     const animColor = rawColor === '#ffffff' || rawColor === '#f8fafc' ? (isSolid ? '#f8fafc' : '#bae6fd') : rawColor;
     const animId = Date.now() + Math.floor(Math.random() * 1000);
-    const durationMs = mode === 'pour_liquid' ? 1550 : mode === 'solid_powder' ? 1500 : 1420;
+    const isDirectDrop = Boolean(payload.skipShelfApproach);
+    const durationMs = isDirectDrop
+      ? mode === 'pour_liquid'
+        ? 1220
+        : mode === 'solid_powder'
+        ? 1180
+        : 1120
+      : mode === 'pour_liquid'
+      ? 1550
+      : mode === 'solid_powder'
+      ? 1500
+      : 1420;
 
     const addingState: AddingAnimationState = {
       id: animId,
@@ -1568,7 +1955,10 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
       chemName: def?.name.vi || rawId,
       formula: def?.formula || rawId,
       sourceWorldPos: payload.sourceWorldPos || shelfMeta?.worldPos,
+      returnWorldPos: payload.returnWorldPos || payload.sourceWorldPos || shelfMeta?.worldPos,
       sourceRotY: payload.sourceRotY ?? shelfMeta?.worldRotY ?? 0,
+      fromBenchReagentId: payload.fromBenchReagentId,
+      skipShelfApproach: isDirectDrop,
       startedAt: performance.now(),
       durationMs,
     };
@@ -1765,6 +2155,10 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     set({
       vessels: createDefaultVessels(),
       selectedVesselId: 'vessel_1',
+      benchReagents: [],
+      selectedReagentId: null,
+      activeDrag: null,
+      manualStepFeedback: null,
       guidedStepIndex: -1,
       isPlayingGuided: false,
       safetyAlert: null,
@@ -1776,6 +2170,10 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     set({
       vessels: createDefaultVessels(preset?.vesselKind || 'beaker'),
       selectedVesselId: 'vessel_1',
+      benchReagents: [],
+      selectedReagentId: null,
+      activeDrag: null,
+      manualStepFeedback: null,
       activePresetId: presetId,
       guidedStepIndex: -1,
       isPlayingGuided: false,
@@ -1791,6 +2189,10 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
       activePresetId: preset.id,
       vessels: createDefaultVessels(preset.vesselKind || 'beaker'),
       selectedVesselId: 'vessel_1',
+      benchReagents: [],
+      selectedReagentId: null,
+      activeDrag: null,
+      manualStepFeedback: null,
       guidedStepIndex: -1,
       isPlayingGuided: true,
       safetyAlert: null,
@@ -1872,6 +2274,10 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
       activePresetId: found.id,
       vessels: createDefaultVessels(found.vesselKind || 'beaker'),
       selectedVesselId: 'vessel_1',
+      benchReagents: [],
+      selectedReagentId: null,
+      activeDrag: null,
+      manualStepFeedback: null,
       guidedStepIndex: -1,
       isPlayingGuided: false,
     });

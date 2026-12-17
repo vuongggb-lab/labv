@@ -240,6 +240,55 @@ export function getShelfItemMeta(chemId: string): ShelfItemMeta | null {
   return SHELF_LAYOUT.byId.get(chemId) || SHELF_LAYOUT.byId.get(ALIAS_TO_SHELF_ID[chemId] || '') || null;
 }
 
+const FALLBACK_META_CACHE = new Map<string, ShelfItemMeta>();
+
+/** Luôn trả về ShelfItemMeta kể cả vật liệu đặc biệt không nằm trên kệ tường (vd: đá bọt SiO₂) */
+export function getOrCreateReagentMeta(chemId: string): ShelfItemMeta {
+  const existing = getShelfItemMeta(chemId);
+  if (existing) return existing;
+
+  const cached = FALLBACK_META_CACHE.get(chemId);
+  if (cached) return cached;
+
+  const isBoilingChips = chemId === 'boiling_chips' || chemId === 'da_bot';
+  const fallbackChem: ChemicalItem = isBoilingChips
+    ? {
+        id: 'boiling_chips',
+        name: { vi: 'Đá bọt điều hòa sôi', en: 'Porous Boiling Chips' },
+        formula: 'SiO₂',
+        state: 'solid',
+        category: 'solid',
+        color: '#94a3b8',
+        description: { vi: 'Đá bọt xốp chống quá sôi đột ngột khi đun nóng', en: 'Porous pumice chips for smooth boiling' },
+      }
+    : {
+        id: chemId,
+        name: { vi: chemId, en: chemId },
+        formula: chemId.toUpperCase(),
+        state: 'aqueous',
+        category: 'salt',
+        color: '#bae6fd',
+        description: { vi: 'Hóa chất phòng thí nghiệm', en: 'Laboratory reagent' },
+      };
+
+  const meta: ShelfItemMeta = {
+    chem: fallbackChem,
+    shelfGroup: 'leftLower',
+    localPos: [0, 1.2, 0],
+    worldPos: [0, 1.2, -1.6],
+    worldRotY: 0,
+    containerKind: fallbackChem.state === 'solid' ? 'solid_jar' : 'reagent_bottle',
+    isAmber: false,
+    accent: isBoilingChips ? '#64748b' : '#0ea5e9',
+    capColor: isBoilingChips ? '#475569' : '#0284c7',
+    fillColor: fallbackChem.color,
+    defaultSolidForm: isBoilingChips ? 'viên' : getDefaultSolidForm(chemId),
+    isMetallicSolid: isMetallicSolidId(chemId),
+  };
+  FALLBACK_META_CACHE.set(chemId, meta);
+  return meta;
+}
+
 /* ------------------------------------------------------------------ */
 /* Upgraded Photorealistic Lathe Bottle / Jar / Dropper Geometries      */
 /* ------------------------------------------------------------------ */
@@ -375,16 +424,50 @@ export function getReagentFillMat(
 }
 
 /**
+ * Nắp riêng của chai / lọ / ống nhỏ giọt — dùng để hoạt họa mở nắp & đặt nắp xuống cạnh chai trên bàn 3D!
+ */
+export const ReagentCapMesh3D: React.FC<{
+  meta: ShelfItemMeta;
+}> = React.memo(({ meta }) => {
+  const { containerKind, capColor } = meta;
+  const capMat = useMemo(
+    () => getReagentFillMat(capColor, { opacity: 1, roughness: 0.36, metalness: 0.1 }),
+    [capColor]
+  );
+
+  if (containerKind === 'solid_jar') {
+    return (
+      <group>
+        <mesh geometry={CONTAINER_GEOS.jarCap} material={blackPhenolicMat} dispose={null} castShadow />
+        <mesh position={[0, 0.022, 0]} rotation={[Math.PI / 2, 0, 0]} geometry={CONTAINER_GEOS.jarCapRing} material={capMat} dispose={null} />
+      </group>
+    );
+  }
+  if (containerKind === 'dropper_bottle') {
+    return (
+      <group>
+        <mesh position={[0, 0, 0]} geometry={CONTAINER_GEOS.dropperCollar} material={blackPhenolicMat} dispose={null} castShadow />
+        <mesh position={[0, 0.06, 0]} geometry={CONTAINER_GEOS.dropperBulb} material={capMat} dispose={null} castShadow />
+        <mesh position={[0, -0.09, 0]} geometry={CONTAINER_GEOS.dropperStem} material={clearBottleGlassMat} dispose={null} />
+      </group>
+    );
+  }
+  return <mesh geometry={CONTAINER_GEOS.reagentCap} material={capMat} dispose={null} castShadow />;
+});
+
+/**
  * Model 3D chai/lọ thuốc thử nâng cấp siêu chi tiết (Lathe shoulder, cổ chai có vòng đệm, nắp gân, nhãn 512x256,
  * và hiển thị đúng dạng rắn Bột / Viên / Lá-Thanh bên trong lọ thủy tinh!).
- * Dùng chung ở cả Kệ 3D lẫn Animation lấy chai bay ra rót!
+ * Dùng chung ở cả Kệ 3D, Bàn thí nghiệm 3D lẫn Animation lấy chai bay ra rót!
  */
 export const ReagentContainer3D: React.FC<{
   meta: ShelfItemMeta;
   capRemoved?: boolean;
+  solidFormOverride?: SolidForm;
   scale?: number;
-}> = React.memo(({ meta, capRemoved = false, scale = 1 }) => {
+}> = React.memo(({ meta, capRemoved = false, solidFormOverride, scale = 1 }) => {
   const { chem, containerKind, isAmber, accent, capColor, fillColor, defaultSolidForm, isMetallicSolid } = meta;
+  const activeSolidForm = solidFormOverride || defaultSolidForm;
 
   const fillMat = useMemo(
     () =>
@@ -394,13 +477,13 @@ export const ReagentContainer3D: React.FC<{
           containerKind === 'solid_jar'
             ? isMetallicSolid
               ? 0.24
-              : defaultSolidForm === 'bột'
+              : activeSolidForm === 'bột'
               ? 0.92
               : 0.52
             : 0.14,
         metalness: containerKind === 'solid_jar' && isMetallicSolid ? 0.86 : 0.06,
       }),
-    [fillColor, containerKind, isAmber, isMetallicSolid, defaultSolidForm]
+    [fillColor, containerKind, isAmber, isMetallicSolid, activeSolidForm]
   );
 
   const capMat = useMemo(
@@ -420,12 +503,12 @@ export const ReagentContainer3D: React.FC<{
       {containerKind === 'solid_jar' ? (
         <>
           {/* Hiển thị đúng hình thái chất rắn bên trong lọ thủy tinh */}
-          {defaultSolidForm === 'bột' ? (
+          {activeSolidForm === 'bột' ? (
             <group position={[0, 0.016, 0]}>
               <mesh position={[0, 0.062, 0]} geometry={CONTAINER_GEOS.jarPowderMound} material={fillMat} dispose={null} />
               <mesh position={[0, 0.148, 0]} geometry={CONTAINER_GEOS.jarPowderTop} material={fillMat} dispose={null} />
             </group>
-          ) : defaultSolidForm === 'lá/thanh' ? (
+          ) : activeSolidForm === 'lá/thanh' ? (
             <group position={[0, 0.02, 0]}>
               {[
                 [-0.035, 0.088, 0.01, 0.12, 0.3, -0.18],

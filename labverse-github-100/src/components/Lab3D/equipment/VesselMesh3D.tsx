@@ -5,10 +5,16 @@
 // - Chất lỏng khúc xạ Beer–Lambert + ánh caustic màu đổ nhẹ xuống mặt bàn đá
 // - Phản ứng tráng gương bạc phủ dần, vi bọt khí bám điện cực, mưa vàng, rắn carbon, lửa kiềm HDR
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import type { AddingAnimationState, LabVessel3D } from '../../../store/lab3DStore';
+import { useLab3DStore, type AddingAnimationState, type LabVessel3D } from '../../../store/lab3DStore';
+import {
+  clampBenchXZ,
+  findBestTargetVessel,
+  raycastToBenchPlane,
+  type VesselDropAnchor,
+} from './benchInteraction';
 import {
   buildInnerCoatingGeometry,
   buildLiquidGeometry,
@@ -101,9 +107,27 @@ export const VesselMesh3D: React.FC<{
   addingAnim?: AddingAnimationState | null;
   isFlameTestMode?: boolean;
   isTripodSetupMode?: boolean;
+  dropTargetStatus?: 'none' | 'ready' | 'locked';
+  isManualDraggable?: boolean;
+  onDragLockChange?: (locked: boolean) => void;
   onSelect: () => void;
-}> = ({ vessel, isSelected, totalVessels = 1, addingAnim, isFlameTestMode, isTripodSetupMode, onSelect }) => {
+}> = ({
+  vessel,
+  isSelected,
+  totalVessels = 1,
+  addingAnim,
+  isFlameTestMode,
+  isTripodSetupMode,
+  dropTargetStatus = 'none',
+  isManualDraggable = false,
+  onDragLockChange,
+  onSelect,
+}) => {
+  const { camera, gl } = useThree();
+  const rootGroupRef = useRef<THREE.Group>(null);
   const vesselGroupRef = useRef<THREE.Group>(null);
+  const dropRimRingRef = useRef<THREE.Mesh>(null);
+  const dropBaseRingRef = useRef<THREE.Mesh>(null);
   const liquidMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
   const liquidMeshRef = useRef<THREE.Mesh>(null);
   const liquidGroupRef = useRef<THREE.Group>(null);
@@ -114,6 +138,145 @@ export const VesselMesh3D: React.FC<{
   const labelDivRef = useRef<HTMLDivElement>(null);
   const lastLabelOpacityRef = useRef(-1);
   const tmpWorldPos = useMemo(() => new THREE.Vector3(), []);
+
+  // Direct 3D vessel drag state (reposition on bench or drag onto another vessel to pour)
+  const vesselDraggingRef = useRef(false);
+  const [isVesselDragging, setIsVesselDragging] = useState(false);
+  const [pourHoverAnchor, setPourHoverAnchor] = useState<VesselDropAnchor | null>(null);
+  const vesselDragPosRef = useRef(new THREE.Vector3(vessel.position[0], 0, vessel.position[2]));
+  const pourHoverAnchorRef = useRef<VesselDropAnchor | null>(null);
+  const activeVesselDragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      activeVesselDragCleanupRef.current?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!vesselDraggingRef.current) {
+      vesselDragPosRef.current.set(vessel.position[0], 0, vessel.position[2]);
+    }
+  }, [vessel.position[0], vessel.position[2]]);
+
+  const handleVesselPointerDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!isManualDraggable || vessel.isShattered || Boolean(addingAnim)) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.stopPropagation();
+
+    const dom = gl.domElement;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const hitTmp = new THREE.Vector3();
+    const rayTmp = new THREE.Ray();
+
+    let offsetX = 0;
+    let offsetZ = 0;
+    if (raycastToBenchPlane(startX, startY, camera, dom, 0, hitTmp, rayTmp)) {
+      offsetX = vessel.position[0] - hitTmp.x;
+      offsetZ = vessel.position[2] - hitTmp.z;
+    }
+
+    let hasDragged = false;
+    let lastTargetId: string | null = null;
+    vesselDraggingRef.current = true;
+    onDragLockChange?.(true);
+
+    const onPointerMove = (ev: PointerEvent) => {
+      const distPx = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!hasDragged && distPx > 8) {
+        hasDragged = true;
+        setIsVesselDragging(true);
+        useLab3DStore.getState().selectVessel(vessel.id);
+        useLab3DStore.getState().setActiveDrag({
+          kind: 'vessel',
+          id: vessel.id,
+          hoveredTargetVesselId: null,
+        });
+      }
+      if (!hasDragged) return;
+
+      const hitPlane = raycastToBenchPlane(ev.clientX, ev.clientY, camera, dom, 0, hitTmp, rayTmp);
+      if (hitPlane && hitTmp.z > -3.5 && hitTmp.z < 4.5 && Math.abs(hitTmp.x) < 6) {
+        const [cx, cz] = clampBenchXZ(hitTmp.x + offsetX, hitTmp.z + offsetZ);
+        vesselDragPosRef.current.set(cx, 0, cz);
+      }
+
+      const store = useLab3DStore.getState();
+      const canPour = vessel.contents.length > 0 && !store.pouringState;
+      const anchor = canPour
+        ? findBestTargetVessel(
+            rayTmp,
+            vesselDragPosRef.current.x,
+            vesselDragPosRef.current.z,
+            store.vessels,
+            vessel.id
+          )
+        : null;
+      const validAnchor = anchor && !anchor.vessel.isShattered ? anchor : null;
+      pourHoverAnchorRef.current = validAnchor;
+
+      const nextTargetId = validAnchor?.vessel.id ?? null;
+      if (nextTargetId !== lastTargetId) {
+        lastTargetId = nextTargetId;
+        setPourHoverAnchor(validAnchor);
+        store.setActiveDrag({
+          kind: 'vessel',
+          id: vessel.id,
+          hoveredTargetVesselId: nextTargetId,
+        });
+      }
+    };
+
+    const cleanupListeners = () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', finishDrag);
+      window.removeEventListener('pointercancel', finishDrag);
+      activeVesselDragCleanupRef.current = null;
+    };
+
+    const finishDrag = () => {
+      cleanupListeners();
+
+      vesselDraggingRef.current = false;
+      setIsVesselDragging(false);
+
+      const store = useLab3DStore.getState();
+      const targetAnchor = pourHoverAnchorRef.current;
+      pourHoverAnchorRef.current = null;
+      setPourHoverAnchor(null);
+      store.setActiveDrag(null);
+      requestAnimationFrame(() => onDragLockChange?.(false));
+
+      if (!hasDragged) {
+        onSelect();
+        return;
+      }
+
+      if (targetAnchor && vessel.contents.length > 0) {
+        vesselDragPosRef.current.set(vessel.position[0], 0, vessel.position[2]);
+        store.pourBetweenVessels(vessel.id, targetAnchor.vessel.id);
+      } else {
+        store.moveVessel(vessel.id, [
+          vesselDragPosRef.current.x,
+          0,
+          vesselDragPosRef.current.z,
+        ]);
+      }
+    };
+
+    activeVesselDragCleanupRef.current = () => {
+      cleanupListeners();
+      vesselDraggingRef.current = false;
+      pourHoverAnchorRef.current = null;
+      useLab3DStore.getState().setActiveDrag(null);
+      onDragLockChange?.(false);
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+  };
 
   const built = useMemo(() => buildVessel(vessel.kind, ULTRA_4K_PROFILE.geometryDetail), [vessel.kind]);
   const calibratedDecal = useMemo(() => computeCalibratedDecal(built), [built]);
@@ -278,16 +441,37 @@ export const VesselMesh3D: React.FC<{
       silverMeshRef.current.position.y = built.floorY * (1 - sy);
     }
 
+    if (rootGroupRef.current) {
+      const targetRootX = vesselDraggingRef.current ? vesselDragPosRef.current.x : vessel.position[0];
+      const targetRootZ = vesselDraggingRef.current ? vesselDragPosRef.current.z : vessel.position[2];
+      const targetRootY = vesselDraggingRef.current ? (pourHoverAnchorRef.current ? 0.22 : 0.08) : 0;
+      const lerpAmt = Math.min(1, delta * 18);
+      rootGroupRef.current.position.x = THREE.MathUtils.lerp(rootGroupRef.current.position.x, targetRootX, lerpAmt);
+      rootGroupRef.current.position.y = THREE.MathUtils.lerp(rootGroupRef.current.position.y, targetRootY, lerpAmt);
+      rootGroupRef.current.position.z = THREE.MathUtils.lerp(rootGroupRef.current.position.z, targetRootZ, lerpAmt);
+    }
+
+    if (dropRimRingRef.current) {
+      const pulse = 1 + Math.sin(t * 7) * 0.06;
+      dropRimRingRef.current.scale.setScalar(pulse);
+    }
+    if (dropBaseRingRef.current) {
+      const pulse = 1 + Math.sin(t * 7 + 0.8) * 0.05;
+      dropBaseRingRef.current.scale.setScalar(pulse);
+    }
+
     if (vesselGroupRef.current) {
       vesselGroupRef.current.position.y = THREE.MathUtils.lerp(
         vesselGroupRef.current.position.y,
         targetBaseY,
         Math.min(1, delta * 7)
       );
+      const desiredTilt =
+        vesselDraggingRef.current && pourHoverAnchorRef.current ? -0.34 : vessel.tiltAngle;
       vesselGroupRef.current.rotation.z = THREE.MathUtils.lerp(
         vesselGroupRef.current.rotation.z,
-        vessel.tiltAngle,
-        Math.min(1, delta * 6)
+        desiredTilt,
+        Math.min(1, delta * 8)
       );
       if (vessel.reactionLevel === 'explosive' || vessel.reactionLevel === 'violent') {
         const amp = vessel.reactionLevel === 'explosive' ? 0.02 : 0.006;
@@ -335,17 +519,40 @@ export const VesselMesh3D: React.FC<{
 
   return (
     <group
+      ref={rootGroupRef}
       position={[vessel.position[0], 0, vessel.position[2]]}
+      onPointerDown={handleVesselPointerDown}
       onClick={(e) => {
+        if (isManualDraggable && !vessel.isShattered && !addingAnim) return;
         e.stopPropagation();
         onSelect();
       }}
     >
       {/* Chỉ hiện viền định vị mảnh tinh tế khi trên bàn có từ 2 dụng cụ trở lên để giữ vẻ chân thực tuyệt đối */}
-      {isSelected && totalVessels > 1 && (
+      {isSelected && totalVessels > 1 && dropTargetStatus === 'none' && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} userData={{ noAO: true }}>
           <ringGeometry args={[built.maxRadius + 0.06, built.maxRadius + 0.08, 64]} />
           <meshBasicMaterial color="#e2f2ff" transparent opacity={0.42} depthWrite={false} />
+        </mesh>
+      )}
+
+      {/* Vòng đích thả hóa chất phát sáng rõ nét khi người dùng kéo chai/bình lại gần */}
+      {dropTargetStatus !== 'none' && !vessel.isShattered && (
+        <mesh
+          ref={dropBaseRingRef}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.007, 0]}
+          renderOrder={15}
+          userData={{ noAO: true }}
+        >
+          <ringGeometry args={[built.maxRadius + 0.05, built.maxRadius + 0.125, 48]} />
+          <meshBasicMaterial
+            color={dropTargetStatus === 'ready' ? '#34d399' : '#f59e0b'}
+            transparent
+            opacity={0.82}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+          />
         </mesh>
       )}
 
@@ -715,6 +922,34 @@ export const VesselMesh3D: React.FC<{
             surfaceRadius={topLiquidR}
             hasLiquid={vessel.liquidVolumeMl > 0}
           />
+        )}
+
+        {/* Vòng phát sáng ngay miệng bình khi kéo chai hóa chất hoặc bình khác vào đúng vùng thả */}
+        {dropTargetStatus !== 'none' && (
+          <mesh
+            ref={dropRimRingRef}
+            position={[0, built.rimY + 0.025, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+            renderOrder={16}
+            userData={{ noAO: true }}
+          >
+            <torusGeometry args={[Math.max(0.11, built.rimRadius + 0.045), 0.012, 10, 48]} />
+            <meshBasicMaterial
+              color={dropTargetStatus === 'ready' ? '#34d399' : '#f59e0b'}
+              transparent
+              opacity={0.92}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
+
+        {/* Nhãn rót sang bình khác khi đang kéo bình này chồng lên bình mục tiêu */}
+        {isVesselDragging && pourHoverAnchor && (
+          <Html position={[0, built.rimY + 0.36, 0]} center zIndexRange={[30, 0]}>
+            <div className="px-3 py-1 rounded-xl bg-indigo-950/95 border border-indigo-400 text-indigo-100 text-[11px] font-extrabold whitespace-nowrap shadow-2xl pointer-events-none">
+              🫗 Thả để rót sang {pourHoverAnchor.vessel.label.split('(')[0].trim()}
+            </div>
+          </Html>
         )}
 
         {/* Nhãn tổng hợp 1 khối gọn sắc nét phía trên miệng bình — không chồng chéo, không che phản ứng */}

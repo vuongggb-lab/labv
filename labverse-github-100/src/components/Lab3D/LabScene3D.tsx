@@ -1,18 +1,21 @@
 // src/components/Lab3D/LabScene3D.tsx
 // Phòng thí nghiệm 3D chuẩn 4K Siêu Thực mặc định duy nhất — tích hợp tự khôi phục WebGL context & ErrorBoundary chống màn hình trắng
-import React, { Component, useEffect, useRef, useState } from 'react';
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { RotateCcw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useLab3DStore } from '../../store/lab3DStore';
 import { RenderPipeline } from './realism/RenderPipeline';
 import { ULTRA_4K_PROFILE } from './realism/graphicsStore';
 import { LabEnvironment3D } from './environment/LabEnvironment3D';
 import { VesselMesh3D } from './equipment/VesselMesh3D';
+import { BenchReagentMesh3D } from './equipment/BenchReagentMesh3D';
 import { PouringFunnelAndRod3D } from './reactions/ReactionEffects3D';
 import { buildVessel } from './equipment/glassProfiles';
+import { ManualBenchStepBar } from '../LabUI/ManualBenchStepBar';
 
 class CanvasErrorBoundary extends Component<
   { children: React.ReactNode; onReset: () => void },
@@ -50,13 +53,22 @@ const CameraRig: React.FC<{
   targetY: number;
   targetZ: number;
   resetSignal: number;
-}> = ({ targetX, targetY, targetZ, resetSignal }) => {
+  controlsEnabled: boolean;
+  controlsRefExternal: React.MutableRefObject<OrbitControlsImpl | null>;
+}> = ({ targetX, targetY, targetZ, resetSignal, controlsEnabled, controlsRefExternal }) => {
   const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const desiredTarget = useRef(new THREE.Vector3(targetX, targetY, targetZ));
   const desiredPos = useRef<THREE.Vector3 | null>(null);
   const lerpUntil = useRef(0);
   const prevPortraitRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    controlsRefExternal.current = controlsRef.current;
+    return () => {
+      controlsRefExternal.current = null;
+    };
+  }, [controlsRefExternal]);
 
   const aspect = size.width / Math.max(1, size.height);
   const isPortrait = aspect < 0.92;
@@ -101,6 +113,8 @@ const CameraRig: React.FC<{
   useFrame((_, delta) => {
     const ctrl = controlsRef.current;
     if (!ctrl) return;
+    controlsRefExternal.current = ctrl;
+    if (!controlsEnabled) return;
     if (performance.now() < lerpUntil.current) {
       const step = Math.min(1, delta * 5.2);
       ctrl.target.lerp(desiredTarget.current, step);
@@ -128,6 +142,7 @@ const CameraRig: React.FC<{
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enabled={controlsEnabled}
       enableDamping
       dampingFactor={0.06}
       enablePan
@@ -147,11 +162,32 @@ const CameraRig: React.FC<{
 };
 
 export const LabScene3D: React.FC = () => {
-  const { vessels, selectedVesselId, selectVessel, pouringState, addingState, activePresetId, interactionMode } =
-    useLab3DStore();
+  const { i18n } = useTranslation();
+  const isEn = i18n.language.startsWith('en');
+  const {
+    vessels,
+    selectedVesselId,
+    selectVessel,
+    benchReagents,
+    selectedReagentId,
+    activeDrag,
+    pouringState,
+    addingState,
+    activePresetId,
+    interactionMode,
+  } = useLab3DStore();
   const [canvasKey, setCanvasKey] = useState(0);
   const [contextLost, setContextLost] = useState(false);
   const [resetCamCount, setResetCamCount] = useState(0);
+  const [isDragLocked, setIsDragLocked] = useState(false);
+  const orbitControlsRef = useRef<OrbitControlsImpl | null>(null);
+
+  const handleDragLockChange = useCallback((locked: boolean) => {
+    if (orbitControlsRef.current) {
+      orbitControlsRef.current.enabled = !locked;
+    }
+    setIsDragLocked(locked);
+  }, []);
 
   const selectedVessel = vessels.find((v) => v.id === selectedVesselId) || vessels[0];
   const fromVessel = pouringState ? vessels.find((v) => v.id === pouringState.fromId) : null;
@@ -201,18 +237,42 @@ export const LabScene3D: React.FC = () => {
           <RenderPipeline />
           <LabEnvironment3D />
 
-          {vessels.map((v, idx) => (
-            <VesselMesh3D
-              key={v.id}
-              vessel={v}
-              isSelected={v.id === selectedVesselId}
-              totalVessels={vessels.length}
-              addingAnim={addingState && addingState.vesselId === v.id ? addingState : null}
-              isFlameTestMode={isFlameTestMode}
-              isTripodSetupMode={isTripodSetupMode && idx === 0}
-              onSelect={() => selectVessel(v.id)}
-            />
-          ))}
+          {vessels.map((v, idx) => {
+            const dropTargetStatus: 'none' | 'ready' | 'locked' =
+              activeDrag && activeDrag.hoveredTargetVesselId === v.id
+                ? activeDrag.requiresUncap
+                  ? 'locked'
+                  : 'ready'
+                : 'none';
+            return (
+              <VesselMesh3D
+                key={v.id}
+                vessel={v}
+                isSelected={v.id === selectedVesselId}
+                totalVessels={vessels.length}
+                addingAnim={addingState && addingState.vesselId === v.id ? addingState : null}
+                isFlameTestMode={isFlameTestMode}
+                isTripodSetupMode={isTripodSetupMode && idx === 0}
+                dropTargetStatus={dropTargetStatus}
+                isManualDraggable={interactionMode === 'manual'}
+                onDragLockChange={handleDragLockChange}
+                onSelect={() => selectVessel(v.id)}
+              />
+            );
+          })}
+
+          {/* Các chai / lọ hóa chất đặt trực tiếp trên bàn trong chế độ Tự thao tác */}
+          {interactionMode === 'manual' &&
+            benchReagents.map((reagent) => (
+              <BenchReagentMesh3D
+                key={reagent.id}
+                reagent={reagent}
+                isSelected={reagent.id === selectedReagentId}
+                isDispensing={addingState?.fromBenchReagentId === reagent.id}
+                isEn={isEn}
+                onDragLockChange={handleDragLockChange}
+              />
+            ))}
 
           {pouringState && fromVessel && toVessel && toBuilt && (
             <PouringFunnelAndRod3D
@@ -223,9 +283,19 @@ export const LabScene3D: React.FC = () => {
             />
           )}
 
-          <CameraRig targetX={focusPos[0]} targetY={focusPos[1]} targetZ={focusPos[2]} resetSignal={resetCamCount} />
+          <CameraRig
+            targetX={focusPos[0]}
+            targetY={focusPos[1]}
+            targetZ={focusPos[2]}
+            resetSignal={resetCamCount}
+            controlsEnabled={!isDragLocked}
+            controlsRefExternal={orbitControlsRef}
+          />
         </Canvas>
       </CanvasErrorBoundary>
+
+      {/* Thanh hướng dẫn & thao tác từng bước cho chai hóa chất đặt trên bàn */}
+      <ManualBenchStepBar />
 
       {/* Nút đặt lại góc nhìn tiện tay cho điện thoại xoay dọc/ngang */}
       <button

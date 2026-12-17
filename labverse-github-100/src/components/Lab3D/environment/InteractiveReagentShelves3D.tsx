@@ -154,8 +154,8 @@ const ShelfHoverTooltip: React.FC<{ meta: ShelfItemMeta | null; isEn: boolean }>
           )}
           <span className="text-emerald-300 font-semibold">
             {isEn
-              ? `👆 Click to pick & ${containerKind === 'solid_jar' ? 'drop' : containerKind === 'dropper_bottle' ? 'pipette' : 'pour'}`
-              : `👆 Nhấp để lấy chai & ${containerKind === 'solid_jar' ? 'thả vào bình' : containerKind === 'dropper_bottle' ? 'nhỏ giọt' : 'rót vào bình'}`}
+              ? '👆 Click to place bottle on 3D workbench'
+              : '👆 Nhấp để đặt chai xuống bàn tự thao tác'}
           </span>
         </div>
       </div>
@@ -218,6 +218,8 @@ export const InteractiveReagentShelves3D: React.FC = () => {
   const isEn = i18n.language.startsWith('en');
   const [hoveredMeta, setHoveredMeta] = useState<ShelfItemMeta | null>(null);
   const inFlightChemId = useLab3DStore((s) => s.addingState?.chemId ?? null);
+  const benchReagents = useLab3DStore((s) => s.benchReagents);
+  const onBenchChemIds = useMemo(() => new Set(benchReagents.map((r) => r.chemId)), [benchReagents]);
 
   useEffect(() => {
     document.body.style.cursor = hoveredMeta ? 'pointer' : '';
@@ -238,13 +240,11 @@ export const InteractiveReagentShelves3D: React.FC = () => {
     if (store.interactionMode === 'guided') {
       store.setInteractionMode('manual');
     }
-    const targetId = store.selectedVesselId || store.vessels[0]?.id;
-    if (!targetId) return;
 
     const chem = meta.chem;
     const isSolid = chem.state === 'solid';
     const isAlkali = chem.id === 'solid_na' || chem.id === 'na' || chem.id === 'k' || chem.id === 'li';
-    store.addChemicalToVessel(targetId, {
+    store.placeReagentOnBench({
       chemId: chem.id,
       massGrams: isSolid ? (isAlkali ? 0.6 : 2.0) : undefined,
       solidForm: isSolid ? meta.defaultSolidForm : undefined,
@@ -280,7 +280,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />
@@ -289,7 +289,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />
@@ -306,7 +306,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />
@@ -315,7 +315,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />
@@ -332,7 +332,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />
@@ -341,7 +341,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <InteractiveBottle
             key={meta.chem.id}
             meta={meta}
-            isHiddenInFlight={inFlightChemId === meta.chem.id}
+            isHiddenInFlight={inFlightChemId === meta.chem.id || onBenchChemIds.has(meta.chem.id)}
             onHoverChange={handleHoverChange}
             onPick={handlePick}
           />

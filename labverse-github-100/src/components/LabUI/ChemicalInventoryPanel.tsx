@@ -36,7 +36,9 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
   const {
     selectedVesselId,
     vessels,
+    benchReagents,
     addChemicalToVessel,
+    placeReagentOnBench,
     spawnVessel,
     interactionMode,
     setVesselHeaterMode,
@@ -46,6 +48,7 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
     toggleMembraneVessel,
     toggleFlameLoopVessel,
   } = useLab3DStore();
+  const benchChemIds = useMemo(() => new Set(benchReagents.map((r) => r.chemId)), [benchReagents]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | ChemicalCategory | 'apparatus'>('all');
   const [apparatusGroup, setApparatusGroup] = useState<'all' | 'reaction' | 'measuring' | 'heating' | 'electro'>('all');
@@ -83,13 +86,18 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
 
   const handleConfirmAdd = () => {
     if (!configChem || !selectedVessel) return;
-    addChemicalToVessel(selectedVessel.id, {
+    const payload = {
       chemId: configChem.id,
       massGrams: configChem.state === 'solid' ? massGrams : undefined,
       solidForm: configChem.state === 'solid' ? solidForm : undefined,
       volumeMl: configChem.state !== 'solid' ? volumeMl : undefined,
       molarity: configChem.state === 'aqueous' ? molarity : undefined,
-    });
+    };
+    if (interactionMode === 'manual') {
+      placeReagentOnBench(payload);
+    } else {
+      addChemicalToVessel(selectedVessel.id, payload);
+    }
     setConfigChem(null);
     onActionDone?.();
   };
@@ -140,12 +148,24 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
           disabled={interactionMode === 'guided' || !selectedVessel}
           onClick={() => {
             if (!selectedVessel) return;
-            addChemicalToVessel(selectedVessel.id, { chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 });
+            if (interactionMode === 'manual') {
+              placeReagentOnBench({ chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 });
+            } else {
+              addChemicalToVessel(selectedVessel.id, { chemId: 'h2o_distilled', volumeMl: 50, molarity: 1 });
+            }
             onActionDone?.();
           }}
           className="w-full py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-100 text-sm font-extrabold flex items-center justify-between transition-colors disabled:opacity-50"
         >
-          <span>{isEn ? '💧 + Distilled Water (H₂O — 50 mL)' : '💧 + Nước cất (H₂O — 50 mL)'}</span>
+          <span>
+            {interactionMode === 'manual'
+              ? isEn
+                ? '💧 Place Distilled Water (H₂O — 50 mL)'
+                : '💧 Đặt chai Nước cất (H₂O — 50 mL)'
+              : isEn
+              ? '💧 + Distilled Water (H₂O — 50 mL)'
+              : '💧 + Nước cất (H₂O — 50 mL)'}
+          </span>
           <Plus className="w-4 h-4 text-sky-300" />
         </button>
       </div>
@@ -352,7 +372,11 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
                     type="button"
                     disabled={interactionMode === 'guided'}
                     onClick={() => {
-                      addChemicalToVessel(selectedVessel.id, { chemId: 'boiling_chips', massGrams: 1, solidForm: 'viên' });
+                      if (interactionMode === 'manual') {
+                        placeReagentOnBench({ chemId: 'boiling_chips', massGrams: 1, solidForm: 'viên' });
+                      } else {
+                        addChemicalToVessel(selectedVessel.id, { chemId: 'boiling_chips', massGrams: 1, solidForm: 'viên' });
+                      }
                       onActionDone?.();
                     }}
                     className="w-full p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 flex items-center justify-between text-left disabled:opacity-50"
@@ -441,13 +465,18 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
         ) : (
           filteredChems.map((chem) => {
             const hz = chem.hazardBadge ? HAZARD_ICON_MAP[chem.hazardBadge] : null;
+            const isOnBench = interactionMode === 'manual' && benchChemIds.has(chem.id);
             return (
               <button
                 key={chem.id}
                 type="button"
                 disabled={interactionMode === 'guided'}
                 onClick={() => openConfig(chem)}
-                className="w-full p-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/60 text-left transition-all flex items-start justify-between gap-2 disabled:opacity-50"
+                className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-start justify-between gap-2 disabled:opacity-50 ${
+                  isOnBench
+                    ? 'bg-emerald-950/45 hover:bg-emerald-950/65 border-emerald-500/60'
+                    : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700/80 hover:border-cyan-500/60'
+                }`}
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center space-x-2">
@@ -456,6 +485,11 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
                       style={{ backgroundColor: chem.color }}
                     />
                     <span className="text-sm font-extrabold text-white truncate">{isEn ? chem.name.en : chem.name.vi}</span>
+                    {isOnBench && (
+                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold shrink-0">
+                        {isEn ? 'On bench' : 'Trên bàn'}
+                      </span>
+                    )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-cyan-300 font-bold">
                     <ChemFormula formula={chem.formula} />
@@ -483,7 +517,12 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
               <div>
                 <h3 className="text-base font-extrabold text-white">{isEn ? configChem.name.en : configChem.name.vi}</h3>
                 <p className="text-xs text-cyan-300 font-bold">
-                  <ChemFormula formula={configChem.formula} /> • {isEn ? 'Add to:' : 'Thêm vào:'} {selectedVessel?.label}
+                  <ChemFormula formula={configChem.formula} /> •{' '}
+                  {interactionMode === 'manual'
+                    ? isEn
+                      ? 'Place on 3D workbench (uncap & drag step-by-step)'
+                      : 'Đặt lên bàn 3D để tự mở nắp & kéo thả từng bước'
+                    : `${isEn ? 'Add to:' : 'Thêm vào:'} ${selectedVessel?.label}`}
                 </p>
               </div>
               <button
@@ -593,7 +632,13 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
                 onClick={handleConfirmAdd}
                 className="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold"
               >
-                {isEn ? 'Add to 3D Bench' : 'Thêm vào bàn 3D'}
+                {interactionMode === 'manual'
+                  ? isEn
+                    ? 'Place on 3D Bench'
+                    : 'Đặt lên bàn 3D'
+                  : isEn
+                  ? 'Add to 3D Bench'
+                  : 'Thêm vào bàn 3D'}
               </button>
             </div>
           </div>

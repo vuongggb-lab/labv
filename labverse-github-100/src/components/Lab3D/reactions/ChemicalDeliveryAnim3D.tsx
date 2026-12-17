@@ -10,7 +10,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AddingAnimationState } from '../../../store/lab3DStore';
 import { createFresnelGlassMaterial, getMetalMaterial, sharedMaterials } from '../equipment/materials';
-import { getShelfItemMeta, ReagentContainer3D, ShelfItemMeta } from '../environment/shelfLayout';
+import { getOrCreateReagentMeta, ReagentContainer3D, ShelfItemMeta } from '../environment/shelfLayout';
 
 const deliveryGlassMat = createFresnelGlassMaterial({
   color: '#f4fbff',
@@ -30,54 +30,67 @@ const rubberBulbMat = new THREE.MeshStandardMaterial({
   metalness: 0.04,
 });
 
-/** Nội suy quỹ đạo bay cong mượt từ vị trí chai trên kệ (start) -> vị trí thao tác trên miệng bình (hover) -> quay về kệ */
+/** Nội suy quỹ đạo bay cong mượt từ start -> vị trí thao tác trên miệng bình (hover) -> quay về returnPos */
 function evalShelfFlight(
   p: number,
   start: [number, number, number],
   hover: [number, number, number],
-  out: THREE.Vector3
+  out: THREE.Vector3,
+  opts?: {
+    returnPos?: [number, number, number];
+    fromBench?: boolean;
+    directDrop?: boolean;
+  }
 ): { arriveFactor: number; capOff: boolean } {
-  // 0.00..0.24: Bay ra từ kệ tới trên miệng bình
-  // 0.24..0.76: Giữ ổn định rót / nhỏ giọt / xúc chất
-  // 0.76..1.00: Bay mượt về đúng vị trí cũ trên kệ
-  const midX = (start[0] + hover[0]) * 0.5;
-  const midY = Math.max(start[1], hover[1]) + 0.38;
-  const midZ = (start[2] + hover[2]) * 0.5 + 0.25;
+  const endPos = opts?.returnPos || start;
+  const fromBench = Boolean(opts?.fromBench);
+  const directDrop = Boolean(opts?.directDrop);
 
-  if (p < 0.24) {
-    const t = THREE.MathUtils.smoothstep(p, 0, 0.24);
+  const arriveEnd = directDrop ? 0.1 : 0.24;
+  const departStart = directDrop ? 0.72 : 0.76;
+
+  if (p < arriveEnd) {
+    const t = THREE.MathUtils.smoothstep(p, 0, arriveEnd);
     const inv = 1 - t;
+    const midX = (start[0] + hover[0]) * 0.5;
+    const midY = directDrop
+      ? (start[1] + hover[1]) * 0.5 + 0.05
+      : Math.max(start[1], hover[1]) + (fromBench ? 0.2 : 0.38);
+    const midZ = (start[2] + hover[2]) * 0.5 + (directDrop ? 0.02 : 0.22);
     out.set(
       inv * inv * start[0] + 2 * inv * t * midX + t * t * hover[0],
       inv * inv * start[1] + 2 * inv * t * midY + t * t * hover[1],
       inv * inv * start[2] + 2 * inv * t * midZ + t * t * hover[2]
     );
-    return { arriveFactor: t, capOff: t > 0.65 };
+    return { arriveFactor: directDrop ? 1 : t, capOff: fromBench ? true : t > 0.65 };
   }
-  if (p <= 0.76) {
+  if (p <= departStart) {
     out.set(hover[0], hover[1], hover[2]);
     return { arriveFactor: 1, capOff: true };
   }
-  const t = THREE.MathUtils.smoothstep(p, 0.76, 1.0);
+  const t = THREE.MathUtils.smoothstep(p, departStart, 1.0);
   const inv = 1 - t;
+  const midX = (hover[0] + endPos[0]) * 0.5;
+  const midY = Math.max(hover[1], endPos[1]) + (fromBench ? 0.18 : 0.38);
+  const midZ = (hover[2] + endPos[2]) * 0.5 + (fromBench ? 0.12 : 0.25);
   out.set(
-    inv * inv * hover[0] + 2 * inv * t * midX + t * t * start[0],
-    inv * inv * hover[1] + 2 * inv * t * midY + t * t * start[1],
-    inv * inv * hover[2] + 2 * inv * t * midZ + t * t * start[2]
+    inv * inv * hover[0] + 2 * inv * t * midX + t * t * endPos[0],
+    inv * inv * hover[1] + 2 * inv * t * midY + t * t * endPos[1],
+    inv * inv * hover[2] + 2 * inv * t * midZ + t * t * endPos[2]
   );
-  return { arriveFactor: 1 - t, capOff: t < 0.25 };
+  return { arriveFactor: 1 - t, capOff: fromBench ? true : t < 0.25 };
 }
 
-function getStartLocal(
-  anim: AddingAnimationState,
+function getWorldToLocal(
+  worldPos: [number, number, number] | undefined,
   vesselWorldOrigin: [number, number, number],
   fallbackHover: [number, number, number]
 ): [number, number, number] {
-  if (anim.sourceWorldPos) {
+  if (worldPos) {
     return [
-      anim.sourceWorldPos[0] - vesselWorldOrigin[0],
-      anim.sourceWorldPos[1] - vesselWorldOrigin[1],
-      anim.sourceWorldPos[2] - vesselWorldOrigin[2],
+      worldPos[0] - vesselWorldOrigin[0],
+      worldPos[1] - vesselWorldOrigin[1],
+      worldPos[2] - vesselWorldOrigin[2],
     ];
   }
   return [fallbackHover[0] + 0.65, fallbackHover[1] + 0.3, fallbackHover[2] - 0.6];
@@ -135,29 +148,42 @@ const PouringBottleAnim: React.FC<{
   const spoutY = rimY + 0.36;
   const streamLen = Math.max(0.18, spoutY - surfaceY);
   const hoverPos: [number, number, number] = useMemo(() => [0.42, spoutY - 0.16, 0.02], [spoutY]);
+  const fromBench = Boolean(anim.fromBenchReagentId);
+  const directDrop = Boolean(anim.skipShelfApproach);
   const startLocal = useMemo(
-    () => getStartLocal(anim, vesselWorldOrigin, hoverPos),
-    [anim, vesselWorldOrigin, hoverPos]
+    () => getWorldToLocal(anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
+  );
+  const returnLocal = useMemo(
+    () => getWorldToLocal(anim.returnWorldPos || anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.returnWorldPos, anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
   );
   const startRotY = anim.sourceRotY ?? 0;
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp((performance.now() - anim.startedAt) / anim.durationMs, 0, 1);
-    const { arriveFactor, capOff } = evalShelfFlight(p, startLocal, hoverPos, posTmp);
-    const tilt = THREE.MathUtils.smoothstep(p, 0.22, 0.34) * (1 - THREE.MathUtils.smoothstep(p, 0.68, 0.8));
+    const { arriveFactor, capOff } = evalShelfFlight(p, startLocal, hoverPos, posTmp, {
+      returnPos: returnLocal,
+      fromBench,
+      directDrop,
+    });
+    const tilt = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.04, 0.18) * (1 - THREE.MathUtils.smoothstep(p, 0.64, 0.76))
+      : THREE.MathUtils.smoothstep(p, 0.22, 0.34) * (1 - THREE.MathUtils.smoothstep(p, 0.68, 0.8));
 
     if (bottleRef.current) {
       bottleRef.current.position.copy(posTmp);
       bottleRef.current.rotation.y = THREE.MathUtils.lerp(startRotY, 0, arriveFactor);
       bottleRef.current.rotation.z = tilt * 1.24;
-      bottleRef.current.scale.setScalar(1 + arriveFactor * 0.14);
+      bottleRef.current.scale.setScalar(fromBench ? 1.16 : 1 + arriveFactor * 0.14);
     }
     if (capGroupRef.current) {
-      capGroupRef.current.visible = !capOff;
+      capGroupRef.current.visible = !fromBench && !capOff;
     }
 
-    const pourStrength =
-      THREE.MathUtils.smoothstep(p, 0.28, 0.36) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.76));
+    const pourStrength = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.12, 0.22) * (1 - THREE.MathUtils.smoothstep(p, 0.62, 0.72))
+      : THREE.MathUtils.smoothstep(p, 0.28, 0.36) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.76));
 
     if (streamRef.current) {
       streamRef.current.visible = pourStrength > 0.02;
@@ -273,20 +299,33 @@ const PipetteDropperAnim: React.FC<{
   const dropCount = 4;
   const tipY = rimY + 0.14;
   const hoverPos: [number, number, number] = useMemo(() => [0.46, rimY + 0.04, 0.08], [rimY]);
+  const fromBench = Boolean(anim.fromBenchReagentId);
+  const directDrop = Boolean(anim.skipShelfApproach);
   const startLocal = useMemo(
-    () => getStartLocal(anim, vesselWorldOrigin, hoverPos),
-    [anim, vesselWorldOrigin, hoverPos]
+    () => getWorldToLocal(anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
+  );
+  const returnLocal = useMemo(
+    () => getWorldToLocal(anim.returnWorldPos || anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.returnWorldPos, anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
   );
   const startRotY = anim.sourceRotY ?? 0;
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp((performance.now() - anim.startedAt) / anim.durationMs, 0, 1);
-    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp);
-    const pipActive = THREE.MathUtils.smoothstep(p, 0.16, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.74, 0.86));
+    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp, {
+      returnPos: returnLocal,
+      fromBench,
+      directDrop,
+    });
+    const pipActive = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.04, 0.16) * (1 - THREE.MathUtils.smoothstep(p, 0.68, 0.82))
+      : THREE.MathUtils.smoothstep(p, 0.16, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.74, 0.86));
 
     if (bottleRef.current) {
       bottleRef.current.position.copy(posTmp);
       bottleRef.current.rotation.y = THREE.MathUtils.lerp(startRotY, 0, arriveFactor);
+      if (fromBench) bottleRef.current.scale.setScalar(1.16);
     }
 
     if (pipetteRef.current) {
@@ -296,14 +335,15 @@ const PipetteDropperAnim: React.FC<{
     }
 
     if (bulbRef.current) {
-      const squeeze = p > 0.24 && p < 0.74 ? Math.abs(Math.sin(p * Math.PI * 8)) * 0.22 : 0;
+      const squeeze = p > (directDrop ? 0.12 : 0.24) && p < (directDrop ? 0.66 : 0.74) ? Math.abs(Math.sin(p * Math.PI * 8)) * 0.22 : 0;
       bulbRef.current.scale.set(1 - squeeze, 1 + squeeze * 0.35, 1 - squeeze);
     }
 
     let latestImpact = -1;
     if (dropsRef.current) {
+      const baseStart = directDrop ? 0.13 : 0.25;
       for (let i = 0; i < dropCount; i++) {
-        const start = 0.25 + i * 0.11;
+        const start = baseStart + i * 0.11;
         const fallDur = 0.2;
         const dp = (p - start) / fallDur;
         if (dp >= 0 && dp <= 1) {
@@ -407,21 +447,36 @@ const SolidPowderAnim: React.FC<{
 
   const spoonY = rimY + 0.24;
   const hoverPos: [number, number, number] = useMemo(() => [0.5, rimY + 0.02, 0.06], [rimY]);
+  const fromBench = Boolean(anim.fromBenchReagentId);
+  const directDrop = Boolean(anim.skipShelfApproach);
   const startLocal = useMemo(
-    () => getStartLocal(anim, vesselWorldOrigin, hoverPos),
-    [anim, vesselWorldOrigin, hoverPos]
+    () => getWorldToLocal(anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
+  );
+  const returnLocal = useMemo(
+    () => getWorldToLocal(anim.returnWorldPos || anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.returnWorldPos, anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
   );
   const startRotY = anim.sourceRotY ?? 0;
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp((performance.now() - anim.startedAt) / anim.durationMs, 0, 1);
-    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp);
-    const active = THREE.MathUtils.smoothstep(p, 0.16, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.72, 0.85));
-    const tilt = THREE.MathUtils.smoothstep(p, 0.22, 0.36) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.78));
+    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp, {
+      returnPos: returnLocal,
+      fromBench,
+      directDrop,
+    });
+    const active = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.04, 0.16) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.8))
+      : THREE.MathUtils.smoothstep(p, 0.16, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.72, 0.85));
+    const tilt = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.1, 0.24) * (1 - THREE.MathUtils.smoothstep(p, 0.62, 0.74))
+      : THREE.MathUtils.smoothstep(p, 0.22, 0.36) * (1 - THREE.MathUtils.smoothstep(p, 0.66, 0.78));
 
     if (jarRef.current) {
       jarRef.current.position.copy(posTmp);
       jarRef.current.rotation.y = THREE.MathUtils.lerp(startRotY, 0, arriveFactor);
+      if (fromBench) jarRef.current.scale.setScalar(1.16);
     }
 
     if (spatulaRef.current) {
@@ -461,7 +516,7 @@ const SolidPowderAnim: React.FC<{
     <group>
       {/* Lọ chất rắn mở nắp bay từ kệ tới cạnh cốc */}
       <group ref={jarRef} position={startLocal}>
-        {shelfMeta && <ReagentContainer3D meta={shelfMeta} capRemoved />}
+        {shelfMeta && <ReagentContainer3D meta={shelfMeta} capRemoved solidFormOverride={anim.solidForm} />}
       </group>
 
       {/* Thìa xúc bột bằng thép không gỉ */}
@@ -539,21 +594,36 @@ const SolidPieceAnim: React.FC<{
 
   const holdY = rimY + (isStrip ? 0.28 : 0.18);
   const hoverPos: [number, number, number] = useMemo(() => [0.5, rimY + 0.02, 0.06], [rimY]);
+  const fromBench = Boolean(anim.fromBenchReagentId);
+  const directDrop = Boolean(anim.skipShelfApproach);
   const startLocal = useMemo(
-    () => getStartLocal(anim, vesselWorldOrigin, hoverPos),
-    [anim, vesselWorldOrigin, hoverPos]
+    () => getWorldToLocal(anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
+  );
+  const returnLocal = useMemo(
+    () => getWorldToLocal(anim.returnWorldPos || anim.sourceWorldPos, vesselWorldOrigin, hoverPos),
+    [anim.returnWorldPos, anim.sourceWorldPos, vesselWorldOrigin, hoverPos]
   );
   const startRotY = anim.sourceRotY ?? 0;
 
   useFrame(() => {
     const p = THREE.MathUtils.clamp((performance.now() - anim.startedAt) / anim.durationMs, 0, 1);
-    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp);
-    const active = THREE.MathUtils.smoothstep(p, 0.15, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.64, 0.82));
-    const openFrac = THREE.MathUtils.smoothstep(p, 0.3, 0.4);
+    const { arriveFactor } = evalShelfFlight(p, startLocal, hoverPos, posTmp, {
+      returnPos: returnLocal,
+      fromBench,
+      directDrop,
+    });
+    const active = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.04, 0.16) * (1 - THREE.MathUtils.smoothstep(p, 0.62, 0.78))
+      : THREE.MathUtils.smoothstep(p, 0.15, 0.28) * (1 - THREE.MathUtils.smoothstep(p, 0.64, 0.82));
+    const openFrac = directDrop
+      ? THREE.MathUtils.smoothstep(p, 0.18, 0.28)
+      : THREE.MathUtils.smoothstep(p, 0.3, 0.4);
 
     if (jarRef.current) {
       jarRef.current.position.copy(posTmp);
       jarRef.current.rotation.y = THREE.MathUtils.lerp(startRotY, 0, arriveFactor);
+      if (fromBench) jarRef.current.scale.setScalar(1.16);
     }
 
     if (tweezersRef.current) {
@@ -566,9 +636,10 @@ const SolidPieceAnim: React.FC<{
       rightArmRef.current.rotation.z = 0.05 + openFrac * 0.14;
     }
 
-    const fallP = (p - 0.32) / 0.28;
+    const fallStart = directDrop ? 0.2 : 0.32;
+    const fallP = (p - fallStart) / 0.28;
     if (pieceGroupRef.current) {
-      if (p < 0.32) {
+      if (p < fallStart) {
         pieceGroupRef.current.visible = active > 0.06;
         pieceGroupRef.current.position.set(0, holdY - (isStrip ? 0.12 : 0.02) + (1 - active) * 0.32, 0);
         pieceGroupRef.current.rotation.set(0.14, 0.45, isStrip ? -0.26 : 0.2);
@@ -589,7 +660,7 @@ const SolidPieceAnim: React.FC<{
       }
     }
 
-    const splashP = (p - 0.59) / 0.36;
+    const splashP = (p - (fallStart + 0.27)) / 0.36;
     const showSplash = hasLiquid && splashP > 0 && splashP < 1;
     if (rippleRef.current) {
       rippleRef.current.visible = showSplash;
@@ -621,7 +692,7 @@ const SolidPieceAnim: React.FC<{
     <group>
       {/* Lọ rắn mở nắp bay từ kệ tới cạnh bình */}
       <group ref={jarRef} position={startLocal}>
-        {shelfMeta && <ReagentContainer3D meta={shelfMeta} capRemoved />}
+        {shelfMeta && <ReagentContainer3D meta={shelfMeta} capRemoved solidFormOverride={anim.solidForm} />}
       </group>
 
       {/* Kẹp gắp kim loại inox (Tweezers) */}
@@ -683,7 +754,7 @@ export const ChemicalDeliveryAnim3D: React.FC<{
   surfaceRadius: number;
   hasLiquid: boolean;
 }> = ({ anim, vesselWorldOrigin, rimY, surfaceY, surfaceRadius, hasLiquid }) => {
-  const shelfMeta = useMemo(() => getShelfItemMeta(anim.chemId), [anim.chemId]);
+  const shelfMeta = useMemo(() => getOrCreateReagentMeta(anim.chemId), [anim.chemId]);
 
   switch (anim.mode) {
     case 'pour_liquid':

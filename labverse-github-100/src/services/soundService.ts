@@ -232,6 +232,60 @@ class SoundService {
     }
   }
 
+  // Tiếng bật / vặn nắp chai lọ thí nghiệm (mở nắp hoặc đậy nắp)
+  public playCapToggle(opening: boolean) {
+    if (this.isMuted) return;
+    try {
+      this.initCtx();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      if (opening) {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.065);
+      } else {
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(310, now + 0.07);
+      }
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } catch (e) {
+      console.warn('Audio cap toggle failed:', e);
+    }
+  }
+
+  // Tiếng đặt chai/lọ thủy tinh nhẹ xuống mặt bàn đá Epoxy
+  public playGlassPlace() {
+    if (this.isMuted) return;
+    try {
+      this.initCtx();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [1480, 2120].forEach((freq, idx) => {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.015);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + idx * 0.015 + 0.055);
+        gain.gain.setValueAtTime(0.065, now + idx * 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.015 + 0.065);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.015);
+        osc.stop(now + idx * 0.015 + 0.07);
+      });
+    } catch (e) {
+      console.warn('Audio glass place failed:', e);
+    }
+  }
+
   // Tiếng beep nhẹ báo hiệu chọn sai hoặc nhắc nhở
   public playBeep() {
     if (this.isMuted) return;
