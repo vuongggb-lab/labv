@@ -1,0 +1,225 @@
+{
+  "users": [
+    {
+      "id": "usr_admin_root",
+      "username": "admin",
+      "fullName": "Quản trị viên LabVerse",
+      "email": "admin@labverse.local",
+      "role": "admin",
+      "grade": "",
+      "passwordHash": "b47077e9596a950653131e36392bd7dd:385cd11a9ac8b85acf758fafbc3f734d7e3c78272c65af7cec20433c345247863d0a00428594dad43f0d92c5521537303cd6d515c1a925869fa984db882a6f15",
+      "createdAt": "2026-12-17T08:17:33.818Z",
+      "lastActiveAt": "2026-12-17T08:17:33.818Z",
+      "stats": {
+        "completedExperiments": [],
+        "totalQuestionsAnswered": 0,
+        "correctAnswersCount": 0,
+        "labRunsCount": 0,
+        "xp": 0,
+        "stageStars": {}
+      }
+    },
+    {
+      "id": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "email": "giamkhao@labverse.vn",
+      "role": "teacher",
+      "grade": "12",
+      "provider": "local",
+      "passwordHash": "e30794c40c6a9c1e3a6e0668ee64b4bf:00ace93d361f96a243acbd8f9e6c31ce4d68c0e4f8026afd3ab8a0fbef5f16a4f0e35ba0d503a0d044aa2b2282b19530b15906e62e3559bf875706ebc4312a76",
+      "createdAt": "2026-12-17T08:17:33.818Z",
+      "lastActiveAt": "2026-12-17T09:31:39.015Z",
+      "stats": {
+        "completedExperiments": [
+          "thpt_esterification",
+          "thpt_saponification"
+        ],
+        "totalQuestionsAnswered": 13,
+        "correctAnswersCount": 12,
+        "labRunsCount": 5,
+        "xp": 277,
+        "stageStars": {
+          "stage_1": 3,
+          "stage_2": 3
+        }
+      }
+    }
+  ],
+  "classes": [],
+  "materials": [],
+  "assignments": [],
+  "submissions": [],
+  "accessLogs": [
+    {
+      "id": "log_1797499899015_71d213",
+      "timestamp": "2026-12-17T09:31:39.015Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /",
+      "page": "/",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797499875035_f35b87",
+      "timestamp": "2026-12-17T09:31:15.035Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /lab-3d",
+      "page": "/lab-3d",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797499863805_c1ec79",
+      "timestamp": "2026-12-17T09:31:03.805Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /",
+      "page": "/",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797499863656_b34b4a",
+      "timestamp": "2026-12-17T09:31:03.656Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /",
+      "page": "/",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797497900005_d61cdf",
+      "timestamp": "2026-12-17T08:58:20.005Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /lab-3d",
+      "page": "/lab-3d",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797497660933_006ea6",
+      "timestamp": "2026-12-17T08:54:20.933Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /periodic-game",
+      "page": "/periodic-game",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797497349345_b69d30",
+      "timestamp": "2026-12-17T08:49:09.345Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /practice",
+      "page": "/practice",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495765573_8568a8",
+      "timestamp": "2026-12-17T08:22:45.573Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /",
+      "page": "/",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495497962_974b00",
+      "timestamp": "2026-12-17T08:18:17.962Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /lab-3d",
+      "page": "/lab-3d",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495492064_0b1ba0",
+      "timestamp": "2026-12-17T08:18:12.064Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /teacher",
+      "page": "/teacher",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495491837_a7b166",
+      "timestamp": "2026-12-17T08:18:11.837Z",
+      "userId": "usr_judge_bgk",
+      "username": "giamkhao",
+      "fullName": "Ban Giám Khảo (Trải nghiệm)",
+      "role": "teacher",
+      "action": "LOGIN",
+      "detail": "Đăng nhập thành công (teacher)",
+      "page": "/auth",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495454169_fad20c",
+      "timestamp": "2026-12-17T08:17:34.169Z",
+      "userId": "guest",
+      "username": "khach",
+      "fullName": "Khách vãng lai",
+      "role": "guest",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /auth",
+      "page": "/auth",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    },
+    {
+      "id": "log_1797495453986_fc529c",
+      "timestamp": "2026-12-17T08:17:33.986Z",
+      "userId": "guest",
+      "username": "khach",
+      "fullName": "Khách vãng lai",
+      "role": "guest",
+      "action": "PAGE_VIEW",
+      "detail": "Truy cập trang /auth",
+      "page": "/auth",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+    }
+  ],
+  "bugReports": []
+}
