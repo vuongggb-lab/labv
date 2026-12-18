@@ -94,15 +94,15 @@ export const ManualBenchStepBar: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh tương tác từng bước dưới đáy khung 3D (chừa khoảng cho nút Góc nhìn bên phải) */}
-      <div className="absolute bottom-3 left-3 right-16 sm:right-28 z-20 flex flex-col items-start pointer-events-none">
+      {/* Thanh tương tác từng bước dưới đáy khung 3D (trên mobile ẩn gợi ý khi chưa có chai để giữ rộng màn hình 3D, khi có chai nằm gọn phía trên cụm nút góc nhìn) */}
+      <div className="absolute bottom-14 sm:bottom-3 left-2.5 right-2.5 sm:right-64 z-20 flex flex-col items-start pointer-events-none">
         {benchReagents.length === 0 ? (
-          <div className="pointer-events-auto px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-md text-[11px] text-slate-200 shadow-lg flex items-center gap-2 max-w-full">
+          <div className="hidden md:flex pointer-events-auto px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-md text-[11px] text-slate-200 shadow-lg items-center gap-2 max-w-full">
             <Hand className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
             <span className="truncate">
               {isEn
-                ? 'Step 1: Pick a chemical from the Cabinet (or click any bottle on the 3D shelf) to place it on the bench.'
-                : 'Bước 1: Chọn hóa chất ở Kho bên trái (hoặc nhấp chai trên kệ 3D) để đặt lên bàn tự thao tác.'}
+                ? 'Step 1: Pick a chemical from the Cabinet (or tap any bottle on the 3D shelf) to place it on the bench.'
+                : 'Bước 1: Chọn hóa chất ở Kho bên trái (hoặc chạm chai trên kệ 3D) để đặt lên bàn tự thao tác.'}
             </span>
           </div>
         ) : (
@@ -187,17 +187,17 @@ export const ManualBenchStepBar: React.FC = () => {
                     {isEn ? activeMeta.chem.name.en : activeMeta.chem.name.vi}
                   </span>
 
-                  {/* Bộ chỉnh liều từng bước */}
-                  <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg overflow-hidden shrink-0">
+                  {/* Bộ chỉnh liều từng bước (>= 44px touch height) */}
+                  <div className="flex items-center bg-slate-900 border border-slate-700 rounded-xl overflow-hidden shrink-0">
                     <button
                       type="button"
                       onClick={() => adjustDose(-1)}
-                      className="px-1.5 py-1 hover:bg-slate-800 text-slate-300"
+                      className="min-h-[44px] min-w-[38px] px-2 hover:bg-slate-800 text-slate-200 flex items-center justify-center"
                       title={isEn ? 'Decrease dose' : 'Giảm lượng'}
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-1.5 text-[11px] font-mono font-bold text-cyan-300 whitespace-nowrap">
+                    <span className="px-2 text-[11px] font-mono font-bold text-cyan-300 whitespace-nowrap">
                       {isSolid
                         ? `${activeReagent.massGrams}g`
                         : `${activeReagent.volumeMl ?? 30} mL`}
@@ -205,10 +205,10 @@ export const ManualBenchStepBar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => adjustDose(1)}
-                      className="px-1.5 py-1 hover:bg-slate-800 text-slate-300"
+                      className="min-h-[44px] min-w-[38px] px-2 hover:bg-slate-800 text-slate-200 flex items-center justify-center"
                       title={isEn ? 'Increase dose' : 'Tăng lượng'}
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -218,7 +218,7 @@ export const ManualBenchStepBar: React.FC = () => {
                     type="button"
                     disabled={isDispensingThis}
                     onClick={() => toggleReagentCap(activeReagent.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 transition-all disabled:opacity-50 ${
+                    className={`touch-target-44 px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-1 transition-all disabled:opacity-50 ${
                       activeReagent.isUncapped
                         ? 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600'
                         : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20'
@@ -226,12 +226,12 @@ export const ManualBenchStepBar: React.FC = () => {
                   >
                     {activeReagent.isUncapped ? (
                       <>
-                        <Lock className="w-3 h-3" />
+                        <Lock className="w-3.5 h-3.5" />
                         <span>{isEn ? 'Recap' : 'Đậy nắp'}</span>
                       </>
                     ) : (
                       <>
-                        <LockOpen className="w-3 h-3" />
+                        <LockOpen className="w-3.5 h-3.5" />
                         <span>{isEn ? 'Uncap' : 'Mở nắp'}</span>
                       </>
                     )}
@@ -244,14 +244,14 @@ export const ManualBenchStepBar: React.FC = () => {
                       onClick={() =>
                         dispenseBenchReagentToVessel(activeReagent.id, selectedVessel.id)
                       }
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center gap-1 shadow-md shadow-emerald-500/20 disabled:opacity-50"
+                      className="touch-target-44 px-3 py-2 rounded-xl text-[11px] font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center gap-1 shadow-md shadow-emerald-500/20 disabled:opacity-50"
                       title={
                         isEn
                           ? 'Or drag & drop the 3D bottle directly over any vessel'
                           : 'Hoặc kéo thả trực tiếp chai 3D lên miệng bình'
                       }
                     >
-                      <FlaskConical className="w-3 h-3" />
+                      <FlaskConical className="w-3.5 h-3.5" />
                       <span>
                         {isEn
                           ? `Add → ${selectedVessel.label.split('(')[0].trim()}`
@@ -264,10 +264,10 @@ export const ManualBenchStepBar: React.FC = () => {
                     type="button"
                     disabled={isDispensingThis}
                     onClick={() => removeBenchReagent(activeReagent.id)}
-                    className="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1 disabled:opacity-50"
+                    className="touch-target-44 px-2.5 py-2 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center justify-center gap-1 disabled:opacity-50"
                     title={isEn ? 'Return bottle to wall shelf' : 'Cất chai về kệ'}
                   >
-                    <Undo2 className="w-3 h-3" />
+                    <Undo2 className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">{isEn ? 'Shelf' : 'Cất kệ'}</span>
                   </button>
                 </div>

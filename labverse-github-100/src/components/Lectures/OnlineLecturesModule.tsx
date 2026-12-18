@@ -20,6 +20,8 @@ import {
   X,
   ListChecks,
   Award,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { LECTURES_TREE, LectureLesson } from '../../data/lecturesDB';
 import { ChemFormula } from '../common/ChemFormula';
@@ -84,6 +86,7 @@ export const OnlineLecturesModule: React.FC = () => {
   const [checkedExercises, setCheckedExercises] = useState<Record<string, boolean>>({});
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
+  const [isTheaterWide, setIsTheaterWide] = useState(false);
 
   // Build interactive step-by-step slides for lessons without external video
   const interactiveSlides = useMemo(() => {
@@ -163,7 +166,7 @@ export const OnlineLecturesModule: React.FC = () => {
   const activeSlide = interactiveSlides[slideIdx] || interactiveSlides[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-5 lg:px-7 xl:px-8 py-4 sm:py-5 space-y-5">
       {/* Top Progress Header */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -191,10 +194,17 @@ export const OnlineLecturesModule: React.FC = () => {
         </div>
       </div>
 
-      {/* 3-Column LMS Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* 3-Column Widescreen LMS Layout (tận dụng tối đa chiều ngang màn hình lớn, ưu tiên không gian mô phỏng ở giữa) */}
+      <div
+        className={
+          isTheaterWide
+            ? 'grid grid-cols-1 gap-5 items-start'
+            : 'grid grid-cols-1 lg:grid-cols-12 xl:grid-cols-[280px_minmax(0,1fr)_300px] 2xl:grid-cols-[310px_minmax(0,1fr)_330px] gap-4 xl:gap-5 items-start'
+        }
+      >
         {/* CỘT TRÁI: Cây chương trình (Curriculum Tree) */}
-        <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 lg:max-h-[85vh] lg:overflow-y-auto">
+        {!isTheaterWide && (
+        <aside className="lg:col-span-3 xl:col-span-1 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 lg:max-h-[86vh] lg:overflow-y-auto">
           <h2 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide border-b border-slate-200 pb-2">
             {isEn ? '2018 Curriculum Tree' : 'Cây Chương Trình 2018'}
           </h2>
@@ -266,9 +276,10 @@ export const OnlineLecturesModule: React.FC = () => {
             ))}
           </div>
         </aside>
+        )}
 
         {/* CỘT GIỮA: Mô phỏng Bài giảng Tương tác + Lộ trình từng bước + Bài tập */}
-        <section className="lg:col-span-6 space-y-4">
+        <section className={`${isTheaterWide ? 'col-span-1' : 'lg:col-span-6 xl:col-span-1'} space-y-4 min-w-0`}>
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
             {/* Lesson Title Header */}
             <div className="px-4 py-3 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800">
@@ -278,33 +289,44 @@ export const OnlineLecturesModule: React.FC = () => {
                 ) : (
                   <Video className="w-4 h-4 text-cyan-400 shrink-0" />
                 )}
-                <span className="text-sm font-extrabold truncate">{selectedLesson.title}</span>
+                <span className="text-sm sm:text-base font-extrabold truncate">{selectedLesson.title}</span>
               </div>
-              {selectedLesson.interactiveSimId ? (
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold shrink-0">
-                  🧪 Thực hành tương tác trực tiếp
-                </span>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedLesson.videos.map((v, idx) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedVideoIdx(idx);
-                        setIsPlayingVideo(false);
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
-                        selectedVideoIdx === idx
-                          ? 'bg-cyan-500 text-slate-950'
-                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                      }`}
-                    >
-                      {v.teacherName}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex items-center flex-wrap gap-2 shrink-0">
+                {selectedLesson.interactiveSimId ? (
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold shrink-0">
+                    🧪 Thực hành tương tác trực tiếp
+                  </span>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedLesson.videos.map((v, idx) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVideoIdx(idx);
+                          setIsPlayingVideo(false);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                          selectedVideoIdx === idx
+                            ? 'bg-cyan-500 text-slate-950'
+                            : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                        }`}
+                      >
+                        {v.teacherName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsTheaterWide((v) => !v)}
+                  className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-200 text-[11px] font-extrabold transition-colors"
+                  title={isTheaterWide ? 'Hiện lại 2 cột bên' : 'Mở rộng tối đa khung mô phỏng bài giảng'}
+                >
+                  {isTheaterWide ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                  <span>{isTheaterWide ? (isEn ? 'Exit Wide' : 'Hiện cột bên') : (isEn ? 'Expand Stage' : 'Mở rộng khung')}</span>
+                </button>
+              </div>
             </div>
 
             {/* MAIN INTERACTIVE STAGE */}
@@ -694,7 +716,8 @@ export const OnlineLecturesModule: React.FC = () => {
         </section>
 
         {/* CỘT PHẢI: Kết nối thực hành Lab 3D & Chuyển nhanh Bài 16 <-> Bài 17 */}
-        <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+        {!isTheaterWide && (
+        <aside className="lg:col-span-3 xl:col-span-1 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
           {selectedLesson.interactiveSimId && (
             <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
               <div className="text-xs font-black uppercase text-amber-900">Chuyển nhanh Chương IV (KHTN 6)</div>
@@ -769,6 +792,7 @@ export const OnlineLecturesModule: React.FC = () => {
             </span>
           </button>
         </aside>
+        )}
       </div>
     </div>
   );

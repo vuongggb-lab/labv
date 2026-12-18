@@ -1,23 +1,37 @@
 // src/pages/Lab3DPage.tsx
+// Bố cục Phòng Thí Nghiệm 3D thích ứng chuyên biệt 3 tầng thiết bị:
+// 1. Điện thoại (< 768px): Không gian 3D luôn hiển thị 80–85% màn hình + Ngăn kéo trượt Bottom Sheet (Hóa chất/Dụng cụ, Sổ Lab, Đồ thị pH & Cân, AI)
+// 2. iPad / Tablet (768px – 1180px): Bàn 3D tràn viền ở giữa + 2 Thanh bên dạng nổi (Floating Sidebars) có nút thu gọn >= 44x44px (Trái: Kho & Dụng cụ | Phải: Máy đo pH, Cân phân tích, Đồ thị chuẩn độ, Sổ Lab, AI)
+// 3. Máy tính (> 1180px): Studio 3 cột kéo giãn kích thước tự do.
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FlaskConical, Box, BotMessageSquare, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import {
+  FlaskConical,
+  Activity,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightOpen,
+} from 'lucide-react';
 import { ChemicalInventoryPanel } from '../components/LabUI/ChemicalInventoryPanel';
 import { Lab3DHud } from '../components/LabUI/Lab3DHud';
 import { LabScene3D } from '../components/Lab3D/LabScene3D';
 import { Lab3DAIChatbox } from '../components/AIChatbox/Lab3DAIChatbox';
+import { MobileLabBottomSheet } from '../components/LabUI/MobileLabBottomSheet';
+import { TabletTelemetrySidebar } from '../components/LabUI/TabletTelemetrySidebar';
 import {
   Lab3DExplosionModal,
   Lab3DSafetyRulesModal,
   shouldShowSafetyRulesOnEntry,
 } from '../components/LabUI/Lab3DSafetyRulesModal';
 import { useLab3DStore } from '../store/lab3DStore';
+import { useDevicePerformance } from '../hooks/useDevicePerformance';
 
 export const Lab3DPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
-  const { isAiChatOpen, setIsAiChatOpen, loadPresetInto3D, vessels, selectedVesselId } = useLab3DStore();
+  const perf = useDevicePerformance();
+  const { isAiChatOpen, loadPresetInto3D } = useLab3DStore();
   const [searchParams] = useSearchParams();
   const presetParam = searchParams.get('preset');
 
@@ -27,12 +41,15 @@ export const Lab3DPage: React.FC = () => {
     }
   }, [presetParam, loadPresetInto3D]);
 
-  const [mobileZone, setMobileZone] = useState<'bench' | 'inventory' | 'ai'>('bench');
   const [showSafetyRules, setShowSafetyRules] = useState<boolean>(() => shouldShowSafetyRulesOnEntry());
-  const selectedVessel = vessels.find((v) => v.id === selectedVesselId) || vessels[0];
-  const chemCount = selectedVessel?.contents.length || 0;
 
-  // Resizable & collapsible sidebars for Desktop
+  // iPad / Tablet floating sidebars state (mặc định mở gọn trên iPad ngang, thu gọn 1 bên trên iPad dọc để 3D rộng rãi)
+  const [tabletLeftOpen, setTabletLeftOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 960 : true
+  );
+  const [tabletRightOpen, setTabletRightOpen] = useState<boolean>(true);
+
+  // Desktop (> 1180px) resizable sidebars
   const [isLeftOpen, setIsLeftOpen] = useState(true);
   const [leftWidth, setLeftWidth] = useState(310);
   const [rightWidth, setRightWidth] = useState(340);
@@ -68,148 +85,146 @@ export const Lab3DPage: React.FC = () => {
 
   return (
     <div className="lab3d-shell flex-1 flex flex-col bg-slate-950 text-white overflow-hidden pt-safe">
-      {/* Main Responsive 3-Zone Workspace */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden relative">
-        {/* Left: Resizable Chemical Inventory */}
-        {isLeftOpen ? (
-          <aside
-            style={{ '--panel-w': `${leftWidth}px` } as React.CSSProperties}
-            className={`w-full lg:w-[var(--panel-w)] lg:shrink-0 lg:h-full relative min-h-0 overflow-hidden ${
-              mobileZone === 'inventory' ? 'flex-1 flex flex-col' : 'hidden lg:flex lg:flex-col'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setIsLeftOpen(false)}
-              className="hidden lg:flex absolute top-3 right-3 z-20 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
-              title={isEn ? 'Collapse Chemical Cabinet' : 'Thu gọn Kho hóa chất'}
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
-            <ChemicalInventoryPanel onActionDone={() => setMobileZone('bench')} />
-          </aside>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsLeftOpen(true)}
-            className="hidden lg:flex fixed bottom-4 left-4 z-40 px-3.5 py-2.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm shadow-xl items-center space-x-2"
-            title={isEn ? 'Open Chemical Cabinet' : 'Mở Kho hóa chất'}
-          >
-            <PanelLeftOpen className="w-4 h-4" />
-            <span>{isEn ? 'Open Chemicals' : 'Mở Kho Hóa Chất'}</span>
-          </button>
-        )}
-
-        {/* Drag Handle for Left Panel */}
-        {isLeftOpen && (
-          <div
-            onMouseDown={() => startResize('left')}
-            title={isEn ? 'Drag to resize cabinet width' : 'Kéo để chỉnh bề rộng Kho hóa chất'}
-            className="hidden lg:flex w-1.5 bg-slate-800 hover:bg-cyan-500 cursor-col-resize items-center justify-center transition-colors shrink-0 z-30"
-          >
-            <div className="w-0.5 h-10 bg-slate-500 rounded-full" />
-          </div>
-        )}
-
-        {/* Center: HUD + 3D Scene */}
-        <main
-          className={`flex-1 flex-col min-w-0 min-h-0 lg:h-full overflow-hidden ${
-            mobileZone === 'bench' ? 'flex' : 'hidden lg:flex'
-          }`}
-        >
+      {/* ===================================================================== */}
+      {/* 1. MOBILE LAYOUT (< 768px): 3D chiếm 80–85% màn hình + Bottom Sheet    */}
+      {/* ===================================================================== */}
+      {perf.isMobile && (
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
           <Lab3DHud onOpenSafetyRules={() => setShowSafetyRules(true)} />
-          <div className="flex-1 relative min-h-0 overflow-hidden">
+          {/* Vùng Canvas 3D chiếm trọn phần còn lại (~82% chiều cao màn hình), chừa 82px đáy cho thanh peek Bottom Sheet */}
+          <div className="flex-1 relative min-h-0 overflow-hidden pb-[82px]">
             <LabScene3D />
           </div>
-        </main>
+          <MobileLabBottomSheet />
+        </div>
+      )}
 
-        {/* Drag Handle for Right AI Panel */}
-        {isAiChatOpen && (
-          <div
-            onMouseDown={() => startResize('right')}
-            title={isEn ? 'Drag to resize AI panel' : 'Kéo để chỉnh bề rộng Trợ lý AI'}
-            className="hidden lg:flex w-1.5 bg-slate-800 hover:bg-teal-500 cursor-col-resize items-center justify-center transition-colors shrink-0 z-30"
-          >
-            <div className="w-0.5 h-10 bg-slate-500 rounded-full" />
+      {/* ===================================================================== */}
+      {/* 2. IPAD / TABLET LAYOUT (768px – 1180px): 2 Floating Sidebars thu gọn  */}
+      {/* ===================================================================== */}
+      {perf.isTablet && (
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+          <Lab3DHud onOpenSafetyRules={() => setShowSafetyRules(true)} />
+
+          <div className="flex-1 relative min-h-0 overflow-hidden">
+            {/* Sân khấu 3D tràn viền 100% ở giữa (không bị giật/resize WebGL khi đóng mở sidebar) */}
+            <LabScene3D />
+
+            {/* Thanh bên TRÁI dạng nổi: Kho Hóa Chất & Dụng Cụ */}
+            {tabletLeftOpen ? (
+              <aside className="absolute top-2.5 bottom-16 left-2.5 w-[288px] z-30 rounded-2xl overflow-hidden border border-slate-700/90 shadow-2xl bg-slate-900/92 backdrop-blur-xl flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => setTabletLeftOpen(false)}
+                  className="touch-target-44 w-11 h-11 absolute top-2 right-2 z-20 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 flex items-center justify-center"
+                  title={isEn ? 'Collapse Chemical Cabinet' : 'Thu gọn Kho hóa chất'}
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </button>
+                <ChemicalInventoryPanel />
+              </aside>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setTabletLeftOpen(true)}
+                className="touch-target-44 absolute top-3 left-3 z-30 px-3.5 py-2.5 rounded-2xl bg-slate-950/90 hover:bg-slate-900 text-cyan-200 border border-cyan-500/50 backdrop-blur-md font-extrabold text-xs shadow-xl flex items-center gap-2 active:scale-95"
+              >
+                <FlaskConical className="w-4 h-4 text-cyan-400" />
+                <span>{isEn ? 'Chemicals & Tools' : 'Hóa chất & Dụng cụ'}</span>
+              </button>
+            )}
+
+            {/* Thanh bên PHẢI dạng nổi: Máy đo pH, Cân phân tích, Đồ thị chuẩn độ, Sổ Lab & AI */}
+            {tabletRightOpen ? (
+              <aside className="absolute top-2.5 bottom-16 right-2.5 w-[304px] z-30 flex flex-col">
+                <TabletTelemetrySidebar onCollapse={() => setTabletRightOpen(false)} />
+              </aside>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setTabletRightOpen(true)}
+                className="touch-target-44 absolute top-3 right-3 z-30 px-3.5 py-2.5 rounded-2xl bg-slate-950/90 hover:bg-slate-900 text-emerald-200 border border-emerald-500/50 backdrop-blur-md font-extrabold text-xs shadow-xl flex items-center gap-2 active:scale-95"
+              >
+                <Activity className="w-4 h-4 text-emerald-400" />
+                <PanelRightOpen className="w-4 h-4 text-emerald-400" />
+                <span>{isEn ? 'Meters · pH · Notes' : 'Máy đo · Đồ thị pH'}</span>
+              </button>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Right: Resizable AI Chatbox (Luôn mở đầy đủ khi chọn tab AI trên điện thoại) */}
-        {(isAiChatOpen || mobileZone === 'ai') && (
-          <aside
-            style={{ '--panel-w': `${rightWidth}px` } as React.CSSProperties}
-            className={`w-full lg:w-[var(--panel-w)] lg:shrink-0 lg:h-full min-h-0 overflow-hidden ${
-              mobileZone === 'ai'
-                ? 'flex-1 flex flex-col'
-                : isAiChatOpen
-                ? 'hidden lg:flex lg:flex-col'
-                : 'hidden'
-            }`}
-          >
-            <Lab3DAIChatbox
-              forceOpenMobile={mobileZone === 'ai'}
-              onMobileClose={() => setMobileZone('bench')}
-            />
-          </aside>
-        )}
-        {!isAiChatOpen && (
-          <div className="hidden lg:block">
-            <Lab3DAIChatbox />
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Ergonomic Bottom Navigation Bar (Thuận tay cầm dọc & xoay ngang điện thoại) */}
-      <nav className="lg:hidden grid grid-cols-3 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 px-2 pt-1.5 pb-safe gap-1.5 shrink-0 z-30">
-        <button
-          type="button"
-          onClick={() => setMobileZone('inventory')}
-          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
-            mobileZone === 'inventory'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/90 text-slate-200'
-          }`}
-        >
-          <FlaskConical className="w-4 h-4 shrink-0" />
-          <span>{isEn ? 'Chemicals' : 'Hóa chất'}</span>
-          {chemCount > 0 && (
-            <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
-                mobileZone === 'inventory' ? 'bg-slate-950/20 text-slate-950' : 'bg-cyan-500/25 text-cyan-300'
-              }`}
+      {/* ===================================================================== */}
+      {/* 3. DESKTOP STUDIO LAYOUT (> 1180px): 3 cột kéo giãn kích thước tự do   */}
+      {/* ===================================================================== */}
+      {perf.isDesktop && (
+        <div className="flex-1 flex flex-row min-h-0 overflow-hidden relative">
+          {isLeftOpen ? (
+            <aside
+              style={{ width: `${leftWidth}px` }}
+              className="shrink-0 h-full relative min-h-0 overflow-hidden flex flex-col"
             >
-              {chemCount}
-            </span>
+              <button
+                type="button"
+                onClick={() => setIsLeftOpen(false)}
+                className="flex absolute top-3 right-3 z-20 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700"
+                title={isEn ? 'Collapse Chemical Cabinet' : 'Thu gọn Kho hóa chất'}
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+              <ChemicalInventoryPanel />
+            </aside>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsLeftOpen(true)}
+              className="flex fixed bottom-4 left-4 z-40 px-3.5 py-2.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm shadow-xl items-center space-x-2"
+              title={isEn ? 'Open Chemical Cabinet' : 'Mở Kho hóa chất'}
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+              <span>{isEn ? 'Open Chemicals' : 'Mở Kho Hóa Chất'}</span>
+            </button>
           )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileZone('bench')}
-          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
-            mobileZone === 'bench'
-              ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-              : 'bg-slate-800/90 text-slate-200'
-          }`}
-        >
-          <Box className="w-4 h-4 shrink-0" />
-          <span>{isEn ? '3D Bench' : 'Bàn Lab 3D'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setIsAiChatOpen(true);
-            setMobileZone('ai');
-          }}
-          className={`py-2 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center space-x-1.5 transition-all active:scale-95 ${
-            mobileZone === 'ai'
-              ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
-              : 'bg-slate-800/90 text-slate-200'
-          }`}
-        >
-          <BotMessageSquare className="w-4 h-4 shrink-0" />
-          <span>{isEn ? 'AI Tutor' : 'Trợ lý AI'}</span>
-        </button>
-      </nav>
+
+          {isLeftOpen && (
+            <div
+              onMouseDown={() => startResize('left')}
+              title={isEn ? 'Drag to resize cabinet width' : 'Kéo để chỉnh bề rộng Kho hóa chất'}
+              className="flex w-1.5 bg-slate-800 hover:bg-cyan-500 cursor-col-resize items-center justify-center transition-colors shrink-0 z-30"
+            >
+              <div className="w-0.5 h-10 bg-slate-500 rounded-full" />
+            </div>
+          )}
+
+          <main className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
+            <Lab3DHud onOpenSafetyRules={() => setShowSafetyRules(true)} />
+            <div className="flex-1 relative min-h-0 overflow-hidden">
+              <LabScene3D />
+            </div>
+          </main>
+
+          {isAiChatOpen && (
+            <div
+              onMouseDown={() => startResize('right')}
+              title={isEn ? 'Drag to resize AI panel' : 'Kéo để chỉnh bề rộng Trợ lý AI'}
+              className="flex w-1.5 bg-slate-800 hover:bg-teal-500 cursor-col-resize items-center justify-center transition-colors shrink-0 z-30"
+            >
+              <div className="w-0.5 h-10 bg-slate-500 rounded-full" />
+            </div>
+          )}
+
+          {isAiChatOpen ? (
+            <aside
+              style={{ width: `${rightWidth}px` }}
+              className="shrink-0 h-full min-h-0 overflow-hidden flex flex-col"
+            >
+              <Lab3DAIChatbox />
+            </aside>
+          ) : (
+            <Lab3DAIChatbox />
+          )}
+        </div>
+      )}
 
       {/* Modal Quy Tắc An Toàn Phòng Thí Nghiệm 3D & Thông Báo Nổ Vỡ Bình */}
       <Lab3DSafetyRulesModal open={showSafetyRules} onClose={() => setShowSafetyRules(false)} />

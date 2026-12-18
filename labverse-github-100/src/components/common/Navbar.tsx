@@ -114,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             : 'bg-white/75 border-slate-200/60 shadow-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1840px] mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
 
           {/* Brand Logo - LabVerse */}
           <Link to="/" className="flex items-center flex-shrink-0">

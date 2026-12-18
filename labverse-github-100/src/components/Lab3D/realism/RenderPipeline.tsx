@@ -1,15 +1,17 @@
-import { create } from 'zustand';
 // src/components/Lab3D/realism/RenderPipeline.tsx
-// Render trực tiếp bằng Hardware MSAA + ACESFilmicToneMapping (loại bỏ 13 pass EffectComposer/Bloom nặng GPU)
-// + Tự động điều chỉnh DPR thích ứng theo FPS thực tế (Adaptive Resolution) + tối ưu nhịp cập nhật Shadow Map
-// Giúp mọi máy (kể cả laptop đồ họa tích hợp Intel UHD / máy yếu) đều chạy mượt 50–60 FPS mà hình ảnh vẫn cực kỳ sắc nét!
-import React, { useEffect, useRef } from 'react';
+// Render trực tiếp bằng Hardware MSAA + ACESFilmicToneMapping (không dùng SSAO / Bloom hậu kỳ nặng GPU)
+// + Tích hợp đồng bộ với useDevicePerformance() (DPR [1, 1.5] trên điện thoại, [1, 2] trên iPad, shadowMap 512/1024, giảm 50% hạt trên mobile)
+import React, { useEffect, useMemo, useRef } from 'react';
+import { create } from 'zustand';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { detectDevicePerformance, useDevicePerformance } from '../../../hooks/useDevicePerformance';
 
 export const RenderPipeline: React.FC = () => {
   const gl = useThree((s) => s.gl);
   const setDpr = useThree((s) => s.setDpr);
+  const devicePerf = useDevicePerformance();
+  const qualityMode = useGraphicsStore((s) => s.qualityMode);
   const dprRef = useRef<number>(1.25);
   const frameAccumRef = useRef({ frames: 0, time: 0 });
   const shadowTickRef = useRef(0);
@@ -19,13 +21,26 @@ export const RenderPipeline: React.FC = () => {
     gl.toneMappingExposure = 1.05;
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.shadowMap.enabled = true;
-    // Cập nhật shadow map theo nhịp tối ưu thay vì vẽ lại 60 lần/giây gây nghẽn GPU tích hợp
+    gl.shadowMap.type = devicePerf.isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
 
-    // Nhận diện điện thoại / GPU yếu để đặt DPR khởi đầu mượt & tránh tràn RAM WebGL trên màn hình Retina 3x
-    const isMobileDevice = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 1;
-    let initialDpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.35 : 1.5);
+    // Khóa chặt touch-action & user-select ngay trên phần tử <canvas> WebGL để chặn pull-to-refresh và pinch-zoom nhầm trang trên iOS Safari / Android Chrome
+    const dom = gl.domElement;
+    if (dom && dom.style) {
+      dom.style.touchAction = 'none';
+      dom.style.userSelect = 'none';
+      dom.style.setProperty('-webkit-user-select', 'none');
+      dom.style.setProperty('-webkit-touch-callout', 'none');
+    }
+
+    const [minAllowedDpr, maxAllowedDpr] =
+      qualityMode === 'smooth' && devicePerf.isMobile
+        ? [1, 1.25]
+        : devicePerf.dpr;
+    let initialDpr = Math.min(window.devicePixelRatio || 1, maxAllowedDpr);
+    initialDpr = Math.max(minAllowedDpr, initialDpr);
+
     try {
       const ctx = gl.getContext();
       const dbg = ctx?.getExtension('WEBGL_debug_renderer_info');
@@ -39,34 +54,34 @@ export const RenderPipeline: React.FC = () => {
     }
     dprRef.current = initialDpr;
     setDpr(initialDpr);
-  }, [gl, setDpr]);
+  }, [gl, setDpr, devicePerf.isMobile, devicePerf.dpr, qualityMode]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.25);
 
-    // Cập nhật bóng đổ ~15 lần/giây (mỗi 4 khung hình) — mắt thường thấy mượt hoàn toàn, giảm 75% tải GPU đổ bóng
+    // Trên mobile cập nhật shadow mỗi 6 frame (~10Hz), trên iPad/Desktop mỗi 4 frame (~15Hz)
     shadowTickRef.current += 1;
-    if (shadowTickRef.current >= 4) {
+    const shadowInterval = devicePerf.isMobile ? 6 : 4;
+    if (shadowTickRef.current >= shadowInterval) {
       shadowTickRef.current = 0;
       gl.shadowMap.needsUpdate = true;
     }
 
-    // Tự động điều chỉnh độ phân giải (Adaptive DPR) hoàn toàn ngầm, không cần nút bấm:
-    // Máy mạnh giữ nguyên 2.0 (4K sắc nét), điện thoại giới hạn 1.5 để không tụt pin/crash, máy yếu tự hạ nhẹ về 0.85–1.0!
+    // Adaptive DPR giữ khung hình mượt 50–60 FPS trong phạm vi trần cho phép của từng thiết bị ([1, 1.5] trên phone, [1, 2] trên iPad)
     const acc = frameAccumRef.current;
     acc.frames += 1;
     acc.time += dt;
     if (acc.time >= 1.2 && acc.frames >= 10) {
       const fps = acc.frames / acc.time;
-      const isMobileDevice = window.innerWidth < 768 || (navigator.maxTouchPoints ?? 0) > 1;
-      const maxNative = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+      const [minAllowed, maxAllowed] = devicePerf.dpr;
+      const maxNative = Math.min(window.devicePixelRatio || 1, maxAllowed);
       let next = dprRef.current;
-      if (fps < 32 && next > 0.85) {
-        next = Math.max(0.85, Number((next - 0.2).toFixed(2)));
-      } else if (fps < 44 && next > 1.0) {
-        next = Math.max(1.0, Number((next - 0.15).toFixed(2)));
-      } else if (fps > 56 && next < maxNative) {
-        next = Math.min(maxNative, Number((next + 0.15).toFixed(2)));
+      if (fps < 32 && next > minAllowed) {
+        next = Math.max(minAllowed, Number((next - 0.2).toFixed(2)));
+      } else if (fps < 44 && next > minAllowed) {
+        next = Math.max(minAllowed, Number((next - 0.12).toFixed(2)));
+      } else if (fps > 56 && next < maxNative && qualityMode !== 'smooth') {
+        next = Math.min(maxNative, Number((next + 0.12).toFixed(2)));
       }
       if (Math.abs(next - dprRef.current) >= 0.05) {
         dprRef.current = next;
@@ -80,9 +95,6 @@ export const RenderPipeline: React.FC = () => {
   return null;
 };
 
-
-// Quản lý chế độ Đồ họa 3D: "⚡ Mượt (60 FPS)" cho điện thoại / laptop tầm trung & "✨ 4K Siêu Thực" cho máy mạnh
-
 export type GraphicsQualityMode = 'smooth' | 'ultra4k';
 
 export interface QualityProfile {
@@ -94,28 +106,23 @@ export interface QualityProfile {
   shadowsEnabled: boolean;
 }
 
-function isLowPowerDevice(): boolean {
-  if (typeof navigator === 'undefined') return false;
-  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
-  return mobile || lowCores;
-}
+const initialPerf = detectDevicePerformance();
 
 export const SMOOTH_PROFILE: QualityProfile = {
-  dpr: [0.8, 1.25],
+  dpr: [1, 1.35],
   shadowMapSize: 512,
   envResolution: 64,
-  particleScale: 0.65,
+  particleScale: 0.5,
   geometryDetail: 36,
-  shadowsEnabled: false,
+  shadowsEnabled: true,
 };
 
 export const ULTRA_4K_PROFILE: QualityProfile = {
-  dpr: [0.9, 2],
-  shadowMapSize: isLowPowerDevice() ? 1024 : 1536,
-  envResolution: 128,
-  particleScale: isLowPowerDevice() ? 0.78 : 1.0,
-  geometryDetail: 48,
+  dpr: initialPerf.dpr,
+  shadowMapSize: initialPerf.shadowMapSize,
+  envResolution: initialPerf.envResolution,
+  particleScale: initialPerf.particleScale,
+  geometryDetail: initialPerf.geometryDetail,
   shadowsEnabled: true,
 };
 
@@ -126,7 +133,7 @@ interface GraphicsStoreState {
 }
 
 export const useGraphicsStore = create<GraphicsStoreState>((set, get) => ({
-  qualityMode: isLowPowerDevice() ? 'smooth' : 'ultra4k',
+  qualityMode: initialPerf.isMobile ? 'smooth' : 'ultra4k',
   setQualityMode: (mode) => set({ qualityMode: mode }),
   toggleQualityMode: () =>
     set({ qualityMode: get().qualityMode === 'ultra4k' ? 'smooth' : 'ultra4k' }),
@@ -134,5 +141,39 @@ export const useGraphicsStore = create<GraphicsStoreState>((set, get) => ({
 
 export const useQualityProfile = (): QualityProfile => {
   const mode = useGraphicsStore((s) => s.qualityMode);
-  return mode === 'smooth' ? SMOOTH_PROFILE : ULTRA_4K_PROFILE;
+  const perf = useDevicePerformance();
+
+  return useMemo<QualityProfile>(() => {
+    if (perf.isMobile) {
+      return {
+        dpr: [1, 1.5],
+        shadowMapSize: 512,
+        envResolution: 64,
+        particleScale: 0.5, // Giảm 50% hạt trên mobile
+        geometryDetail: 36,
+        shadowsEnabled: mode !== 'smooth' ? true : true,
+      };
+    }
+    if (perf.isTablet) {
+      return {
+        dpr: [1, 2],
+        shadowMapSize: 1024,
+        envResolution: mode === 'smooth' ? 64 : 96,
+        particleScale: mode === 'smooth' ? 0.55 : 0.78,
+        geometryDetail: mode === 'smooth' ? 36 : 44,
+        shadowsEnabled: true,
+      };
+    }
+    if (mode === 'smooth') {
+      return SMOOTH_PROFILE;
+    }
+    return {
+      dpr: perf.dpr,
+      shadowMapSize: perf.shadowMapSize,
+      envResolution: perf.envResolution,
+      particleScale: perf.particleScale,
+      geometryDetail: perf.geometryDetail,
+      shadowsEnabled: true,
+    };
+  }, [mode, perf]);
 };

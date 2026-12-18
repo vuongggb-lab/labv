@@ -19,6 +19,7 @@ import { BenchReagentMesh3D } from './equipment/BenchReagentMesh3D';
 import { PouringFunnelAndRod3D } from './reactions/ReactionEffects3D';
 import { buildVessel } from './equipment/glassProfiles';
 import { ManualBenchStepBar } from '../LabUI/ManualBenchStepBar';
+import { TouchMicroControls3D } from '../LabUI/TouchMicroControls3D';
 
 class CanvasErrorBoundary extends Component<
   { children: React.ReactNode; onReset: () => void },
@@ -56,7 +57,8 @@ const CameraRig: React.FC<{
   targetY: number;
   targetZ: number;
   resetSignal: number;
-  cameraPreset: 'default' | 'closeup' | 'overview' | 'left_shelf' | 'right_shelf';
+  cameraPreset: 'default' | 'closeup' | 'overview' | 'left_shelf' | 'right_shelf' | 'meniscus';
+  meniscusWorldY: number;
   navMode: 'orbit' | 'pan';
   panOffsetSignal: { dx: number; dz: number; zoom: number; seq: number };
   controlsEnabled: boolean;
@@ -67,6 +69,7 @@ const CameraRig: React.FC<{
   targetZ,
   resetSignal,
   cameraPreset,
+  meniscusWorldY,
   navMode,
   panOffsetSignal,
   controlsEnabled,
@@ -116,11 +119,15 @@ const CameraRig: React.FC<{
     }
   }, [aspect, isPortrait, camera, targetX, targetY]);
 
-  // Khi người dùng bấm nút "Đặt lại góc nhìn" hoặc đổi góc nhìn nhanh (Cận cảnh / Toàn cảnh / Chuẩn)
+  // Khi người dùng bấm nút "Đặt lại góc nhìn" hoặc đổi góc nhìn nhanh (Cận cảnh / Mặt khum / Toàn cảnh / Chuẩn)
   useEffect(() => {
-    if (resetSignal === 0) return;
+    if (resetSignal === 0 && cameraPreset !== 'meniscus') return;
     desiredTarget.current.set(targetX, targetY, targetZ);
-    if (cameraPreset === 'closeup') {
+    if (cameraPreset === 'meniscus') {
+      const eyeY = THREE.MathUtils.clamp(meniscusWorldY, 0.26, 2.35);
+      desiredTarget.current.set(targetX, eyeY, targetZ);
+      desiredPos.current = new THREE.Vector3(targetX, eyeY, targetZ + (isPortrait ? 1.58 : 1.36));
+    } else if (cameraPreset === 'closeup') {
       desiredPos.current = new THREE.Vector3(targetX + 0.08, targetY + 0.28, isPortrait ? 2.15 : 1.75);
     } else if (cameraPreset === 'overview') {
       desiredPos.current = new THREE.Vector3(0, 1.85, isPortrait ? 5.1 : 4.55);
@@ -137,7 +144,7 @@ const CameraRig: React.FC<{
         : new THREE.Vector3(targetX + 0.15, targetY + 0.9, 3.85);
     }
     lerpUntil.current = performance.now() + 750;
-  }, [resetSignal, cameraPreset, isPortrait, targetX, targetY, targetZ]);
+  }, [resetSignal, cameraPreset, meniscusWorldY, isPortrait, targetX, targetY, targetZ]);
 
   // Nút bấm dịch sang trái/phải & phóng to/thu nhỏ cho người mới chưa quen kéo 3D
   useEffect(() => {
@@ -235,7 +242,8 @@ export const LabScene3D: React.FC = () => {
   const [canvasKey, setCanvasKey] = useState(0);
   const [contextLost, setContextLost] = useState(false);
   const [resetCamCount, setResetCamCount] = useState(0);
-  const [cameraPreset, setCameraPreset] = useState<'default' | 'closeup' | 'overview' | 'left_shelf' | 'right_shelf'>('default');
+  const [cameraPreset, setCameraPreset] = useState<'default' | 'closeup' | 'overview' | 'left_shelf' | 'right_shelf' | 'meniscus'>('default');
+  const [meniscusOffsetY, setMeniscusOffsetY] = useState(0);
   const [navMode, setNavMode] = useState<'orbit' | 'pan'>('orbit');
   const [panSignal, setPanSignal] = useState({ dx: 0, dz: 0, zoom: 0, seq: 0 });
   const [showNavHelp, setShowNavHelp] = useState(false);
@@ -258,7 +266,28 @@ export const LabScene3D: React.FC = () => {
   const isFlameTestMode = interactionMode === 'guided' && activePresetId === 'flame_test_ia_iia';
   const isTripodSetupMode = interactionMode === 'guided' && activePresetId === 'cuso4_heating';
 
-  const toBuilt = toVessel ? buildVessel(toVessel.kind, 64) : null;
+  const toBuilt = toVessel ? buildVessel(toVessel.kind, 48) : null;
+  const selectedBuilt = selectedVessel ? buildVessel(selectedVessel.kind, 36) : null;
+  const selectedFillRatio = selectedVessel
+    ? Math.min(1.06, Math.max(0, selectedVessel.liquidVolumeMl / Math.max(1, selectedVessel.maxVolumeMl)))
+    : 0;
+  const selectedBaseY = selectedVessel
+    ? selectedVessel.kind === 'burette' || selectedVessel.kind === 'separatory_funnel'
+      ? selectedBuilt?.profile.elevate ?? 0
+      : selectedVessel.isHeated
+      ? 0.635
+      : selectedVessel.kind === 'test_tube'
+      ? 0.04
+      : selectedVessel.kind === 'round_flask'
+      ? 0.06
+      : 0
+    : 0;
+  const rawMeniscusY =
+    selectedVessel && selectedBuilt
+      ? selectedBaseY + (selectedFillRatio > 0 ? selectedBuilt.levelForFill(selectedFillRatio) : selectedBuilt.rimY * 0.5)
+      : 0.55;
+  const meniscusWorldY = rawMeniscusY + meniscusOffsetY;
+
   const focusPos: [number, number, number] = selectedVessel
     ? [
         selectedVessel.position[0],
@@ -268,7 +297,7 @@ export const LabScene3D: React.FC = () => {
     : [0, 0.66, 0];
 
   return (
-    <div className="w-full h-full min-h-0 bg-[#0e1522] relative overflow-hidden select-none touch-none">
+    <div className="lab3d-canvas-host w-full h-full min-h-0 bg-[#0e1522] relative overflow-hidden select-none touch-none">
       <CanvasErrorBoundary onReset={() => setCanvasKey((k) => k + 1)}>
         <Canvas
           key={canvasKey}
@@ -353,6 +382,7 @@ export const LabScene3D: React.FC = () => {
             targetZ={focusPos[2]}
             resetSignal={resetCamCount}
             cameraPreset={cameraPreset}
+            meniscusWorldY={meniscusWorldY}
             navMode={navMode}
             panOffsetSignal={panSignal}
             controlsEnabled={!isDragLocked}
@@ -360,6 +390,17 @@ export const LabScene3D: React.FC = () => {
           />
         </Canvas>
       </CanvasErrorBoundary>
+
+      {/* Bộ điều khiển vi mô cảm ứng: Nghiêng bình, 3 nút Buret, Đọc mặt khum + Slider cao độ, Nhãn GHS (Tap) */}
+      <TouchMicroControls3D
+        isMeniscusMode={cameraPreset === 'meniscus'}
+        onToggleMeniscusMode={() => {
+          setCameraPreset((prev) => (prev === 'meniscus' ? 'default' : 'meniscus'));
+          setResetCamCount((c) => c + 1);
+        }}
+        meniscusOffsetY={meniscusOffsetY}
+        onChangeMeniscusOffsetY={setMeniscusOffsetY}
+      />
 
       {/* Thanh hướng dẫn & thao tác từng bước cho chai hóa chất đặt trên bàn */}
       <ManualBenchStepBar />
@@ -463,96 +504,38 @@ export const LabScene3D: React.FC = () => {
         </div>
       )}
 
-      {/* Cụm điều khiển 3D trực quan: Chuyển Xoay / Dịch ngang (Pan) + Phím dịch nhanh + Góc nhìn */}
-      <div className="absolute bottom-3 right-3 z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[95vw]">
-        <div className="flex items-center bg-slate-950/85 border border-slate-700/90 rounded-full p-0.5 backdrop-blur-md shadow-lg">
+      {/* Cụm điều khiển 3D trực quan đạt chuẩn vùng chạm >= 44x44px: Chuyển Xoay / Dịch ngang (Pan) + Góc nhìn */}
+      <div className="absolute bottom-2.5 right-2.5 z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[95vw]">
+        <div className="flex items-center bg-slate-950/88 border border-slate-700/90 rounded-2xl p-0.5 backdrop-blur-md shadow-lg">
           <button
             type="button"
             onClick={() => setNavMode('orbit')}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors ${
               navMode === 'orbit' ? 'bg-cyan-500 text-slate-950' : 'text-slate-200 hover:text-white'
             }`}
-            title="Chuột trái để xoay góc nhìn 3D"
+            title="1 ngón tay / chuột trái để xoay góc nhìn 3D"
           >
             🔄 Xoay
           </button>
           <button
             type="button"
             onClick={() => setNavMode('pan')}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition-colors ${
               navMode === 'pan' ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:text-white'
             }`}
-            title="Chuột trái để kéo bàn dịch sang trái/phải"
+            title="1 ngón tay / chuột trái để kéo bàn dịch sang trái/phải"
           >
-            ✋ Dịch ngang
+            ✋ Dịch
           </button>
         </div>
 
-        <div className="hidden sm:flex items-center bg-slate-950/85 border border-slate-700/90 rounded-full px-1 py-0.5 backdrop-blur-md shadow-lg text-[11px] font-black text-slate-200">
-          <button
-            type="button"
-            onClick={() => setPanSignal((s) => ({ dx: -0.45, dz: 0, zoom: 0, seq: s.seq + 1 }))}
-            className="px-2 py-0.5 hover:text-cyan-300"
-            title="Dịch camera sang trái"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={() => setPanSignal((s) => ({ dx: 0.45, dz: 0, zoom: 0, seq: s.seq + 1 }))}
-            className="px-2 py-0.5 hover:text-cyan-300"
-            title="Dịch camera sang phải"
-          >
-            →
-          </button>
-          <span className="text-slate-600">|</span>
-          <button
-            type="button"
-            onClick={() => setPanSignal((s) => ({ dx: 0, dz: 0, zoom: -0.45, seq: s.seq + 1 }))}
-            className="px-2 py-0.5 hover:text-cyan-300"
-            title="Phóng to"
-          >
-            +
-          </button>
-          <button
-            type="button"
-            onClick={() => setPanSignal((s) => ({ dx: 0, dz: 0, zoom: 0.45, seq: s.seq + 1 }))}
-            className="px-2 py-0.5 hover:text-cyan-300"
-            title="Thu nhỏ"
-          >
-            −
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setCameraPreset('left_shelf');
-            setResetCamCount((c) => c + 1);
-          }}
-          className="hidden md:inline-flex px-2 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-amber-200 border border-amber-500/35 backdrop-blur-md text-[10.5px] font-bold shadow-lg"
-          title="Lia camera nhìn thẳng Kệ Trái (Rắn & Kim loại)"
-        >
-          ◀ Kệ Trái
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setCameraPreset('right_shelf');
-            setResetCamCount((c) => c + 1);
-          }}
-          className="hidden md:inline-flex px-2 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-emerald-200 border border-emerald-500/35 backdrop-blur-md text-[10.5px] font-bold shadow-lg"
-          title="Lia camera nhìn thẳng Kệ Phải (Hữu cơ)"
-        >
-          Kệ Phải ▶
-        </button>
         <button
           type="button"
           onClick={() => {
             setCameraPreset('closeup');
             setResetCamCount((c) => c + 1);
           }}
-          className="px-2.5 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-cyan-200 border border-cyan-500/40 backdrop-blur-md text-[11px] font-bold shadow-lg active:scale-95"
+          className="touch-target-44 px-3 py-1.5 rounded-2xl bg-slate-950/88 hover:bg-slate-900 text-cyan-200 border border-cyan-500/40 backdrop-blur-md text-[11px] font-bold shadow-lg active:scale-95"
           title="Zoom cận cảnh dụng cụ đang chọn"
         >
           🔍 Cận cảnh
@@ -563,7 +546,7 @@ export const LabScene3D: React.FC = () => {
             setCameraPreset('overview');
             setResetCamCount((c) => c + 1);
           }}
-          className="hidden sm:inline-flex px-2.5 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-slate-200 border border-slate-700/80 backdrop-blur-md text-[11px] font-bold shadow-lg active:scale-95"
+          className="hidden sm:inline-flex touch-target-44 items-center px-3 py-1.5 rounded-2xl bg-slate-950/88 hover:bg-slate-900 text-slate-200 border border-slate-700/80 backdrop-blur-md text-[11px] font-bold shadow-lg active:scale-95"
           title="Xem toàn cảnh bàn thí nghiệm"
         >
           🌐 Toàn cảnh
@@ -572,18 +555,19 @@ export const LabScene3D: React.FC = () => {
           type="button"
           onClick={() => {
             setCameraPreset('default');
+            setMeniscusOffsetY(0);
             setResetCamCount((c) => c + 1);
           }}
-          className="px-2.5 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 text-slate-200 border border-slate-700/80 backdrop-blur-md text-[11px] font-bold flex items-center space-x-1 shadow-lg active:scale-95"
+          className="touch-target-44 px-3 py-1.5 rounded-2xl bg-slate-950/88 hover:bg-slate-900 text-slate-200 border border-slate-700/80 backdrop-blur-md text-[11px] font-bold flex items-center justify-center space-x-1 shadow-lg active:scale-95"
           title="Đặt lại góc nhìn chuẩn"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
+          <RotateCcw className="w-4 h-4 text-cyan-400" />
           <span className="hidden sm:inline">Đặt lại</span>
         </button>
         <button
           type="button"
           onClick={() => setShowNavHelp((v) => !v)}
-          className="w-7 h-7 rounded-full bg-slate-950/85 hover:bg-slate-900 text-cyan-300 border border-slate-700/80 backdrop-blur-md text-xs font-black flex items-center justify-center shadow-lg"
+          className="touch-target-44 w-11 h-11 rounded-2xl bg-slate-950/88 hover:bg-slate-900 text-cyan-300 border border-slate-700/80 backdrop-blur-md text-xs font-black flex items-center justify-center shadow-lg"
           title="Xem mẹo điều khiển camera 3D"
         >
           ?

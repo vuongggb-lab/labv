@@ -16,7 +16,7 @@ import {
   getWhiteboardTexture,
 } from '../realism/proceduralTextures';
 import { createFresnelGlassMaterial, sharedMaterials } from '../equipment/materials';
-import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
+import { useQualityProfile } from '../realism/RenderPipeline';
 import { InteractiveReagentShelves3D } from './InteractiveReagentShelves3D';
 import * as THREE from 'three';
 
@@ -147,8 +147,8 @@ export const LabEnvironment3D: React.FC = React.memo(() => {
   const whiteboardTex = useMemo(() => getWhiteboardTexture(), []);
   const poster = useMemo(() => getSafetyPosterTexture(), []);
   const periodicPoster = useMemo(() => getPeriodicPosterTexture(), []);
-  const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
-  const shadowSize = isCompactViewport ? 1024 : ULTRA_4K_PROFILE.shadowMapSize;
+  const qualityProfile = useQualityProfile();
+  const shadowSize = qualityProfile.shadowMapSize;
 
   return (
     <group>
@@ -156,7 +156,7 @@ export const LabEnvironment3D: React.FC = React.memo(() => {
       <fog attach="fog" args={['#2b384c', 18, 38]} />
 
       {/* HDRI Studio nội bộ 100% offline — vòm phòng sáng 360° + dải đèn trước/sau/hai bên giúp gương bạc Ag & inox phản chiếu sáng bóng, KHÔNG bị đen! */}
-      <Environment resolution={ULTRA_4K_PROFILE.envResolution} frames={1}>
+      <Environment resolution={qualityProfile.envResolution} frames={1}>
         {/* Vòm môi trường phòng Lab sáng dịu 360° chống nền đen cubemap */}
         <mesh scale={24}>
           <sphereGeometry args={[1, 24, 16]} />

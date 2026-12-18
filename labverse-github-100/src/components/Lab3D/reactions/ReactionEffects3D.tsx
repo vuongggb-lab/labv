@@ -6,14 +6,14 @@
 // - Kim loại kiềm Na/K cháy nổ trên nước (viên nóng chảy trượt, lửa tím/vàng, sóng mặt nước, tia lửa HDR, khói NaOH, sóng xung kích)
 // - Kết tủa đa hình thái (keo bông, bột mịn, tinh thể, đỏ gạch Cu2O)
 // - Rót dung dịch qua phễu thủy tinh & đũa dẫn dòng
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { createBubbleMaterial, createFresnelGlassMaterial } from '../equipment/materials';
 import { VolumetricFlame } from '../equipment/LabHardware';
 import { getGlowTexture, getSmokeTexture } from '../realism/proceduralTextures';
-import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
+import { useQualityProfile } from '../realism/RenderPipeline';
 import type { BuiltVessel } from '../equipment/glassProfiles';
 
 /* ------------------------------------------------------------------ */
@@ -28,9 +28,9 @@ export const GasAndVaporSystem: React.FC<{
   isColoredSmoke: boolean;
   showLabel: boolean;
 }> = ({ built, liquidLevel, gasColorHex, gasLabel, intensity, isColoredSmoke, showLabel }) => {
-  const profile = ULTRA_4K_PROFILE;
-  const bubbleCount = Math.round(46 * profile.particleScale);
-  const plumeCount = Math.round((isColoredSmoke ? 16 : 10) * profile.particleScale);
+  const profile = useQualityProfile();
+  const bubbleCount = Math.max(12, Math.round(46 * profile.particleScale));
+  const plumeCount = Math.max(5, Math.round((isColoredSmoke ? 16 : 10) * profile.particleScale));
   const bubbleRef = useRef<THREE.InstancedMesh>(null);
   const plumeGroupRef = useRef<THREE.Group>(null);
   const labelRef = useRef<THREE.Group>(null);
@@ -41,6 +41,7 @@ export const GasAndVaporSystem: React.FC<{
     () => createBubbleMaterial(isTint ? gasColorHex : '#e6f7ff'),
     [gasColorHex, isTint]
   );
+  useEffect(() => () => bubbleMat.dispose(), [bubbleMat]);
   const smokeTex = useMemo(() => getSmokeTexture(), []);
 
   const bubbleSeeds = useMemo(
@@ -167,8 +168,8 @@ export const GoldenRainEffect: React.FC<{
   built: BuiltVessel;
   liquidLevel: number;
 }> = ({ built, liquidLevel }) => {
-  const profile = ULTRA_4K_PROFILE;
-  const count = Math.round(145 * profile.particleScale);
+  const profile = useQualityProfile();
+  const count = Math.max(48, Math.round(145 * profile.particleScale));
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -186,6 +187,13 @@ export const GoldenRainEffect: React.FC<{
         clearcoatRoughness: 0.1,
       }),
     []
+  );
+  useEffect(
+    () => () => {
+      plateletGeo.dispose();
+      goldMat.dispose();
+    },
+    [plateletGeo, goldMat]
   );
 
   const seeds = useMemo(
@@ -275,6 +283,7 @@ export const CarbonSnakeEffect: React.FC<{
       }),
     []
   );
+  useEffect(() => () => carbonMat.dispose(), [carbonMat]);
 
   React.useEffect(() => {
     if (!snakeMeshRef.current) return;
@@ -359,9 +368,9 @@ export const RealisticPrecipitate: React.FC<{
   liquidLevel: number;
   style?: 'powder' | 'fluffy' | 'brick_red';
 }> = ({ built, colorHex, liquidLevel, style = 'fluffy' }) => {
-  const profile = ULTRA_4K_PROFILE;
-  const fallingCount = Math.round(36 * profile.particleScale);
-  const settledCount = Math.round(54 * profile.particleScale);
+  const profile = useQualityProfile();
+  const fallingCount = Math.max(14, Math.round(36 * profile.particleScale));
+  const settledCount = Math.max(22, Math.round(54 * profile.particleScale));
   const fallingRef = useRef<THREE.InstancedMesh>(null);
   const settledRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -378,6 +387,7 @@ export const RealisticPrecipitate: React.FC<{
       }),
     [colorHex, style]
   );
+  useEffect(() => () => precipMat.dispose(), [precipMat]);
 
   const fallingSeeds = useMemo(
     () =>
@@ -499,7 +509,7 @@ export const AlkaliReactionEffect: React.FC<{
   badgeText,
   enablePointLight = true,
 }) => {
-  const profile = ULTRA_4K_PROFILE;
+  const profile = useQualityProfile();
   const beadRef = useRef<THREE.Group>(null);
   const ripple1Ref = useRef<THREE.Mesh>(null);
   const ripple2Ref = useRef<THREE.Mesh>(null);
@@ -567,6 +577,13 @@ export const AlkaliReactionEffect: React.FC<{
         emissiveIntensity: hasExploded ? 2.0 : 1.35,
       }),
     [flameBase, hasExploded]
+  );
+  useEffect(
+    () => () => {
+      sparkMat.dispose();
+      beadMat.dispose();
+    },
+    [sparkMat, beadMat]
   );
 
   // Hướng & bán kính lệch riêng cho từng mẩu khi có nhiều kim loại cùng phản ứng trên 1 mặt nước
@@ -766,6 +783,7 @@ export const PouringFunnelAndRod3D: React.FC<{
       }),
     [colorHex]
   );
+  useEffect(() => () => streamMat.dispose(), [streamMat]);
 
   useFrame(({ clock }) => {
     if (streamRef.current) {
@@ -820,13 +838,21 @@ export const ElectrolysisBubbles: React.FC<{
   isChlorineAnode?: boolean;
   hasCathodeGas?: boolean;
 }> = ({ floorY, liquidLevel, spacing, isChlorineAnode = false, hasCathodeGas = true }) => {
-  const cathodeCount = 56;
-  const anodeCount = 34;
+  const profile = useQualityProfile();
+  const cathodeCount = Math.max(20, Math.round(56 * profile.particleScale));
+  const anodeCount = Math.max(14, Math.round(34 * profile.particleScale));
   const cathodeRef = useRef<THREE.InstancedMesh>(null);
   const anodeRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const h2Mat = useMemo(() => createBubbleMaterial('#e8f7ff'), []);
   const anodeMat = useMemo(() => createBubbleMaterial(isChlorineAnode ? '#bef264' : '#e8f7ff'), [isChlorineAnode]);
+  useEffect(
+    () => () => {
+      h2Mat.dispose();
+      anodeMat.dispose();
+    },
+    [h2Mat, anodeMat]
+  );
 
   const makeSeeds = (n: number, salt: number) =>
     Array.from({ length: n }, (_, i) => ({
@@ -837,8 +863,8 @@ export const ElectrolysisBubbles: React.FC<{
       scale: 0.005 + (((i * 13 + salt) % 100) / 100) * 0.009,
     }));
 
-  const cathodeSeeds = useMemo(() => makeSeeds(cathodeCount, 3), []);
-  const anodeSeeds = useMemo(() => makeSeeds(anodeCount, 17), []);
+  const cathodeSeeds = useMemo(() => makeSeeds(cathodeCount, 3), [cathodeCount]);
+  const anodeSeeds = useMemo(() => makeSeeds(anodeCount, 17), [anodeCount]);
   const span = Math.max(0.08, liquidLevel - floorY - 0.04);
 
   useFrame(({ clock }) => {
@@ -883,8 +909,9 @@ export const BoilingFX3D: React.FC<{
   liquidLevel: number;
   intensity?: number;
 }> = ({ built, liquidLevel, intensity = 1 }) => {
-  const bubbleCount = 48;
-  const steamCount = 12;
+  const profile = useQualityProfile();
+  const bubbleCount = Math.max(18, Math.round(48 * profile.particleScale));
+  const steamCount = Math.max(6, Math.round(12 * profile.particleScale));
   const bubblesRef = useRef<THREE.InstancedMesh>(null);
   const surfaceRing1Ref = useRef<THREE.Mesh>(null);
   const surfaceRing2Ref = useRef<THREE.Mesh>(null);
@@ -892,6 +919,7 @@ export const BoilingFX3D: React.FC<{
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const bubbleMat = useMemo(() => createBubbleMaterial('#f0f9ff'), []);
+  useEffect(() => () => bubbleMat.dispose(), [bubbleMat]);
   const smokeTex = useMemo(() => getSmokeTexture(), []);
 
   const bubbleSeeds = useMemo(
@@ -904,7 +932,7 @@ export const BoilingFX3D: React.FC<{
         baseSize: 0.008 + ((i * 19) % 100) / 100 * 0.015,
         wobble: 5 + (i % 7) * 0.8,
       })),
-    []
+    [bubbleCount]
   );
 
   const steamSeeds = useMemo(
@@ -917,7 +945,7 @@ export const BoilingFX3D: React.FC<{
         scale: 0.2 + ((i * 17) % 100) / 100 * 0.22,
         rotSpeed: (i % 2 === 0 ? 1 : -1) * 0.28,
       })),
-    []
+    [steamCount]
   );
 
   const span = Math.max(0.06, liquidLevel - built.floorY);
@@ -1046,9 +1074,18 @@ export const ExplosionShatterFX3D: React.FC<{
     []
   );
 
-  const shardCount = 28;
-  const sparkCount = 36;
-  const smokeCount = 14;
+  const profile = useQualityProfile();
+  const shardCount = Math.max(14, Math.round(28 * profile.particleScale));
+  const sparkCount = Math.max(16, Math.round(36 * profile.particleScale));
+  const smokeCount = Math.max(7, Math.round(14 * profile.particleScale));
+
+  useEffect(
+    () => () => {
+      shardMat.dispose();
+      sparkMat.dispose();
+    },
+    [shardMat, sparkMat]
+  );
 
   const shardSeeds = useMemo(
     () =>
@@ -1068,7 +1105,7 @@ export const ExplosionShatterFX3D: React.FC<{
           rz: ((i * 41) % 10) * 1.3,
         };
       }),
-    [built.floorY, built.rimY]
+    [built.floorY, built.rimY, shardCount]
   );
 
   const sparkSeeds = useMemo(
@@ -1083,7 +1120,7 @@ export const ExplosionShatterFX3D: React.FC<{
           size: 0.012 + ((i * 17) % 100) / 100 * 0.016,
         };
       }),
-    []
+    [sparkCount]
   );
 
   const smokeSeeds = useMemo(
@@ -1095,7 +1132,7 @@ export const ExplosionShatterFX3D: React.FC<{
         offset: ((i * 43) % 100) / 100,
         scale: 0.34 + ((i * 19) % 100) / 100 * 0.34,
       })),
-    []
+    [smokeCount]
   );
 
   // Răng cưa thành thủy tinh vỡ còn sót lại quanh đáy bình

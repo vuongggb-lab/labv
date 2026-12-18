@@ -29,6 +29,8 @@ import {
   ChevronUp,
   Flag,
   ShieldAlert,
+  ShieldCheck,
+  Atom,
   ListOrdered,
 } from 'lucide-react';
 import { openReportBugModal } from '../common/ReportBugModal';
@@ -82,6 +84,10 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
     clearSafetyAlert,
     isAiChatOpen,
     setIsAiChatOpen,
+    isMicroIonView,
+    toggleMicroIonView,
+    isPpeEquipped,
+    togglePpeEquipped,
   } = useLab3DStore();
 
   const [splintMsg, setSplintMsg] = useState<string | null>(null);
@@ -95,7 +101,9 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
   const [chemMenuSearch, setChemMenuSearch] = useState('');
   const [mobileGuidedExpanded, setMobileGuidedExpanded] = useState(false);
   const [guidedSlowMode, setGuidedSlowMode] = useState(true);
-  const [compactHud, setCompactHud] = useState(false);
+  const [compactHud, setCompactHud] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
   const [autoTitrating, setAutoTitrating] = useState(false);
   const [endpointRemainingSec, setEndpointRemainingSec] = useState<number | null>(null);
 
@@ -250,17 +258,47 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
           </div>
         </div>
 
-        {/* Nút hệ thống (Âm thanh, Reset, Quy tắc, Báo lỗi, Mở AI desktop) */}
+        {/* Nút hệ thống thu gọn dạng icon trên mobile (PPE, Soi Ion Macro-to-Micro, Cảnh báo an toàn, Reset, Âm thanh) đạt chuẩn >= 44px */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Nút trạng thái bảo hộ PPE */}
+          <button
+            type="button"
+            onClick={togglePpeEquipped}
+            className={`min-h-[40px] sm:min-h-[34px] px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1 shrink-0 transition-colors ${
+              isPpeEquipped
+                ? 'bg-emerald-950/75 text-emerald-200 border-emerald-500/45'
+                : 'bg-amber-500 text-slate-950 border-amber-300 animate-pulse'
+            }`}
+            title={isEn ? 'Personal Protective Equipment (PPE)' : 'Trang bị bảo hộ cá nhân (Kính · Áo blouse · Găng tay)'}
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span className="hidden xl:inline">{isPpeEquipped ? 'PPE' : 'PPE!'}</span>
+          </button>
+
+          {/* Nút chế độ Soi Ion vi mô (Macro-to-Micro InstancedMesh) */}
+          <button
+            type="button"
+            onClick={toggleMicroIonView}
+            className={`min-h-[40px] sm:min-h-[34px] px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border flex items-center gap-1 shrink-0 transition-colors ${
+              isMicroIonView
+                ? 'bg-cyan-400 text-slate-950 border-cyan-200 shadow-sm'
+                : 'bg-slate-800 text-cyan-200 border-cyan-500/35 hover:bg-slate-700'
+            }`}
+            title={isEn ? 'Toggle Macro-to-Micro Ion View' : 'Bật/Tắt chế độ soi Ion vi mô trong dung dịch'}
+          >
+            <Atom className="w-4 h-4 shrink-0" />
+            <span className="hidden lg:inline">{isEn ? 'Ions' : 'Soi Ion'}</span>
+          </button>
+
           <button
             type="button"
             onClick={toggleQualityMode}
-            className={`px-2 py-1.5 rounded-lg text-[11px] font-extrabold border shrink-0 ${
+            className={`hidden sm:inline-flex min-h-[34px] items-center px-2 py-1.5 rounded-xl text-[11px] font-extrabold border shrink-0 ${
               qualityMode === 'smooth'
                 ? 'bg-amber-950/75 text-amber-200 border-amber-500/45'
                 : 'bg-cyan-950/75 text-cyan-200 border-cyan-500/45'
             }`}
-            title={isEn ? 'Switch Smooth 60FPS / Ultra 4K graphics' : 'Chuyển chế độ Đồ họa Mượt (cho điện thoại/máy tầm trung) hoặc 4K'}
+            title={isEn ? 'Switch Smooth 60FPS / Ultra 4K graphics' : 'Chuyển chế độ Đồ họa Mượt hoặc 4K'}
           >
             {qualityMode === 'smooth' ? '⚡ Mượt' : '✨ 4K'}
           </button>
@@ -268,21 +306,21 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
           <button
             type="button"
             onClick={() => setCompactHud((v) => !v)}
-            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border shrink-0 flex items-center gap-1 ${
+            className={`min-h-[40px] sm:min-h-[34px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 flex items-center gap-1 ${
               compactHud
                 ? 'bg-cyan-500 text-slate-950 border-cyan-300'
                 : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
             }`}
-            title={isEn ? 'Expand 3D reaction screen (hide sensor bar)' : 'Thu gọn thanh thông số để mở rộng tối đa màn hình phản ứng 3D'}
+            title={isEn ? 'Expand 3D reaction screen (hide sensor bar)' : 'Thu gọn/Mở rộng thanh thông số trên cùng'}
           >
-            {compactHud ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+            {compactHud ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             <span className="hidden xl:inline">{compactHud ? (isEn ? 'Show HUD' : 'Hiện số liệu') : (isEn ? 'Wide View' : 'Gọn màn hình')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setGuidedSlowMode((s) => !s)}
-            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border shrink-0 ${
+            className={`hidden md:inline-flex px-2 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 ${
               guidedSlowMode
                 ? 'bg-emerald-950/75 text-emerald-200 border-emerald-500/45'
                 : 'bg-slate-800 text-slate-300 border-slate-700'
@@ -299,10 +337,10 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
               setIsMuted(next);
               sound.setMuted(next);
             }}
-            className="p-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center shrink-0"
+            className="min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] p-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0"
             title={isMuted ? (isEn ? 'Unmute sound' : 'Bật âm thanh') : (isEn ? 'Mute sound' : 'Tắt âm thanh')}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-400" />}
+            {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
           </button>
 
           <button
@@ -311,20 +349,20 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
               resetLab();
               setSplintMsg(null);
             }}
-            className="p-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center shrink-0"
+            className="min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] p-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0"
             title={isEn ? 'Reset 3D Lab Bench' : 'Làm mới bàn thí nghiệm'}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" />
           </button>
 
           {onOpenSafetyRules && (
             <button
               type="button"
               onClick={onOpenSafetyRules}
-              className="px-2 py-1.5 rounded-lg text-xs font-bold bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-500/45 flex items-center space-x-1 shrink-0"
+              className="min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-0 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-500/45 flex items-center justify-center space-x-1 shrink-0"
               title={isEn ? '3D Lab Safety Rules' : 'Xem Quy tắc an toàn phòng thí nghiệm'}
             >
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+              <ShieldAlert className="w-4 h-4 text-amber-400" />
               <span className="hidden sm:inline">{isEn ? 'Rules' : 'Quy tắc'}</span>
             </button>
           )}
@@ -332,18 +370,18 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
           <button
             type="button"
             onClick={openReportBugModal}
-            className="px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-950/75 hover:bg-rose-900 text-rose-200 border border-rose-500/45 flex items-center space-x-1 shrink-0"
+            className="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-950/75 hover:bg-rose-900 text-rose-200 border border-rose-500/45 items-center space-x-1 shrink-0"
             title={isEn ? 'Report a bug or issue' : 'Báo cáo lỗi / sự cố cho đội ngũ kỹ thuật'}
           >
             <Flag className="w-3.5 h-3.5 text-rose-400" />
-            <span className="hidden sm:inline">{isEn ? 'Report' : 'Báo lỗi'}</span>
+            <span className="hidden md:inline">{isEn ? 'Report' : 'Báo lỗi'}</span>
           </button>
 
           {!isAiChatOpen && (
             <button
               type="button"
               onClick={() => setIsAiChatOpen(true)}
-              className="hidden lg:flex px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 items-center space-x-1.5 shrink-0"
+              className="hidden xl:flex px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-slate-950 items-center space-x-1.5 shrink-0"
             >
               <BotMessageSquare className="w-3.5 h-3.5" />
               <span>{isEn ? 'Open AI Tutor' : 'Mở Trợ lý AI'}</span>

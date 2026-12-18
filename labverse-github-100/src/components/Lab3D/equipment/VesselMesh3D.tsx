@@ -46,8 +46,9 @@ import {
   RealisticPrecipitate,
 } from '../reactions/ReactionEffects3D';
 import { ChemicalDeliveryAnim3D } from '../reactions/ChemicalDeliveryAnim3D';
+import { MicroIonOverlay3D } from '../reactions/MicroIonOverlay3D';
 import { getGlowTexture, getGraduationTexture } from '../realism/proceduralTextures';
-import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
+import { useQualityProfile } from '../realism/RenderPipeline';
 
 const glassShellMat = createFresnelGlassMaterial({
   color: '#f5fbff',
@@ -278,7 +279,14 @@ export const VesselMesh3D: React.FC<{
     window.addEventListener('pointercancel', finishDrag);
   };
 
-  const built = useMemo(() => buildVessel(vessel.kind, ULTRA_4K_PROFILE.geometryDetail), [vessel.kind]);
+  const qualityProfile = useQualityProfile();
+  const isMicroIonView = useLab3DStore((s) => s.isMicroIonView);
+  const built = useMemo(() => buildVessel(vessel.kind, qualityProfile.geometryDetail), [vessel.kind, qualityProfile.geometryDetail]);
+  useEffect(() => {
+    return () => {
+      built.shellGeometry.dispose();
+    };
+  }, [built]);
   const calibratedDecal = useMemo(() => computeCalibratedDecal(built), [built]);
   const causticGlowTex = useMemo(() => getGlowTexture(), []);
 
@@ -948,6 +956,17 @@ export const VesselMesh3D: React.FC<{
               showLabel
             />
           )
+        )}
+
+        {/* Chế độ soi Ion vi mô (Macro-to-Micro InstancedMesh) */}
+        {isMicroIonView && vessel.liquidVolumeMl > 0 && (
+          <MicroIonOverlay3D
+            built={built}
+            liquidLevel={liquidLevel}
+            contents={vessel.contents}
+            ph={vessel.ph}
+            temperature={vessel.temperature}
+          />
         )}
 
         {/* Đũa khuấy thủy tinh */}

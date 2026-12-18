@@ -1803,6 +1803,9 @@ interface Lab3DStore {
   guidedStepIndex: number;
   isPlayingGuided: boolean;
   isAiChatOpen: boolean;
+  isMicroIonView: boolean;
+  isPpeEquipped: boolean;
+  isInspectorOpen: boolean;
   safetyAlert: SafetyAlertState | null;
   explosionEvent: ExplosionEventState | null;
   pouringState: PouringAnimationState | null;
@@ -1811,6 +1814,10 @@ interface Lab3DStore {
   selectVessel: (id: string) => void;
   setInteractionMode: (mode: 'manual' | 'guided') => void;
   setIsAiChatOpen: (open: boolean) => void;
+  toggleMicroIonView: () => void;
+  togglePpeEquipped: () => void;
+  setIsInspectorOpen: (open: boolean) => void;
+  setVesselTiltAngle: (vesselId: string, tiltAngle: number) => void;
   clearSafetyAlert: () => void;
   clearExplosionEvent: () => void;
   clearManualStepFeedback: () => void;
@@ -1923,6 +1930,9 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
   guidedStepIndex: -1,
   isPlayingGuided: false,
   isAiChatOpen: false,
+  isMicroIonView: false,
+  isPpeEquipped: true,
+  isInspectorOpen: false,
   safetyAlert: null,
   explosionEvent: null,
   pouringState: null,
@@ -1939,6 +1949,15 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
         : { benchReagents: state.benchReagents }),
     })),
   setIsAiChatOpen: (open) => set({ isAiChatOpen: open }),
+  toggleMicroIonView: () => set((s) => ({ isMicroIonView: !s.isMicroIonView })),
+  togglePpeEquipped: () => set((s) => ({ isPpeEquipped: !s.isPpeEquipped })),
+  setIsInspectorOpen: (open) => set({ isInspectorOpen: open }),
+  setVesselTiltAngle: (vesselId, tiltAngle) => {
+    const clamped = Math.max(-1.15, Math.min(1.15, Number(tiltAngle.toFixed(3))));
+    set((s) => ({
+      vessels: s.vessels.map((v) => (v.id === vesselId ? { ...v, tiltAngle: clamped } : v)),
+    }));
+  },
   clearSafetyAlert: () => set({ safetyAlert: null }),
   clearExplosionEvent: () => set({ explosionEvent: null }),
   clearManualStepFeedback: () => set({ manualStepFeedback: null }),
