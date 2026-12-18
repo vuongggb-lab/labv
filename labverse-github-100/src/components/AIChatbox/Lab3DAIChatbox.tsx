@@ -59,7 +59,11 @@ export const Lab3DAIChatbox: React.FC<{ forceOpenMobile?: boolean; onMobileClose
     lastAnnouncedEqRef.current = eqKey;
 
     const eqLines = selectedVessel.detectedEquations
-      .map((e) => `• ${e.title}: ${e.equation}`)
+      .map((e, idx) => {
+        const num = e.order || idx + 1;
+        const stageTag = e.stage ? `[${e.stage}] ` : '';
+        return `${num}. ${stageTag}${e.equation}\n   ↳ ${e.title}`;
+      })
       .join('\n');
     const obs = [
       selectedVessel.precipitateName ? `${isEn ? 'Precipitate' : 'Kết tủa tạo thành'}: ${selectedVessel.precipitateName}` : '',
@@ -77,8 +81,8 @@ export const Lab3DAIChatbox: React.FC<{ forceOpenMobile?: boolean; onMobileClose
         id: `auto_${Date.now()}`,
         sender: 'ai',
         text: isEn
-          ? `🧪 Reaction detected in ${selectedVessel.label}:\n${eqLines}\n\n📌 Observations:\n${obs}`
-          : `🧪 Phản ứng vừa xảy ra trong ${selectedVessel.label}:\n${eqLines}\n\n📌 Hiện tượng ghi nhận:\n${obs}`,
+          ? `🧪 Reaction sequence in ${selectedVessel.label} (${selectedVessel.detectedEquations.length}):\n${eqLines}\n\n📌 Observations:\n${obs}`
+          : `🧪 Thứ tự phản ứng trong ${selectedVessel.label} (${selectedVessel.detectedEquations.length} phản ứng):\n${eqLines}\n\n📌 Hiện tượng ghi nhận:\n${obs}`,
       },
     ]);
   }, [selectedVessel, isEn]);

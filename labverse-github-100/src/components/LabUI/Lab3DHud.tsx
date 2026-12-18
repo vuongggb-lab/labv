@@ -29,6 +29,7 @@ import {
   ChevronUp,
   Flag,
   ShieldAlert,
+  ListOrdered,
 } from 'lucide-react';
 import { openReportBugModal } from '../common/ReportBugModal';
 import {
@@ -89,6 +90,7 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
   const [showShowcase, setShowShowcase] = useState(false);
   const [showVesselMenu, setShowVesselMenu] = useState(false);
   const [showChemMenu, setShowChemMenu] = useState(false);
+  const [showReactionTimeline, setShowReactionTimeline] = useState(false);
   const [chemMenuCat, setChemMenuCat] = useState<'popular' | ChemicalCategory>('popular');
   const [chemMenuSearch, setChemMenuSearch] = useState('');
   const [mobileGuidedExpanded, setMobileGuidedExpanded] = useState(false);
@@ -605,6 +607,9 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
                 }
                 if (chemMenuCat === 'popular') {
                   return [
+                    'h2o_distilled',
+                    'solid_na',
+                    'k',
                     'h2so4_conc',
                     'hno3_conc',
                     'hcl_conc',
@@ -618,7 +623,6 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
                     'cuso4',
                     'ind_phenolphthalein',
                     'ind_litmus',
-                    'h2o_distilled',
                   ].includes(c.id);
                 }
                 return c.category === chemMenuCat;
@@ -902,9 +906,25 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
             <span className="text-slate-600">|</span>
             <div className="flex items-center gap-1.5 min-w-0 whitespace-nowrap">
               {selectedVessel.detectedEquations.length > 0 ? (
-                <span className="font-bold text-emerald-300">
-                  <ChemFormula formula={selectedVessel.detectedEquations[0].equation} />
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowReactionTimeline(true)}
+                  className="flex items-center gap-1.5 text-left"
+                >
+                  {selectedVessel.detectedEquations.length > 1 && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px] font-black shrink-0 flex items-center gap-0.5">
+                      <ListOrdered className="w-3 h-3" />
+                      <span>
+                        {isEn
+                          ? `${selectedVessel.detectedEquations.length} steps`
+                          : `Thứ tự (${selectedVessel.detectedEquations.length} PƯ)`}
+                      </span>
+                    </span>
+                  )}
+                  <span className="font-bold text-emerald-300">
+                    1. <ChemFormula formula={selectedVessel.detectedEquations[0].equation} />
+                  </span>
+                </button>
               ) : (
                 <span className="text-slate-300">
                   {selectedVessel.indicatorNote || (isEn ? 'Ready' : 'Sẵn sàng')}
@@ -949,49 +969,188 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
                 </div>
               </div>
             </div>
-            <div className="col-span-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
-              <div className="min-w-0 flex-1">
-                <div className="text-[10px] text-slate-400 font-bold">{isEn ? 'Reaction & Observations' : 'Phản ứng & Hiện tượng'}</div>
-                {selectedVessel.detectedEquations.length > 0 ? (
-                  <div className="text-xs font-bold text-emerald-300 whitespace-normal break-words leading-snug">
-                    <ChemFormula formula={selectedVessel.detectedEquations[0].equation} />
-                  </div>
-                ) : (
-                  <div className="text-xs text-slate-200 whitespace-normal break-words leading-snug">
-                    {selectedVessel.indicatorNote || (isEn ? 'No reaction yet' : 'Chưa có phản ứng xảy ra')}
-                  </div>
-                )}
+            <div className="col-span-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] text-slate-400 font-bold flex items-center gap-1.5">
+                  <span>
+                    {selectedVessel.detectedEquations.length > 1
+                      ? isEn
+                        ? `Reaction Sequence (${selectedVessel.detectedEquations.length} reactions)`
+                        : `Thứ tự phản ứng (${selectedVessel.detectedEquations.length} phản ứng)`
+                      : isEn
+                      ? 'Reaction & Observations'
+                      : 'Phản ứng & Hiện tượng'}
+                  </span>
+                  {selectedVessel.detectedEquations.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowReactionTimeline(true)}
+                      className="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold flex items-center gap-1 transition-colors"
+                    >
+                      <ListOrdered className="w-3 h-3" />
+                      <span>{isEn ? 'Full Order' : 'Xem đầy đủ'}</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1 justify-end">
+                  {selectedVessel.precipitateName && (
+                    <span className="px-2 py-0.5 rounded bg-sky-900/70 border border-sky-400/50 text-sky-100 text-[10px] font-bold">
+                      ↓ {selectedVessel.precipitateName}
+                    </span>
+                  )}
+                  {selectedVessel.gasName && (
+                    <span className="px-2 py-0.5 rounded bg-emerald-900/70 border border-emerald-400/50 text-emerald-100 text-[10px] font-bold">
+                      ↑ {selectedVessel.gasFormula || selectedVessel.gasName}
+                    </span>
+                  )}
+                  {selectedVessel.hasSilverMirror && (
+                    <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-900 text-[10px] font-extrabold">
+                      ✨ Tráng bạc Ag
+                    </span>
+                  )}
+                  {selectedVessel.titrationEndpointReachedAt && !selectedVessel.titrationEndpointFaded && endpointRemainingSec !== null && (
+                    <span className="px-2 py-0.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-200 text-[10px] font-extrabold animate-pulse">
+                      ⏱️ Hồng nhạt bền: {endpointRemainingSec}s
+                    </span>
+                  )}
+                  {selectedVessel.titrationEndpointFaded && (
+                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 text-[10px] font-bold">
+                      🌫️ Đã phai màu sau 30s
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedVessel.precipitateName && (
-                  <span className="px-2.5 py-0.5 rounded bg-sky-900/70 border border-sky-400/50 text-sky-100 text-xs font-bold">
-                    ↓ {selectedVessel.precipitateName}
-                  </span>
-                )}
-                {selectedVessel.gasName && (
-                  <span className="px-2.5 py-0.5 rounded bg-emerald-900/70 border border-emerald-400/50 text-emerald-100 text-xs font-bold">
-                    ↑ {selectedVessel.gasFormula || selectedVessel.gasName}
-                  </span>
-                )}
-                {selectedVessel.hasSilverMirror && (
-                  <span className="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-900 text-xs font-extrabold">
-                    ✨ Tráng bạc Ag
-                  </span>
-                )}
-                {selectedVessel.titrationEndpointReachedAt && !selectedVessel.titrationEndpointFaded && endpointRemainingSec !== null && (
-                  <span className="px-2.5 py-0.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-200 text-xs font-extrabold animate-pulse">
-                    ⏱️ Hồng nhạt bền: {endpointRemainingSec}s
-                  </span>
-                )}
-                {selectedVessel.titrationEndpointFaded && (
-                  <span className="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">
-                    🌫️ Đã phai màu sau 30s
-                  </span>
-                )}
-              </div>
+
+              {selectedVessel.detectedEquations.length > 0 ? (
+                <div className="max-h-20 overflow-y-auto space-y-1 pr-1">
+                  {selectedVessel.detectedEquations.map((eq, idx) => (
+                    <div
+                      key={`${eq.order}_${idx}`}
+                      className="flex items-start gap-1.5 text-[11px] leading-snug"
+                    >
+                      <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono font-black text-[10px] shrink-0 mt-0.5">
+                        {eq.order || idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        {selectedVessel.detectedEquations.length > 1 && eq.stage && (
+                          <span className="text-[10px] font-bold text-cyan-300 mr-1.5">
+                            [{eq.stage}]
+                          </span>
+                        )}
+                        <span className="font-bold text-emerald-300 break-words">
+                          <ChemFormula formula={eq.equation} />
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-xs text-slate-200 whitespace-normal break-words leading-snug">
+                  {selectedVessel.indicatorNote || (isEn ? 'No reaction yet' : 'Chưa có phản ứng xảy ra')}
+                </div>
+              )}
             </div>
           </div>
         </>
+      )}
+
+      {/* Modal Chi tiết Thứ tự Phản ứng Đầy đủ (hỗ trợ cả Điện thoại & Máy tính khi trộn nhiều chất) */}
+      {showReactionTimeline && selectedVessel && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+          onClick={() => setShowReactionTimeline(false)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[85dvh] flex flex-col rounded-2xl bg-slate-950 border border-emerald-500/45 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900/90 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <ListOrdered className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-black text-emerald-300 truncate">
+                    {isEn
+                      ? `Full Reaction Sequence (${selectedVessel.detectedEquations.length} steps)`
+                      : `Thứ Tự Phản Ứng Đầy Đủ (${selectedVessel.detectedEquations.length} phản ứng)`}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {selectedVessel.label} · {selectedVessel.temperature}°C · pH {selectedVessel.ph}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReactionTimeline(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {/* Các chất hiện có trong bình */}
+              {selectedVessel.contents.length > 0 && (
+                <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    {isEn ? 'Substances in vessel:' : 'Các chất đang có trong bình:'}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedVessel.contents.map((item, i) => {
+                      const def =
+                        CHEMICAL_INVENTORY.find((c) => c.id === item.rawChemId) ||
+                        CHEMICAL_INVENTORY.find((c) => c.id === item.chemId);
+                      const qty = item.massGrams > 0 ? `${item.massGrams}g` : `${item.volumeMl} mL`;
+                      return (
+                        <span
+                          key={`${item.chemId}_${i}`}
+                          className="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-cyan-200"
+                        >
+                          {def?.formula || item.chemId} · {qty}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Danh sách phản ứng theo đúng thứ tự hóa học 1 -> N */}
+              <div className="space-y-2.5">
+                {selectedVessel.detectedEquations.map((eq, idx) => (
+                  <div
+                    key={`${eq.order}_${idx}`}
+                    className="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 flex items-start gap-3"
+                  >
+                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {eq.order || idx + 1}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {eq.stage && (
+                          <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-[10px] font-extrabold">
+                            {eq.stage}
+                          </span>
+                        )}
+                        {eq.isParallel && (
+                          <span className="px-2 py-0.5 rounded-md bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-extrabold">
+                            {isEn ? 'Simultaneous' : 'Xảy ra song song'}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-semibold text-slate-400">{eq.type}</span>
+                      </div>
+                      <div className="text-xs sm:text-sm font-extrabold text-emerald-300 break-words leading-relaxed">
+                        <ChemFormula formula={eq.equation} />
+                      </div>
+                      <div className="text-xs text-slate-200 leading-snug">{eq.title}</div>
+                      {eq.explanation && (
+                        <div className="text-[11px] text-slate-400 leading-snug">{eq.explanation}</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {splintMsg && (

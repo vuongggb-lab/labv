@@ -463,7 +463,7 @@ export const RealisticPrecipitate: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
-/* 5. Kim loại kiềm (Na / K) cháy nổ trên mặt nước — hiệu ứng HDR điện ảnh */
+/* 5. Kim loại kiềm (Na / K / Li) cháy nổ trên mặt nước — hỗ trợ đa kim loại đồng thời */
 /* ------------------------------------------------------------------ */
 export const AlkaliReactionEffect: React.FC<{
   built: BuiltVessel;
@@ -471,7 +471,34 @@ export const AlkaliReactionEffect: React.FC<{
   hasExploded: boolean;
   isPotassium: boolean;
   showLabel: boolean;
-}> = ({ built, liquidLevel, hasExploded, isPotassium, showLabel }) => {
+  metalSymbol?: 'K' | 'Na' | 'Li';
+  orbitPhase?: number;
+  orbitFactor?: number;
+  speedMult?: number;
+  flameBaseColor?: string;
+  flameTipColor?: string;
+  sparkColor?: string;
+  hasFlame?: boolean;
+  showMetalBadge?: boolean;
+  badgeText?: string;
+  enablePointLight?: boolean;
+}> = ({
+  built,
+  liquidLevel,
+  hasExploded,
+  isPotassium,
+  metalSymbol,
+  orbitPhase = 0,
+  orbitFactor = 0.56,
+  speedMult = 1.0,
+  flameBaseColor,
+  flameTipColor,
+  sparkColor,
+  hasFlame = true,
+  showMetalBadge = false,
+  badgeText,
+  enablePointLight = true,
+}) => {
   const profile = ULTRA_4K_PROFILE;
   const beadRef = useRef<THREE.Group>(null);
   const ripple1Ref = useRef<THREE.Mesh>(null);
@@ -484,47 +511,50 @@ export const AlkaliReactionEffect: React.FC<{
   const smokeTex = useMemo(() => getSmokeTexture(), []);
   const glowTex = useMemo(() => getGlowTexture(), []);
 
-  const flameTip = isPotassium ? '#e879f9' : '#facc15';
-  const flameBase = isPotassium ? '#9333ea' : '#f97316';
-  const maxOrbit = Math.max(0.06, built.radiusAt(liquidLevel) * 0.56);
+  const resolvedMetal: 'K' | 'Na' | 'Li' = metalSymbol || (isPotassium ? 'K' : 'Na');
+  const flameTip = flameTipColor || (resolvedMetal === 'K' ? '#e879f9' : resolvedMetal === 'Li' ? '#fb7185' : '#facc15');
+  const flameBase = flameBaseColor || (resolvedMetal === 'K' ? '#9333ea' : resolvedMetal === 'Li' ? '#e11d48' : '#f97316');
+  const resolvedSparkHex = sparkColor || (resolvedMetal === 'K' ? '#e879f9' : resolvedMetal === 'Li' ? '#fda4af' : '#fde047');
+  const surfaceR = Math.max(0.08, built.radiusAt(liquidLevel));
+  const maxOrbit = Math.max(0.055, surfaceR * THREE.MathUtils.clamp(orbitFactor, 0.34, 0.72));
 
-  const sparkCount = Math.round((hasExploded ? 42 : 20) * profile.particleScale);
+  const sparkCount = Math.round((hasExploded ? 34 : 18) * profile.particleScale);
   const sparkSeeds = useMemo(
     () =>
       Array.from({ length: sparkCount }, (_, i) => {
-        const ang = (i * 2.39996) % (Math.PI * 2);
-        const spd = 0.4 + ((i * 37) % 100) / 100 * 0.9;
+        const ang = (i * 2.39996 + orbitPhase) % (Math.PI * 2);
+        const spd = 0.38 + ((i * 37) % 100) / 100 * 0.82;
         return {
           vx: Math.cos(ang) * spd,
           vz: Math.sin(ang) * spd,
-          vy: 0.9 + ((i * 53) % 100) / 100 * 1.35,
-          rate: 0.95 + ((i * 19) % 100) / 100 * 0.9,
+          vy: 0.85 + ((i * 53) % 100) / 100 * 1.25,
+          rate: 0.95 + ((i * 19) % 100) / 100 * 0.85,
           offset: ((i * 67) % 100) / 100,
-          scale: 0.012 + ((i * 11) % 100) / 100 * 0.016,
+          scale: 0.011 + ((i * 11) % 100) / 100 * 0.015,
         };
       }),
-    [sparkCount]
+    [sparkCount, orbitPhase]
   );
 
-  const smokeCount = Math.round((hasExploded ? 12 : 8) * profile.particleScale);
+  const smokeCount = Math.round((hasExploded ? 10 : 7) * profile.particleScale);
   const smokeSeeds = useMemo(
     () =>
       Array.from({ length: smokeCount }, (_, i) => ({
-        angle: (i * 2.39996) % (Math.PI * 2),
-        r: 0.04 + ((i * 29) % 100) / 100 * 0.24,
-        speed: 0.35 + ((i * 41) % 100) / 100 * 0.4,
+        angle: (i * 2.39996 + orbitPhase) % (Math.PI * 2),
+        r: 0.035 + ((i * 29) % 100) / 100 * 0.2,
+        speed: 0.35 + ((i * 41) % 100) / 100 * 0.38,
         offset: ((i * 73) % 100) / 100,
       })),
-    [smokeCount]
+    [smokeCount, orbitPhase]
   );
 
   const sparkMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: new THREE.Color(isPotassium ? '#e879f9' : '#fde047').multiplyScalar(1.9),
+        color: new THREE.Color(resolvedSparkHex).multiplyScalar(1.9),
         toneMapped: false,
       }),
-    [isPotassium]
+    [resolvedSparkHex]
   );
 
   const beadMat = useMemo(
@@ -534,16 +564,26 @@ export const AlkaliReactionEffect: React.FC<{
         metalness: 0.92,
         roughness: 0.14,
         emissive: new THREE.Color(flameBase),
-        emissiveIntensity: hasExploded ? 2.1 : 1.4,
+        emissiveIntensity: hasExploded ? 2.0 : 1.35,
       }),
     [flameBase, hasExploded]
   );
 
+  // Hướng & bán kính lệch riêng cho từng mẩu khi có nhiều kim loại cùng phản ứng trên 1 mặt nước
+  const sectorBiasX = Math.cos(orbitPhase) * surfaceR * (showMetalBadge ? 0.22 : 0);
+  const sectorBiasZ = Math.sin(orbitPhase) * surfaceR * (showMetalBadge ? 0.22 : 0);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    const spd = hasExploded ? 9.5 : 5.2;
-    const bx = Math.sin(t * spd) * Math.cos(t * 2.3) * maxOrbit;
-    const bz = Math.cos(t * spd * 1.15) * maxOrbit;
+    const baseSpd = (hasExploded ? 7.8 : 4.8) * speedMult;
+    const rawX = sectorBiasX + Math.sin(t * baseSpd + orbitPhase) * Math.cos(t * (1.8 + speedMult * 0.4) + orbitPhase) * maxOrbit * (showMetalBadge ? 0.72 : 1);
+    const rawZ = sectorBiasZ + Math.cos(t * baseSpd * 1.12 + orbitPhase * 1.3) * maxOrbit * (showMetalBadge ? 0.72 : 1);
+    // Giữ viên kim loại luôn nằm gọn trong mặt thoáng chất lỏng (không xuyên thành kính)
+    const dist = Math.hypot(rawX, rawZ);
+    const safeMaxR = Math.max(0.04, surfaceR - 0.055);
+    const clampScale = dist > safeMaxR ? safeMaxR / dist : 1;
+    const bx = rawX * clampScale;
+    const bz = rawZ * clampScale;
     const surfaceY = liquidLevel + 0.018;
 
     if (beadRef.current) {
@@ -553,37 +593,36 @@ export const AlkaliReactionEffect: React.FC<{
     if (flashLightRef.current) {
       flashLightRef.current.position.set(bx, surfaceY + 0.24, bz);
       flashLightRef.current.intensity =
-        (hasExploded ? 1.55 : 0.95) + Math.sin(t * 24) * (hasExploded ? 0.45 : 0.22);
+        (hasExploded ? 1.35 : 0.85) + Math.sin(t * 24 + orbitPhase) * (hasExploded ? 0.35 : 0.2);
     }
 
     // Sóng nước đồng tâm lan quanh viên kim loại
     [ripple1Ref.current, ripple2Ref.current].forEach((mesh, idx) => {
       if (!mesh) return;
-      const p = (t * 2.1 + idx * 0.5) % 1;
-      mesh.position.set(bx, liquidLevel + 0.004, bz);
-      const maxScale = Math.max(0.2, built.radiusAt(liquidLevel) * 1.4);
-      mesh.scale.setScalar(0.15 + p * maxScale);
-      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.55;
+      const p = (t * (1.8 + speedMult * 0.4) + idx * 0.5 + orbitPhase * 0.15) % 1;
+      mesh.position.set(bx, liquidLevel + 0.004 + idx * 0.001, bz);
+      const maxScale = Math.max(0.18, surfaceR * 1.15);
+      mesh.scale.setScalar(0.14 + p * maxScale);
+      (mesh.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.52;
     });
 
     if (shockRef.current && hasExploded) {
-      const wave = (t * 1.65) % 1;
-      shockRef.current.position.set(0, liquidLevel + 0.04, 0);
-      shockRef.current.scale.setScalar(0.25 + wave * 2.1);
-      (shockRef.current.material as THREE.MeshBasicMaterial).opacity = (1 - wave) * 0.72;
+      const wave = (t * 1.55 + orbitPhase * 0.2) % 1;
+      shockRef.current.position.set(bx * 0.35, liquidLevel + 0.036, bz * 0.35);
+      shockRef.current.scale.setScalar(0.22 + wave * 1.65);
+      (shockRef.current.material as THREE.MeshBasicMaterial).opacity = (1 - wave) * 0.58;
     }
 
     if (sparksRef.current) {
       for (let i = 0; i < sparkCount; i++) {
         const s = sparkSeeds[i];
-        const p = (t * s.rate + s.offset) % 1;
-        const mult = hasExploded ? 1.35 : 0.7;
+        const p = (t * s.rate * Math.max(0.85, speedMult * 0.9) + s.offset) % 1;
+        const mult = hasExploded ? 1.2 : 0.65;
         const px = bx + s.vx * p * mult;
         const pz = bz + s.vz * p * mult;
         const py = surfaceY + s.vy * p * mult - 1.35 * p * p;
         dummy.position.set(px, Math.max(built.floorY + 0.04, py), pz);
-        // Kéo dài nhẹ theo hướng vận tốc trông như vệt tia lửa thực
-        dummy.scale.set(s.scale * (1 - p * 0.6), s.scale * 2.2 * (1 - p * 0.5), s.scale * (1 - p * 0.6));
+        dummy.scale.set(s.scale * (1 - p * 0.6), s.scale * 2.1 * (1 - p * 0.5), s.scale * (1 - p * 0.6));
         dummy.updateMatrix();
         sparksRef.current.setMatrixAt(i, dummy.matrix);
       }
@@ -597,67 +636,83 @@ export const AlkaliReactionEffect: React.FC<{
         const s = smokeSeeds[i];
         const p = (t * s.speed + s.offset) % 1;
         sp.position.set(
-          bx * 0.4 + Math.cos(s.angle + t * 0.6) * s.r * (1 + p * 2.2),
-          surfaceY + 0.1 + p * 1.45,
-          bz * 0.4 + Math.sin(s.angle + t * 0.6) * s.r * (1 + p * 2.2)
+          bx * 0.65 + Math.cos(s.angle + t * 0.6) * s.r * (1 + p * 2.0),
+          surfaceY + 0.09 + p * 1.35,
+          bz * 0.65 + Math.sin(s.angle + t * 0.6) * s.r * (1 + p * 2.0)
         );
-        const sc = 0.22 + p * 0.55;
+        const sc = 0.2 + p * 0.48;
         sp.scale.set(sc, sc, 1);
-        (sp.material as THREE.SpriteMaterial).opacity = Math.sin(p * Math.PI) * (hasExploded ? 0.52 : 0.34);
+        (sp.material as THREE.SpriteMaterial).opacity = Math.sin(p * Math.PI) * (hasExploded ? 0.44 : 0.3);
       }
     }
   });
 
+  const badgeTone =
+    resolvedMetal === 'K'
+      ? 'bg-fuchsia-950/90 text-fuchsia-200 border-fuchsia-400/75'
+      : resolvedMetal === 'Li'
+      ? 'bg-rose-950/90 text-rose-200 border-rose-400/75'
+      : 'bg-amber-950/90 text-amber-200 border-amber-400/75';
+
   return (
     <group>
-      {/* Viên kim loại kiềm nóng chảy trượt trên mặt nước + ngọn lửa thể tích */}
-      <group ref={beadRef} position={[0, liquidLevel + 0.02, 0]}>
+      {/* Viên kim loại kiềm nóng chảy trượt trên mặt nước + ngọn lửa thể tích đặc trưng từng kim loại */}
+      <group ref={beadRef} position={[sectorBiasX, liquidLevel + 0.02, sectorBiasZ]}>
         <mesh material={beadMat}>
-          <sphereGeometry args={[hasExploded ? 0.052 : 0.036, 20, 16]} />
+          <sphereGeometry args={[hasExploded ? 0.048 : 0.035, 20, 16]} />
         </mesh>
-        <group position={[0, 0.015, 0]}>
-          <VolumetricFlame
-            radius={hasExploded ? 0.088 : 0.052}
-            height={hasExploded ? 0.36 : 0.22}
-            baseColor={flameBase}
-            tipColor={flameTip}
-            coreColor="#f8fafc"
-            intensity={hasExploded ? 2.05 : 1.65}
-            turbulence={1.8}
-            withLight={false}
-          />
-        </group>
+        {hasFlame && (
+          <group position={[0, 0.015, 0]}>
+            <VolumetricFlame
+              radius={resolvedMetal === 'K' ? 0.082 : hasExploded ? 0.068 : 0.05}
+              height={resolvedMetal === 'K' ? 0.34 : hasExploded ? 0.26 : 0.2}
+              baseColor={flameBase}
+              tipColor={flameTip}
+              coreColor="#f8fafc"
+              intensity={resolvedMetal === 'K' ? 2.1 : hasExploded ? 1.85 : 1.55}
+              turbulence={resolvedMetal === 'K' ? 2.1 : 1.65}
+              withLight={false}
+            />
+          </group>
+        )}
         {/* Quầng sáng mềm bao quanh không gây lóa trắng */}
-        <sprite scale={hasExploded ? [0.36, 0.36, 1] : [0.22, 0.22, 1]} renderOrder={22} userData={{ noAO: true }}>
+        <sprite scale={hasExploded ? [0.32, 0.32, 1] : [0.22, 0.22, 1]} renderOrder={22} userData={{ noAO: true }}>
           <spriteMaterial
             map={glowTex}
             color={flameTip}
             transparent
-            opacity={hasExploded ? 0.34 : 0.26}
+            opacity={hasExploded ? 0.32 : 0.24}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
           />
         </sprite>
+        {showMetalBadge && (
+          <Html position={[0, hasFlame ? 0.38 : 0.16, 0]} center zIndexRange={[18, 0]}>
+            <div className={`px-2 py-0.5 rounded-full text-[10px] font-black border whitespace-nowrap shadow-lg pointer-events-none ${badgeTone}`}>
+              {badgeText || resolvedMetal}
+            </div>
+          </Html>
+        )}
       </group>
 
       {/* Sóng nước lan trên mặt thoáng */}
       <mesh ref={ripple1Ref} rotation={[-Math.PI / 2, 0, 0]} renderOrder={8} userData={{ noAO: true }}>
-        <ringGeometry args={[0.14, 0.18, 40]} />
+        <ringGeometry args={[0.13, 0.17, 36]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.4} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
       <mesh ref={ripple2Ref} rotation={[-Math.PI / 2, 0, 0]} renderOrder={8} userData={{ noAO: true }}>
-        <ringGeometry args={[0.14, 0.18, 40]} />
+        <ringGeometry args={[0.13, 0.17, 36]} />
         <meshBasicMaterial color="#e0f2fe" transparent opacity={0.35} side={THREE.DoubleSide} depthWrite={false} />
       </mesh>
 
-      {/* Sóng xung kích khi nổ */}
+      {/* Sóng xung kích khi phản ứng bùng nổ */}
       {hasExploded && (
         <mesh ref={shockRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={19} userData={{ noAO: true }}>
-          <ringGeometry args={[0.24, 0.34, 48]} />
+          <ringGeometry args={[0.22, 0.31, 44]} />
           <meshBasicMaterial
-            color={new THREE.Color(flameTip).multiplyScalar(2.4)}
+            color={new THREE.Color(flameTip).multiplyScalar(2.2)}
             transparent
-            opacity={0.7}
+            opacity={0.65}
             side={THREE.DoubleSide}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
@@ -671,16 +726,16 @@ export const AlkaliReactionEffect: React.FC<{
         <octahedronGeometry args={[1, 0]} />
       </instancedMesh>
 
-      {/* Khói trắng NaOH / KOH bốc lên */}
+      {/* Khói trắng NaOH / KOH / LiOH bốc lên */}
       <group ref={smokeRef} userData={{ noAO: true }}>
         {smokeSeeds.map((_, i) => (
           <sprite key={i} renderOrder={18}>
-            <spriteMaterial map={smokeTex} color="#f8fafc" transparent opacity={0.4} depthWrite={false} />
+            <spriteMaterial map={smokeTex} color="#f8fafc" transparent opacity={0.38} depthWrite={false} />
           </sprite>
         ))}
       </group>
 
-      <pointLight ref={flashLightRef} color={flameTip} intensity={1.3} distance={3.5} decay={1.6} />
+      {enablePointLight && <pointLight ref={flashLightRef} color={flameTip} intensity={1.15} distance={3.2} decay={1.6} />}
     </group>
   );
 };

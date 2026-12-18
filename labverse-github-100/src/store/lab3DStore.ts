@@ -3,7 +3,12 @@
 import { create } from 'zustand';
 import { SolidForm } from '../data/chemistryDB';
 import { CHEMICAL_INVENTORY, PRESET_EXPERIMENTS } from '../data/virtualLabData';
-import { computeVesselPhysics, LabReactionResult, VesselState } from '../services/virtualLabEngine';
+import {
+  ActiveEquationEntry,
+  computeVesselPhysics,
+  LabReactionResult,
+  VesselState,
+} from '../services/virtualLabEngine';
 import { sound } from '../services/soundService';
 import { getDefaultSolidForm, getShelfItemMeta, isMetallicSolidId } from '../components/Lab3D/environment/shelfLayout';
 
@@ -28,6 +33,33 @@ export interface VesselContentItem {
   solidForm?: SolidForm;
 }
 
+export interface AlkaliSurfaceActor {
+  id: string;
+  metal: 'K' | 'Na' | 'Li';
+  massGrams: number;
+  orbitPhase: number;
+  orbitFactor: number;
+  speedMult: number;
+  hasFlame: boolean;
+  isViolent: boolean;
+  flameBaseColor: string;
+  flameTipColor: string;
+  sparkColor: string;
+  labelVi: string;
+  labelEn: string;
+}
+
+export interface DetectedReactionEquation {
+  order: number;
+  priority: number;
+  stage: string;
+  equation: string;
+  title: string;
+  type: string;
+  explanation?: string;
+  isParallel?: boolean;
+}
+
 export interface LabVessel3D {
   id: string;
   label: string;
@@ -45,6 +77,7 @@ export interface LabVessel3D {
   gasName: string | null;
   gasFormula: string | null;
   sodiumFlameEffect: boolean;
+  alkaliReactions: AlkaliSurfaceActor[];
   hasSilverMirror: boolean;
   hasLayerSeparation: boolean;
   isBoiling: boolean;
@@ -74,7 +107,7 @@ export interface LabVessel3D {
   shatteredAt?: number;
   indicatorNote: string | null;
   metalSolids: Array<LabReactionResult['metalSolids'][number] & { solidForm?: SolidForm; isMetallic?: boolean }>;
-  detectedEquations: Array<{ equation: string; title: string; type: string; explanation?: string }>;
+  detectedEquations: DetectedReactionEquation[];
 }
 
 export interface ExplosionEventState {
@@ -201,6 +234,12 @@ const TO_ENGINE_ID: Record<string, string> = {
   mg: 'solid_mg',
   na_solid: 'solid_na',
   na: 'solid_na',
+  k_solid: 'k',
+  solid_k: 'k',
+  li_solid: 'li',
+  solid_li: 'li',
+  ca_solid: 'ca',
+  solid_ca: 'ca',
   caco3_solid: 'solid_caco3',
   caco3: 'solid_caco3',
   mno2_solid: 'solid_mno2',
@@ -248,19 +287,21 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     ? parseCssColorForThree(result.gasEffect.color)
     : null;
 
-  // Bổ sung các phản ứng Phức chất SGK, CuO + Acid, KSCN + Fe3+, Điện phân dung dịch
+  // Bổ sung các phản ứng đặc thù 3D (Phức chất SGK, CuO + Acid, KSCN + Fe3+, Điện phân, Chuẩn độ)
   const chemIds = new Set(vessel.contents.map((c) => c.chemId));
   let customColor = parsedLiquid.color;
   let customOpacity = vessel.contents.length === 0 ? 0.2 : parsedLiquid.opacity;
   let customGas = !!result.gasEffect?.isGenerating;
   let customGasLabel = result.gasEffect?.isGenerating ? result.gasEffect.gasFormula : null;
   let customGasName = result.gasEffect?.isGenerating ? result.gasEffect.gasName : null;
-  const extraEqs: LabVessel3D['detectedEquations'] = [];
+  const extraEqs: Array<Omit<DetectedReactionEquation, 'order'>> = [];
 
   if (chemIds.has('fecl3') && chemIds.has('kscn')) {
     customColor = '#991b1b'; // Đỏ máu đặc trưng [Fe(SCN)(H2O)5]2+
     customOpacity = 0.85;
     extraEqs.push({
+      priority: 52,
+      stage: 'Tạo phức chất màu đỏ máu',
       equation: '[Fe(H₂O)₆]³⁺ + SCN⁻ → [Fe(SCN)(H₂O)₅]²⁺ (đỏ máu) + H₂O',
       title: 'Tạo phức chất màu đỏ máu nhận biết ion Fe³⁺',
       type: 'complex',
@@ -270,15 +311,19 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     customColor = '#eab308'; // Vàng [CuCl4]2-
     customOpacity = 0.78;
     extraEqs.push({
+      priority: 52.5,
+      stage: 'Thế phối tử phức chất',
       equation: '[Cu(H₂O)₆]²⁺ (xanh lam) + 4Cl⁻ ⇌ [CuCl₄]²⁻ (vàng) + 6H₂O',
       title: 'Thế phối tử H₂O bằng Cl⁻ tạo phức vàng',
       type: 'complex',
     });
   }
-  if (chemIds.has('cuo') && (chemIds.has('hcl_1m') || chemIds.has('h2so4_1m') || chemIds.has('hcl_conc'))) {
+  if (chemIds.has('cuo') && (chemIds.has('hcl_1m') || chemIds.has('h2so4_1m') || chemIds.has('hcl_conc') || chemIds.has('h2so4_conc'))) {
     customColor = '#0284c7';
     customOpacity = 0.72;
     extraEqs.push({
+      priority: 45.5,
+      stage: 'Hòa tan oxide base',
       equation: 'CuO (đen) + 2H⁺ → Cu²⁺ (dd xanh lam) + H₂O',
       title: 'Oxide base tan trong acid tạo dung dịch xanh lam',
       type: 'oxide',
@@ -288,6 +333,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     customColor = '#f8fafc';
     customOpacity = 0.55;
     extraEqs.push({
+      priority: 56,
+      stage: 'Thế vào vòng thơm',
       equation: 'C₆H₅OH + 3Br₂ → C₆H₂Br₃OH↓ (trắng) + 3HBr',
       title: 'Phenol làm mất màu nước Bromine và tạo kết tủa trắng',
       type: 'organic',
@@ -296,13 +343,13 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   if (chemIds.has('aniline') && chemIds.has('br2_water')) {
     customColor = '#f8fafc';
     customOpacity = 0.55;
-    extraEqs.push({
-      equation: 'C₆H₅NH₂ + 3Br₂ → C₆H₂Br₃NH₂↓ (trắng vón) + 3HBr',
-      title: 'Aniline làm mất màu nước Bromine và tạo kết tủa trắng vón 2,4,6-tribromoaniline',
-      type: 'organic',
-    });
   }
-  const hasCuOH2In3D = chemIds.has('cuoh2') || (chemIds.has('cuso4') && (chemIds.has('naoh_1m') || chemIds.has('koh')));
+  const hasAlkaliOH =
+    (chemIds.has('solid_na') || chemIds.has('na') || chemIds.has('k') || chemIds.has('li') || chemIds.has('ca')) &&
+    (chemIds.has('h2o_distilled') || vessel.contents.some((c) => c.volumeMl > 0));
+  const hasCuOH2In3D =
+    chemIds.has('cuoh2') ||
+    (chemIds.has('cuso4') && (chemIds.has('naoh_1m') || chemIds.has('koh') || chemIds.has('baoh2') || hasAlkaliOH));
   if (chemIds.has('albumin') && hasCuOH2In3D) {
     customColor = '#6d28d9'; // Tím violet hoàng gia đặc trưng phức Biuret
     customOpacity = 0.86;
@@ -315,125 +362,37 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     customColor = '#e2e8f0'; // Màu xanh biến mất
     customOpacity = 0.42;
   }
-  if (chemIds.has('nh4cl') && (chemIds.has('naoh_1m') || chemIds.has('koh')) && vessel.isHeated) {
+  if (chemIds.has('nh4cl') && (chemIds.has('naoh_1m') || chemIds.has('koh') || hasAlkaliOH) && vessel.isHeated) {
     customGas = true;
-    customGasLabel = 'NH₃';
+    customGasLabel = customGasLabel && !customGasLabel.includes('NH₃') ? `${customGasLabel} + NH₃` : 'NH₃';
     customGasName = 'Ammonia (mùi khai, làm xanh quỳ tím ẩm)';
     extraEqs.push({
+      priority: 46,
+      stage: 'Đun nóng muối ammonium + kiềm',
       equation: 'NH₄Cl + NaOH —t°→ NaCl + NH₃↑ + H₂O',
       title: 'Muối ammonium tác dụng với kiềm đun nóng giải phóng NH₃',
       type: 'exchange',
     });
   }
-  if (chemIds.has('saccharose') && (chemIds.has('h2so4_1m') || chemIds.has('h2so4_conc'))) {
+  if ((chemIds.has('saccharose') || chemIds.has('glucose')) && chemIds.has('h2so4_conc')) {
     customColor = '#0f172a';
     customOpacity = 0.96;
-    customGas = true;
-    customGasLabel = 'CO₂ + SO₂';
-    customGasName = 'Khí CO₂ & SO₂ trào khối carbon xốp đen';
-    extraEqs.push({
-      equation: 'C₁₂H₂₂O₁₁ —(H₂SO₄ đặc)→ 12C (đen) + 11H₂O  |  C + 2H₂SO₄(đặc) → CO₂↑ + 2SO₂↑ + 2H₂O',
-      title: 'Sulfuric acid đặc than hóa đường Saccharose',
-      type: 'dehydration',
-    });
   }
-  if (chemIds.has('glucose') && chemIds.has('h2so4_conc')) {
-    customColor = '#0f172a';
-    customOpacity = 0.95;
-    customGas = true;
-    customGasLabel = 'CO₂ + SO₂';
-    customGasName = 'Than hóa Glucose tạo khối carbon đen & khí SO₂';
-    extraEqs.push({
-      equation: 'C₆H₁₂O₆ —(H₂SO₄ đặc)→ 6C (đen) + 6H₂O',
-      title: 'Sulfuric acid đặc than hóa Glucose',
-      type: 'dehydration',
-    });
-  }
-  if ((chemIds.has('cu_solid') || chemIds.has('cu')) && chemIds.has('h2so4_conc') && vessel.isHeated) {
+  if ((chemIds.has('cu_solid') || chemIds.has('cu') || chemIds.has('solid_cu')) && chemIds.has('h2so4_conc') && vessel.isHeated) {
     customColor = '#0284c7';
     customOpacity = 0.75;
-    customGas = true;
-    customGasLabel = 'SO₂';
-    customGasName = 'Sulfur dioxide (mùi hắc)';
-    extraEqs.push({
-      equation: 'Cu + 2H₂SO₄(đặc) —t°→ CuSO₄ (xanh lam) + SO₂↑ + 2H₂O',
-      title: 'Copper tác dụng với Sulfuric acid đặc nóng',
-      type: 'redox',
-    });
   }
-  if ((chemIds.has('cu_solid') || chemIds.has('cu')) && chemIds.has('hno3_conc')) {
+  if ((chemIds.has('cu_solid') || chemIds.has('cu') || chemIds.has('solid_cu')) && chemIds.has('hno3_conc')) {
     customColor = '#0284c7';
     customOpacity = 0.78;
-    customGas = true;
-    customGasLabel = 'NO₂ (nâu đỏ)';
-    customGasName = 'Nitrogen dioxide (khí nâu đỏ)';
-    extraEqs.push({
-      equation: 'Cu + 4HNO₃(đặc) → Cu(NO₃)₂ (xanh lam) + 2NO₂↑ (nâu đỏ) + 2H₂O',
-      title: 'Copper tác dụng với Nitric acid đặc',
-      type: 'redox',
-    });
   }
-  if ((chemIds.has('fe_solid') || chemIds.has('solid_fe') || chemIds.has('al_solid') || chemIds.has('solid_al')) && (chemIds.has('h2so4_conc') || chemIds.has('hno3_conc'))) {
-    const isFe = chemIds.has('fe_solid') || chemIds.has('solid_fe');
-    const sym = isFe ? 'Fe' : 'Al';
-    const isH2SO4 = chemIds.has('h2so4_conc');
-    if (!vessel.isHeated) {
-      extraEqs.push({
-        equation: `${sym} + ${isH2SO4 ? 'H₂SO₄(đặc, nguội)' : 'HNO₃(đặc, nguội)'} → Không phản ứng (Thụ động hóa bề mặt!)`,
-        title: `${sym} bị thụ động hóa trong acid đặc nguội (Bật Đun nóng để phản ứng)`,
-        type: 'passivation',
-      });
-    } else if (isH2SO4) {
-      customColor = isFe ? '#d97706' : '#e2e8f0';
-      customOpacity = 0.72;
-      customGas = true;
-      customGasLabel = 'SO₂';
-      customGasName = 'Sulfur dioxide (SO₂ mùi hắc)';
-      extraEqs.push({
-        equation: isFe
-          ? '2Fe + 6H₂SO₄(đặc) —t°→ Fe₂(SO₄)₃ (vàng nâu) + 3SO₂↑ + 6H₂O'
-          : '2Al + 6H₂SO₄(đặc) —t°→ Al₂(SO₄)₃ + 3SO₂↑ + 6H₂O',
-        title: `${sym} tác dụng với Sulfuric acid đặc nóng`,
-        type: 'redox',
-      });
-    } else {
-      customColor = isFe ? '#d97706' : '#e2e8f0';
-      customOpacity = 0.75;
-      customGas = true;
-      customGasLabel = 'NO₂ (nâu đỏ)';
-      customGasName = 'Nitrogen dioxide (khí nâu đỏ)';
-      extraEqs.push({
-        equation: `${sym} + 6HNO₃(đặc) —t°→ ${sym}(NO₃)₃ + 3NO₂↑ (nâu đỏ) + 3H₂O`,
-        title: `${sym} tác dụng với Nitric acid đặc nóng`,
-        type: 'redox',
-      });
-    }
-  }
-  if ((chemIds.has('zn_solid') || chemIds.has('solid_zn') || chemIds.has('mg_solid') || chemIds.has('solid_mg')) && (chemIds.has('h2so4_conc') || chemIds.has('hno3_conc'))) {
-    const sym = (chemIds.has('zn_solid') || chemIds.has('solid_zn')) ? 'Zn' : 'Mg';
-    const isHNO3 = chemIds.has('hno3_conc');
-    customGas = true;
-    customGasLabel = isHNO3 ? 'NO₂ (nâu đỏ)' : 'SO₂';
-    customGasName = isHNO3 ? 'Nitrogen dioxide (khí nâu đỏ)' : 'Sulfur dioxide (SO₂)';
-    extraEqs.push({
-      equation: isHNO3
-        ? `${sym} + 4HNO₃(đặc) → ${sym}(NO₃)₂ + 2NO₂↑ + 2H₂O`
-        : `${sym} + 2H₂SO₄(đặc) → ${sym}SO₄ + SO₂↑ + 2H₂O`,
-      title: `${sym} tác dụng với ${isHNO3 ? 'HNO₃ đặc' : 'H₂SO₄ đặc'}`,
-      type: 'redox',
-    });
+  if ((chemIds.has('fe_solid') || chemIds.has('solid_fe')) && (chemIds.has('h2so4_conc') || chemIds.has('hno3_conc')) && vessel.isHeated) {
+    customColor = '#d97706';
+    customOpacity = 0.75;
   }
   if ((chemIds.has('mno2_solid') || chemIds.has('solid_mno2')) && chemIds.has('hcl_conc')) {
     customColor = '#84cc16';
     customOpacity = 0.65;
-    customGas = true;
-    customGasLabel = 'Cl₂ (vàng lục)';
-    customGasName = 'Chlorine gas (vàng lục, mùi hắc)';
-    extraEqs.push({
-      equation: 'MnO₂ + 4HCl(đặc) —t°→ MnCl₂ + Cl₂↑ (vàng lục) + 2H₂O',
-      title: 'Điều chế khí Chlorine từ MnO₂ rắn và HCl đặc',
-      type: 'redox',
-    });
   }
   if (vessel.isElectrolyzing && vessel.contents.length > 0) {
     customGas = true;
@@ -441,6 +400,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customGasLabel = 'O₂';
       customGasName = 'Oxygen (Anode +) & Cu đỏ bám Cathode (-)';
       extraEqs.push({
+        priority: 57,
+        stage: 'Điện phân dung dịch',
         equation: '2CuSO₄ + 2H₂O —đpdd→ 2Cu↓ (cathode) + O₂↑ (anode) + 2H₂SO₄',
         title: 'Điện phân dung dịch CuSO₄ (điện cực trơ)',
         type: 'electrolysis',
@@ -450,6 +411,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customGasLabel = 'H₂ + Cl₂';
         customGasName = 'H₂ (Cathode -) & Cl₂ vàng lục (Anode +) — Có màng ngăn';
         extraEqs.push({
+          priority: 57,
+          stage: 'Điện phân dung dịch (có màng ngăn)',
           equation: '2NaCl + 2H₂O —(đpdd có màng ngăn)→ 2NaOH + H₂↑ + Cl₂↑',
           title: 'Điện phân dung dịch NaCl CÓ màng ngăn xốp',
           type: 'electrolysis',
@@ -458,8 +421,17 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customGasLabel = 'H₂';
         customGasName = 'H₂↑ (Cathode -) & tạo Nước Javel NaClO (Không màng ngăn)';
         extraEqs.push({
-          equation: 'NaCl + H₂O —(đpdd không màng ngăn)→ NaClO (Nước Javel) + H₂↑',
-          title: 'Điện phân dung dịch NaCl KHÔNG màng ngăn (Cl₂ + 2NaOH → NaCl + NaClO + H₂O)',
+          priority: 57,
+          stage: 'Bước 1 · Điện phân NaCl',
+          equation: '2NaCl + 2H₂O —đpdd→ 2NaOH + H₂↑ + Cl₂↑',
+          title: 'Điện phân dung dịch NaCl sinh NaOH (cathode) và Cl₂ (anode)',
+          type: 'electrolysis',
+        });
+        extraEqs.push({
+          priority: 57.5,
+          stage: 'Bước 2 · Tạo Nước Javel (không màng ngăn)',
+          equation: 'Cl₂ + 2NaOH ⟶ NaCl + NaClO (Nước Javel) + H₂O',
+          title: 'Do không có màng ngăn, Cl₂ phản ứng ngay với NaOH tạo nước Javel',
           type: 'electrolysis',
         });
       }
@@ -467,6 +439,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customGasLabel = 'H₂ + O₂';
       customGasName = 'Điện phân nước: H₂ (Cathode -) & O₂ (Anode +)';
       extraEqs.push({
+        priority: 57,
+        stage: 'Điện phân nước',
         equation: '2H₂O —đp→ 2H₂↑ + O₂↑',
         title: 'Điện phân nước',
         type: 'electrolysis',
@@ -481,6 +455,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customGasLabel = 'C₂H₄';
       customGasName = 'Khí Ethylene (C₂H₄ — tách nước nội phân tử ở ~170°C)';
       extraEqs.push({
+        priority: 55.2,
+        stage: 'Tách nước nội phân tử (170°C)',
         equation: 'C₂H₅OH —(H₂SO₄ đặc, 170°C)→ CH₂=CH₂↑ (Ethylene) + H₂O',
         title: 'Tách nước tạo Alkene ở 170°C',
         type: 'organic',
@@ -488,6 +464,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     } else if (desiredHeatTemp >= 130) {
       customGas = false;
       extraEqs.push({
+        priority: 55.2,
+        stage: 'Ether hóa (140°C)',
         equation: '2C₂H₅OH —(H₂SO₄ đặc, 140°C)→ C₂H₅–O–C₂H₅ (Diethyl ether) + H₂O',
         title: 'Ether hóa ở 140°C',
         type: 'organic',
@@ -500,7 +478,7 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   let flameLabel: string | null = null;
   if (vessel.isHeated) {
     if (chemIds.has('li')) { flameColor = '#db2777'; flameLabel = 'Li⁺: Đỏ tía'; }
-    else if (chemIds.has('na') || chemIds.has('nacl') || chemIds.has('naoh_1m')) { flameColor = '#facc15'; flameLabel = 'Na⁺: Vàng tươi'; }
+    else if (chemIds.has('na') || chemIds.has('solid_na') || chemIds.has('nacl') || chemIds.has('naoh_1m')) { flameColor = '#facc15'; flameLabel = 'Na⁺: Vàng tươi'; }
     else if (chemIds.has('k') || chemIds.has('koh') || chemIds.has('ki')) { flameColor = '#c084fc'; flameLabel = 'K⁺: Tím nhạt'; }
     else if (chemIds.has('ca') || chemIds.has('caoh2')) { flameColor = '#f97316'; flameLabel = 'Ca²⁺: Đỏ cam'; }
     else if (chemIds.has('ba') || chemIds.has('baoh2') || chemIds.has('bacl2')) { flameColor = '#84cc16'; flameLabel = 'Ba²⁺: Lục hơi vàng'; }
@@ -520,35 +498,97 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   }
   const hasNa = chemIds.has('na') || chemIds.has('solid_na');
   const hasK = chemIds.has('k');
-  const hasAcid = chemIds.has('hcl_1m') || chemIds.has('h2so4_1m') || chemIds.has('hno3_1m') || chemIds.has('hcl_conc');
+  const hasLi = chemIds.has('li');
+  const hasAcid = chemIds.has('hcl_1m') || chemIds.has('h2so4_1m') || chemIds.has('hno3_1m') || chemIds.has('hcl_conc') || chemIds.has('h2so4_conc') || chemIds.has('hno3_conc');
   const hasWater = chemIds.has('h2o_distilled') || vessel.contents.some((c) => c.volumeMl > 0);
-  if (hasK && hasWater) {
-    customGas = true;
-    customGasLabel = 'H₂';
-    customGasName = 'Khí Hydrogen cháy bùng lửa tím & khói trắng KOH';
-    if (chemIds.has('ind_phenolphthalein')) {
-      customColor = '#ec4899';
-      customOpacity = 0.72;
+
+  // Xây dựng danh sách TẤT CẢ các mẩu kim loại kiềm (K, Na, Li) cùng phản ứng đồng thời trên 1 bề mặt nước!
+  const alkaliReactions: AlkaliSurfaceActor[] = [];
+  if (hasWater) {
+    const rawAlkaliPieces: Array<{ metal: 'K' | 'Na' | 'Li'; massGrams: number }> = [];
+    for (const item of vessel.contents) {
+      if (item.massGrams <= 0) continue;
+      if (item.chemId === 'k') {
+        rawAlkaliPieces.push({ metal: 'K', massGrams: item.massGrams });
+      } else if (item.chemId === 'solid_na' || item.chemId === 'na') {
+        rawAlkaliPieces.push({ metal: 'Na', massGrams: item.massGrams });
+      } else if (item.chemId === 'li') {
+        rawAlkaliPieces.push({ metal: 'Li', massGrams: item.massGrams });
+      }
     }
-    extraEqs.push({
-      equation: '2K + 2H₂O ⟶ 2KOH + H₂↑ (bốc cháy lửa tím mãnh liệt!)',
-      title: 'Potassium phản ứng mãnh liệt với nước tạo ngọn lửa tím',
-      type: 'redox',
+    // Ưu tiên hiển thị K trước rồi Na rồi Li (tối đa 6 mẩu cùng lúc trên mặt nước để mượt 60 FPS)
+    const metalRank: Record<'K' | 'Na' | 'Li', number> = { K: 0, Na: 1, Li: 2 };
+    const orderedPieces = [...rawAlkaliPieces].sort((a, b) => metalRank[a.metal] - metalRank[b.metal]).slice(0, 6);
+    const pieceCount = orderedPieces.length;
+
+    orderedPieces.forEach((piece, idx) => {
+      const orbitPhase = (idx * Math.PI * 2) / Math.max(1, pieceCount);
+      const orbitFactor = pieceCount === 1 ? 0.56 : 0.44 + ((idx % 3) * 0.11);
+      if (piece.metal === 'K') {
+        alkaliReactions.push({
+          id: `alkali_K_${idx}`,
+          metal: 'K',
+          massGrams: piece.massGrams,
+          orbitPhase,
+          orbitFactor,
+          speedMult: 1.38,
+          hasFlame: true,
+          isViolent: true,
+          flameBaseColor: '#9333ea',
+          flameTipColor: '#e879f9',
+          sparkColor: '#e879f9',
+          labelVi: 'K 🔥 Lửa tím',
+          labelEn: 'K 🔥 Lilac flame',
+        });
+      } else if (piece.metal === 'Na') {
+        alkaliReactions.push({
+          id: `alkali_Na_${idx}`,
+          metal: 'Na',
+          massGrams: piece.massGrams,
+          orbitPhase,
+          orbitFactor,
+          speedMult: 1.0,
+          hasFlame: true,
+          isViolent: piece.massGrams > 1.2 || pieceCount > 1,
+          flameBaseColor: '#f97316',
+          flameTipColor: '#facc15',
+          sparkColor: '#fde047',
+          labelVi: 'Na 🔥 Lửa vàng',
+          labelEn: 'Na 🔥 Yellow flame',
+        });
+      } else {
+        alkaliReactions.push({
+          id: `alkali_Li_${idx}`,
+          metal: 'Li',
+          massGrams: piece.massGrams,
+          orbitPhase,
+          orbitFactor,
+          speedMult: 0.68,
+          hasFlame: piece.massGrams >= 1.0,
+          isViolent: false,
+          flameBaseColor: '#e11d48',
+          flameTipColor: '#fb7185',
+          sparkColor: '#fda4af',
+          labelVi: 'Li 💨 Đỏ tía',
+          labelEn: 'Li 💨 Crimson',
+        });
+      }
     });
   }
+
   const hasH2O2MnO2 = chemIds.has('h2o2_3pct') && (chemIds.has('mno2') || chemIds.has('solid_mno2'));
   const hasExploded = !!(
     result.sodiumEffect?.hasExploded ||
     ((hasNa || hasK) && hasWater && (totalSolidGrams > 1.5 || hasAcid || hasK))
   );
   const hasSugarCarbonization = (chemIds.has('saccharose') || chemIds.has('glucose')) && chemIds.has('h2so4_conc');
-  const hasCuHno3Conc = (chemIds.has('cu_solid') || chemIds.has('cu')) && chemIds.has('hno3_conc');
-  const extraTemp = (hasNa || hasK) && hasWater ? Math.min(85, totalSolidGrams * 18) : hasSugarCarbonization ? 55 : 0;
+  const hasCuHno3Conc = (chemIds.has('cu_solid') || chemIds.has('cu') || chemIds.has('solid_cu')) && chemIds.has('hno3_conc');
+  const extraTemp = (hasNa || hasK || hasLi) && hasWater ? Math.min(85, totalSolidGrams * 18) : hasSugarCarbonization ? 55 : 0;
 
   let reactionLevel: LabVessel3D['reactionLevel'] = 'calm';
   if (hasExploded) {
     reactionLevel = 'explosive';
-  } else if (hasH2O2MnO2 || hasSugarCarbonization || hasCuHno3Conc || ((hasNa || hasK) && hasWater) || (chemIds.has('mg') && hasAcid)) {
+  } else if (hasH2O2MnO2 || hasSugarCarbonization || hasCuHno3Conc || ((hasNa || hasK || hasLi) && hasWater) || (chemIds.has('solid_mg') && hasAcid)) {
     reactionLevel = 'violent';
   } else if (customGas || result.isBoiling) {
     reactionLevel = intensity >= 1.5 ? 'violent' : 'vigorous';
@@ -760,6 +800,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customColor = '#e0f2fe';
         customOpacity = 0.28;
         extraEqs.unshift({
+          priority: 15,
+          stage: 'Ưu tiên 1 · Chuẩn độ Acid – Base',
           equation: `${eqText}  (pH = ${exactTitrationPh.toFixed(2)} — Chưa tới điểm tương đương)`,
           title: 'Đang chuẩn độ acid bằng kiềm: Phenolphthalein vẫn không màu vì pH < 8,2',
           type: 'titration',
@@ -770,6 +812,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
           customColor = '#e0f2fe'; // Sau 30 giây ngoài không khí: CO₂ hòa tan làm phai màu hồng nhạt trở lại không màu!
           customOpacity = 0.28;
           extraEqs.unshift({
+            priority: 15,
+            stage: 'Điểm cuối chuẩn độ (Sau 30s)',
             equation: `🌫️ Sau 30 giây để hở: CO₂ không khí hòa tan trung hòa lượng OH⁻ siêu nhỏ dư → Màu hồng nhạt đã phai trở lại KHÔNG MÀU!`,
             title: 'Trong thực hành chuẩn độ, màu hồng nhạt bền khoảng 30 giây là đã đạt điểm cuối chuẩn độ',
             type: 'titration',
@@ -778,6 +822,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
           customColor = '#f472b6'; // Hồng nhạt rõ nét dễ quan sát trong bình thủy tinh 3D!
           customOpacity = 0.78;
           extraEqs.unshift({
+            priority: 15,
+            stage: '🎯 Đạt điểm tương đương',
             equation: `🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG! ${eqText}  (pH = ${exactTitrationPh.toFixed(2)} — Hồng nhạt bền ~30s)`,
             title: 'Điểm dừng chuẩn độ! Khóa buret ngay và đọc thể tích dung dịch chuẩn đã tiêu thụ (sau 30s màu hồng nhạt sẽ phai dần do CO₂)',
             type: 'titration',
@@ -787,6 +833,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customColor = '#db2777'; // Hồng cánh sen đậm rực (dư kiềm)
         customOpacity = 0.94;
         extraEqs.unshift({
+          priority: 15,
+          stage: '⚠️ Quá điểm tương đương',
           equation: `⚠️ Quá điểm tương đương (dư ${baseFormula})! ${eqText}  (pH = ${exactTitrationPh.toFixed(2)})`,
           title: 'Dung dịch chuyển hồng cánh sen đậm do nhỏ dư base quá điểm tương đương',
           type: 'titration',
@@ -794,6 +842,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       }
     } else {
       extraEqs.unshift({
+        priority: 15,
+        stage: 'Ưu tiên 1 · Trung hòa Acid – Base',
         equation: `${eqText}  (H⁺ + OH⁻ ⟶ H₂O | pH = ${exactTitrationPh.toFixed(2)})`,
         title: 'Phản ứng trung hòa Acid – Base',
         type: 'titration',
@@ -819,6 +869,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customColor = '#78350f';
       customOpacity = 0.85;
       extraEqs.unshift({
+        priority: 28,
+        stage: '⚠️ Thiếu môi trường acid',
         equation: '⚠️ Thiếu môi trường H₂SO₄ loãng! KMnO₄ bị khử thành kết tủa nâu đen MnO₂↓ thay vì Mn²⁺.',
         title: 'Bắt buộc acid hóa dung dịch FeSO₄ bằng H₂SO₄ loãng trước khi chuẩn độ bằng KMnO₄',
         type: 'redox_titration',
@@ -828,6 +880,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customColor = '#fef9c3';
       customOpacity = 0.36;
       extraEqs.unshift({
+        priority: 28,
+        stage: 'Chuẩn độ Oxi hóa – Khử',
         equation: '10FeSO₄ + 2KMnO₄ + 8H₂SO₄ ⟶ 5Fe₂(SO₄)₃ + 2MnSO₄ + K₂SO₄ + 8H₂O  (KMnO₄ mất màu — chưa tới điểm tương đương)',
         title: 'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O (Dung dịch không màu / vàng rất nhạt)',
         type: 'redox_titration',
@@ -839,6 +893,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customColor = '#fef9c3';
         customOpacity = 0.36;
         extraEqs.unshift({
+          priority: 28,
+          stage: 'Điểm cuối chuẩn độ (Sau 30s)',
           equation: '🌫️ Sau 30 giây: Lượng KMnO₄ dư cực nhỏ bị khử chậm ngoài không khí → Màu hồng nhạt đã phai trở lại!',
           title: 'Điểm cuối chuẩn độ KMnO₄ được xác nhận khi màu hồng nhạt bền trong khoảng 30 giây',
           type: 'redox_titration',
@@ -847,6 +903,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         customColor = '#ec4899'; // Hồng rõ nét dễ quan sát trong bình tam giác 3D!
         customOpacity = 0.76;
         extraEqs.unshift({
+          priority: 28,
+          stage: '🎯 Đạt điểm tương đương',
           equation: '🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG (Tự chỉ thị KMnO₄)! Dung dịch xuất hiện màu HỒNG NHẠT bền ~30 giây!',
           title: '1·C(Fe²⁺)·V(Fe²⁺) = 5·C(MnO₄⁻)·V(MnO₄⁻) — Khóa buret và đọc thể tích KMnO₄ tiêu thụ',
           type: 'redox_titration',
@@ -857,6 +915,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       customColor = '#7e22ce';
       customOpacity = 0.94;
       extraEqs.unshift({
+        priority: 28,
+        stage: '⚠️ Quá điểm tương đương',
         equation: '⚠️ Quá điểm tương đương (dư KMnO₄)! Dung dịch chuyển sang màu TÍM ĐẬM thuốc tím.',
         title: 'Nhỏ dư quá nhiều KMnO₄ gây sai số chuẩn độ — nên lặp lại 3 lần lấy giá trị trung bình',
         type: 'redox_titration',
@@ -866,6 +926,41 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     // Dung dịch KMnO4 nguyên chất trong Buret hiển thị đúng màu tím đậm đặc trưng!
     customColor = '#7e22ce';
     customOpacity = 0.88;
+  }
+
+  // Hợp nhất & sắp xếp ĐẦY ĐỦ thứ tự phản ứng theo độ ưu tiên hóa học (không trùng lặp, đánh số 1 → N)
+  const hasExactAcidBaseTitration = extraEqs.some((e) => e.type === 'titration');
+  const hasExactRedoxTitration = extraEqs.some((e) => e.type === 'redox_titration');
+  const filteredEngineEqs: Array<ActiveEquationEntry> = result.activeEquations.filter((eq) => {
+    if (hasExactAcidBaseTitration && eq.type === 'Trung hòa tỏa nhiệt') return false;
+    if (hasExactRedoxTitration && eq.type === 'Chuẩn độ oxi hóa - khử') return false;
+    return true;
+  });
+
+  const mergedRaw: Array<Omit<DetectedReactionEquation, 'order'>> = [
+    ...filteredEngineEqs.map((eq) => ({
+      priority: eq.priority,
+      stage: eq.stage,
+      equation: eq.equation,
+      title: eq.title,
+      type: eq.type,
+      explanation: eq.explanation,
+      isParallel: eq.isParallel,
+    })),
+    ...extraEqs,
+  ];
+  mergedRaw.sort((a, b) => a.priority - b.priority);
+
+  const dedupedEqs: DetectedReactionEquation[] = [];
+  const seenEqTexts = new Set<string>();
+  for (const item of mergedRaw) {
+    const norm = item.equation.trim();
+    if (seenEqTexts.has(norm)) continue;
+    seenEqTexts.add(norm);
+    dedupedEqs.push({
+      ...item,
+      order: dedupedEqs.length + 1,
+    });
   }
 
   return {
@@ -883,7 +978,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     gasColorHex: hasCuHno3Conc ? '#9a3412' : parsedGas ? parsedGas.color : '#ffffff',
     gasName: customGasName,
     gasFormula: customGasLabel,
-    sodiumFlameEffect: !!(result.sodiumEffect?.isSkimming || hasExploded),
+    sodiumFlameEffect: alkaliReactions.length > 0 || !!(result.sodiumEffect?.isSkimming || hasExploded),
+    alkaliReactions,
     hasSilverMirror: result.hasSilverMirror,
     hasLayerSeparation: result.hasLayerSeparation || isSaponificationSoap,
     isBoiling: computedIsBoiling,
@@ -894,8 +990,8 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     ph: Number(
       (exactTitrationPh !== null
         ? exactTitrationPh
-        : hasK && hasWater && !hasAcid
-        ? Math.max(result.phValue, 13.2)
+        : (hasK || hasNa || hasLi) && hasWater && !hasAcid
+        ? Math.max(result.phValue, 13.0)
         : result.phValue
       ).toFixed(2)
     ),
@@ -905,14 +1001,7 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     isShattered: Boolean(vessel.isShattered),
     indicatorNote: result.indicatorEffect ? result.indicatorEffect.note : null,
     metalSolids: enrichedSolids,
-    detectedEquations: [
-      ...extraEqs,
-      ...result.activeEquations.map((eq) => ({
-        equation: eq.equation,
-        title: eq.title,
-        type: eq.type,
-      })),
-    ],
+    detectedEquations: dedupedEqs,
   };
 }
 
@@ -1631,6 +1720,7 @@ function createDefaultVessels(kind: VesselKind = 'beaker'): LabVessel3D[] {
     gasName: null,
     gasFormula: null,
     sodiumFlameEffect: false,
+    alkaliReactions: [],
     hasSilverMirror: false,
     hasLayerSeparation: false,
     isBoiling: false,
@@ -2220,9 +2310,17 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     const isFlammableOrganic = (id: string) =>
       id === 'ethanol' || id === 'glycerol' || id === 'saccharose' || id === 'glucose';
 
+    const prevKGrams = target.contents
+      .filter((c) => c.chemId === 'k')
+      .reduce((acc, c) => acc + (c.massGrams || 0), 0);
+    const prevNaGrams = target.contents
+      .filter((c) => c.chemId === 'solid_na' || c.chemId === 'na')
+      .reduce((acc, c) => acc + (c.massGrams || 0), 0);
     const prevAlkaliGrams = target.contents
       .filter((c) => isAlkali(c.chemId))
       .reduce((acc, c) => acc + (c.massGrams || 0), 0);
+    const kGrams = prevKGrams + (engineId === 'k' ? addedMass : 0);
+    const naGrams = prevNaGrams + (engineId === 'solid_na' || engineId === 'na' ? addedMass : 0);
     const totalAlkaliGrams = prevAlkaliGrams + (isAlkali(engineId) ? addedMass : 0);
     const hasWaterLike =
       nextIds.has('h2o_distilled') ||
@@ -2260,13 +2358,14 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
         equation: `2${sym} + 2H⁺ ⟶ 2${sym}⁺ + H₂↑ (Kích nổ dữ dội!)`,
       };
     }
-    // 3. Lượng lớn kim loại kiềm (K >= 1.5g hoặc Na >= 2.5g) trong nước
+    // 3. Quá liều lớn kim loại kiềm (K >= 2.5g, Na >= 3.5g, hoặc tổng kiềm >= 4.0g) trong nước -> Nổ vỡ bình!
+    // Cho phép Na + K cỡ nhỏ/vừa (< 4g tổng) cùng phản ứng song song đẹp mắt trên 1 bề mặt nước mà không vỡ chậu.
     else if (
       [...nextIds].some((id) => isAlkali(id)) &&
       hasWaterLike &&
-      ((nextIds.has('k') && totalAlkaliGrams >= 1.5) || totalAlkaliGrams >= 2.5)
+      (kGrams >= 2.5 || naGrams >= 3.5 || totalAlkaliGrams >= 4.0)
     ) {
-      const sym = nextIds.has('k') ? 'K' : 'Na';
+      const sym = kGrams > 0 && naGrams > 0 ? 'K + Na' : kGrams > 0 ? 'K' : 'Na';
       detectedExplosion = {
         titleVi: `💥 NỔ KHÍ HYDRO & VỠ BÌNH: Quá liều ${sym} (${totalAlkaliGrams.toFixed(1)}g) trong nước!`,
         titleEn: `💥 HYDROGEN DETONATION & SHATTERED VESSEL: Excess ${sym} (${totalAlkaliGrams.toFixed(1)}g) in Water!`,

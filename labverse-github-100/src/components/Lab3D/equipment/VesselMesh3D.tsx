@@ -765,8 +765,18 @@ export const VesselMesh3D: React.FC<{
           </group>
         )}
 
-        {/* Kim loại / chất rắn dưới đáy cốc — KHỚP 100% hình dạng (Bột / Viên / Lá-Thanh) với lúc đang thả! */}
-        {vessel.metalSolids.map((solid, idx) => {
+        {/* Kim loại / chất rắn dưới đáy cốc — KHỚP 100% hình dạng (Bột / Viên / Lá-Thanh) với lúc đang thả!
+            Ẩn Na/K/Li dưới đáy khi đang nổi trượt phản ứng trực tiếp trên mặt thoáng nước */}
+        {vessel.metalSolids
+          .filter((solid) => {
+            if (vessel.alkaliReactions && vessel.alkaliReactions.length > 0 && vessel.liquidVolumeMl > 0) {
+              if (solid.id === 'solid_na' || solid.id === 'na' || solid.id === 'k' || solid.id === 'li') {
+                return false;
+              }
+            }
+            return true;
+          })
+          .map((solid, idx) => {
           const offsetX = idx === 0 ? 0 : 0.085 * (idx % 2 === 0 ? -1 : 1);
           const solidColor = solid.color || '#94a3b8';
           const isMetal =
@@ -905,15 +915,39 @@ export const VesselMesh3D: React.FC<{
           />
         )}
 
-        {/* Kim loại kiềm Na/K cháy nổ trên mặt nước */}
-        {vessel.sodiumFlameEffect && (
-          <AlkaliReactionEffect
-            built={built}
-            liquidLevel={Math.max(built.floorY + 0.14, liquidLevel)}
-            hasExploded={vessel.hasExploded}
-            isPotassium={isPotassium}
-            showLabel
-          />
+        {/* Kim loại kiềm (K / Na / Li) cháy nổ ĐỒNG THỜI trên cùng 1 bề mặt nước */}
+        {vessel.alkaliReactions && vessel.alkaliReactions.length > 0 ? (
+          vessel.alkaliReactions.map((actor, idx) => (
+            <AlkaliReactionEffect
+              key={actor.id}
+              built={built}
+              liquidLevel={Math.max(built.floorY + 0.14, liquidLevel)}
+              hasExploded={actor.isViolent || vessel.hasExploded}
+              isPotassium={actor.metal === 'K'}
+              metalSymbol={actor.metal}
+              orbitPhase={actor.orbitPhase}
+              orbitFactor={actor.orbitFactor}
+              speedMult={actor.speedMult}
+              flameBaseColor={actor.flameBaseColor}
+              flameTipColor={actor.flameTipColor}
+              sparkColor={actor.sparkColor}
+              hasFlame={actor.hasFlame}
+              showMetalBadge={vessel.alkaliReactions.length >= 2}
+              badgeText={actor.labelVi}
+              enablePointLight={idx < 2}
+              showLabel
+            />
+          ))
+        ) : (
+          vessel.sodiumFlameEffect && (
+            <AlkaliReactionEffect
+              built={built}
+              liquidLevel={Math.max(built.floorY + 0.14, liquidLevel)}
+              hasExploded={vessel.hasExploded}
+              isPotassium={isPotassium}
+              showLabel
+            />
+          )
         )}
 
         {/* Đũa khuấy thủy tinh */}

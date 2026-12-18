@@ -51,7 +51,7 @@ const RequireLabAuth: React.FC<{ children: React.ReactNode }> = ({ children }) =
     );
   }
   if (!user) {
-    return <AuthPage defaultMode="register" />;
+    return <AuthPage defaultMode="register" stayOnCurrentRoute />;
   }
   return <>{children}</>;
 };
@@ -70,8 +70,9 @@ const AppContent: React.FC<AppContentProps> = ({
 }) => {
   const location = useLocation();
   const { i18n } = useTranslation();
-  const { logEvent } = useAuth();
+  const { user, logEvent } = useAuth();
   const isLab3D = location.pathname === '/lab-3d';
+  const isLab3DStudio = isLab3D && Boolean(user);
 
   useEffect(() => {
     document.title = i18n.language.startsWith('en')
@@ -88,11 +89,11 @@ const AppContent: React.FC<AppContentProps> = ({
   return (
     <div
       className={`${
-        isLab3D ? 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-950' : 'min-h-screen bg-slate-50 overflow-x-hidden'
+        isLab3DStudio ? 'h-[100dvh] max-h-[100dvh] overflow-hidden bg-slate-950' : 'min-h-[100dvh] bg-slate-50 overflow-x-clip'
       } text-slate-900 flex flex-col font-sans selection:bg-cyan-500 selection:text-white relative`}
     >
       {/* Ambient Top Glow Orbs (Standard pages only) */}
-      {!isLab3D && (
+      {!isLab3DStudio && (
         <>
           <div className="fixed top-0 left-1/4 -translate-x-1/2 w-[600px] h-[350px] bg-cyan-500/5 rounded-full blur-[128px] pointer-events-none z-0" />
           <div className="fixed top-20 right-1/4 translate-x-1/2 w-[550px] h-[350px] bg-indigo-500/5 rounded-full blur-[128px] pointer-events-none z-0" />
@@ -100,7 +101,7 @@ const AppContent: React.FC<AppContentProps> = ({
       )}
       
       {/* Navigation Bar (hidden on lab-3d for full-screen studio) */}
-      {!isLab3D && (
+      {!isLab3DStudio && (
         <Navbar
           currentTier={currentTier}
           onTierChange={onTierChange}
@@ -113,7 +114,7 @@ const AppContent: React.FC<AppContentProps> = ({
       )}
 
       {/* Main Content Area */}
-      <main className={`flex-1 flex flex-col ${isLab3D ? 'min-h-0 overflow-hidden' : ''}`}>
+      <main className={`flex-1 flex flex-col ${isLab3DStudio ? 'min-h-0 overflow-hidden' : ''}`}>
         <Suspense
           fallback={
             <div className="flex-1 flex items-center justify-center p-10 text-cyan-600 font-bold text-sm">
@@ -178,10 +179,10 @@ const AppContent: React.FC<AppContentProps> = ({
       </main>
 
       {/* Footer (hidden on lab-3d for full-screen studio) */}
-      {!isLab3D && <Footer />}
+      {!isLab3DStudio && <Footer />}
 
       {/* 24/7 AI Chemistry Tutor Widget & Modal */}
-      {!isLab3D && (
+      {!isLab3DStudio && (
         <GlobalAITutor
           isOpen={isAITutorOpen}
           onClose={() => setIsAITutorOpen(false)}

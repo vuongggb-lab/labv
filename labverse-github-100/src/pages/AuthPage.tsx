@@ -18,7 +18,10 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 
-export const AuthPage: React.FC<{ defaultMode?: 'login' | 'register' }> = ({ defaultMode }) => {
+export const AuthPage: React.FC<{ defaultMode?: 'login' | 'register'; stayOnCurrentRoute?: boolean }> = ({
+  defaultMode,
+  stayOnCurrentRoute = false,
+}) => {
   const { user, login, register, logout, isAdmin } = useAuth();
   const { i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
@@ -43,13 +46,17 @@ export const AuthPage: React.FC<{ defaultMode?: 'login' | 'register' }> = ({ def
     try {
       if (mode === 'login') {
         const loggedUser = await login(username, password);
-        if (loggedUser.role === 'admin') navigate('/admin/logs');
-        else if (loggedUser.role === 'teacher') navigate('/teacher');
-        else navigate('/');
+        if (!stayOnCurrentRoute) {
+          if (loggedUser.role === 'admin') navigate('/admin/logs');
+          else if (loggedUser.role === 'teacher') navigate('/teacher');
+          else navigate('/');
+        }
       } else {
         const newUser = await register({ username, password, fullName, email, role, grade });
-        if (newUser.role === 'teacher') navigate('/teacher');
-        else navigate('/');
+        if (!stayOnCurrentRoute) {
+          if (newUser.role === 'teacher') navigate('/teacher');
+          else navigate('/');
+        }
       }
     } catch (err: any) {
       setError(err?.message || (isEn ? 'An error occurred, please try again.' : 'Có lỗi xảy ra, vui lòng thử lại.'));
@@ -141,8 +148,9 @@ export const AuthPage: React.FC<{ defaultMode?: 'login' | 'register' }> = ({ def
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 sm:px-6 py-8 sm:py-12">
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+    <div className="w-full flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y">
+      <div className="max-w-lg mx-auto px-4 sm:px-6 pt-5 sm:pt-12 pb-24 sm:pb-14">
+        <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-lg space-y-5 sm:space-y-6">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center text-cyan-700">
             {mode === 'login' ? <LogIn className="w-6 h-6" /> : <UserPlus className="w-6 h-6" />}
@@ -311,6 +319,7 @@ export const AuthPage: React.FC<{ defaultMode?: 'login' | 'register' }> = ({ def
         <div className="pt-3 border-t border-slate-200 text-xs text-slate-600 flex items-center justify-center space-x-1.5">
           <Shield className="w-3.5 h-3.5 text-cyan-600" />
           <span>{isEn ? 'Passwords are encrypted securely on the server.' : 'Mật khẩu được mã hóa an toàn trên máy chủ.'}</span>
+        </div>
         </div>
       </div>
     </div>
