@@ -11,10 +11,20 @@ export interface TeacherVideoOption {
 
 export interface LessonExercise {
   id: string;
-  type: 'true_false' | 'short_answer';
+  type: 'true_false' | 'short_answer' | 'mcq';
   question: string;
-  correctAnswer: string; // 'Đúng' | 'Sai' or exact short answer
+  options?: string[];
+  correctAnswer: string; // 'Đúng' | 'Sai', exact short answer, or exact option string / index
   explanation: string;
+  yccd?: string;
+  source?: string;
+}
+
+export interface LessonStepGuide {
+  title: string;
+  instruction: string;
+  observation: string;
+  takeaway: string;
 }
 
 export interface LessonReaction {
@@ -25,6 +35,8 @@ export interface LessonReaction {
 export interface LectureLesson {
   id: string;
   title: string;
+  interactiveSimId?: 'khtn6_b16' | 'khtn6_b17' | 'khtn6_all';
+  stepGuides?: LessonStepGuide[];
   videos: TeacherVideoOption[];
   summaryCards: Array<{ title: string; formula?: string; content: string }>;
   reactions: LessonReaction[];
@@ -57,6 +69,324 @@ export const LECTURES_TREE: LectureLevel[] = [
     id: 'thcs',
     label: 'THCS (Môn KHTN — Phân môn Hóa)',
     grades: [
+      {
+        id: 'khtn6',
+        label: 'KHTN Lớp 6 (Kết nối tri thức)',
+        chapters: [
+          {
+            id: 'khtn6_c4',
+            title: 'Chương IV: Hỗn hợp • Tách chất ra khỏi hỗn hợp',
+            lessons: [
+              {
+                id: 'khtn6_b16',
+                title: 'Bài 16: Hỗn hợp các chất',
+                interactiveSimId: 'khtn6_b16',
+                videos: makeDefaultVideos('Hỗn hợp các chất'),
+                stepGuides: [
+                  {
+                    title: 'Bước 1: Phân biệt Chất tinh khiết & Hỗn hợp (Hình 16.1)',
+                    instruction: 'So sánh nước cất pha tiêm, thìa bạc, bình khí O₂ với nước đường, nước cam và nước biển; kéo thanh pha thêm nước vào cốc nước cam.',
+                    observation: 'Nước cất chỉ có 1 chất duy nhất (sôi đúng 100°C). Nước cam khi pha thêm nước thì màu và vị nhạt dần.',
+                    takeaway: 'Chất tinh khiết chỉ gồm 1 chất duy nhất. Hỗn hợp gồm từ 2 chất trở lên, tính chất phụ thuộc thành phần.',
+                  },
+                  {
+                    title: 'Bước 2: Hòa tan Đường/Muối bằng Đũa khuấy (Hình 16.2)',
+                    instruction: 'Xúc thìa đường vào cốc nước rồi cầm đũa thủy tinh khuấy đều trong lòng cốc.',
+                    observation: 'Hạt đường tách thành những hạt vô cùng nhỏ phân bố đồng đều trong nước, tạo dung dịch trong suốt.',
+                    takeaway: 'Đường là chất tan, nước là dung môi, nước đường là dung dịch (hỗn hợp đồng nhất).',
+                  },
+                  {
+                    title: 'Bước 3: So sánh Dung dịch · Huyền phù · Nhũ tương (Hình 16.3)',
+                    instruction: 'Khuấy/lắc 3 cốc: Nước đường, Nước bột sắn dây, Dầu ăn + Nước rồi bấm "Để yên 30 phút".',
+                    observation: 'Nước đường vẫn trong suốt; bột sắn dây (huyền phù) lắng xuống đáy; dầu ăn + nước (nhũ tương) tách thành 2 lớp.',
+                    takeaway: 'Dung dịch đồng nhất; huyền phù (rắn-lỏng) và nhũ tương (lỏng-lỏng) là hỗn hợp không đồng nhất.',
+                  },
+                  {
+                    title: 'Bước 4: Yếu tố ảnh hưởng độ tan & Bể cá Oxygen (Hình 16.4 – 16.5)',
+                    instruction: 'Thử độ tan trong 3 ống nghiệm, tăng nhiệt độ nước hòa tan đường (20°C → 100°C), và bật/tắt máy sục O₂ trong bể cá.',
+                    observation: 'Đường/muối tan, bột đá vôi không tan. Nước nóng làm đường tan nhiều hơn (204g → 487g) nhưng làm khí O₂ thoát ra khiến cá ngạt.',
+                    takeaway: 'Khi tăng nhiệt độ: chất rắn thường tan nhiều & nhanh hơn, ngược lại chất khí tan ít hơn.',
+                  },
+                ],
+                summaryCards: [
+                  {
+                    title: '1. Chất tinh khiết và Hỗn hợp (SGK trang 56)',
+                    formula: 'Chất tinh khiết = 1 chất duy nhất  |  Hỗn hợp ≥ 2 chất trộn lẫn',
+                    content: 'Chất tinh khiết có tính chất vật lí xác định (VD: nước tinh khiết sôi ở 100°C, nóng chảy ở 0°C; khí O₂ hóa lỏng ở -183°C). Hỗn hợp (nước cam, nước biển, nước đường) có tính chất thay đổi tùy thuộc thành phần các chất.',
+                  },
+                  {
+                    title: '2. Dung dịch — Huyền phù — Nhũ tương (SGK trang 56–57)',
+                    formula: 'Dung dịch (Đồng nhất) = Dung môi + Chất tan',
+                    content: '• Dung dịch: Hỗn hợp đồng nhất, trong suốt (VD: nước đường, nước muối, giấm ăn).\n• Huyền phù: Hạt chất rắn lơ lửng trong chất lỏng, đục, để yên lắng đáy (VD: nước phù sa, nước bột sắn dây).\n• Nhũ tương: Giọt chất lỏng lơ lửng trong chất lỏng khác, không đồng nhất (VD: sữa tươi, dầu ăn lắc với nước — vì vậy hộp sữa thường ghi "Lắc đều trước khi sử dụng").',
+                  },
+                  {
+                    title: '3. Khả năng tan & Yếu tố ảnh hưởng (SGK trang 58–59)',
+                    formula: 'Ở 20°C: 100 mL nước hòa tan 204 g đường  |  Ở 100°C: hòa tan 487 g đường',
+                    content: '• Rắn, lỏng, khí đều có thể tan trong nước (đường tan nhiều, muối tan khá nhiều, đá vôi hầu như không tan).\n• Chất rắn tan nhanh và nhiều hơn khi: Tăng nhiệt độ, Khuấy trộn, Nghiền nhỏ mịn.\n• Ngược lại, chất khí (O₂ trong bể cá, CO₂ trong nước ngọt) tan ÍT HƠN khi nhiệt độ tăng!',
+                  },
+                  {
+                    title: '4. Em có biết? — Hòn Trống Mái (Vịnh Hạ Long)',
+                    formula: '1 m³ nước chỉ hòa tan khoảng 15 g đá vôi (CaCO₃)',
+                    content: 'Đá vôi được coi là không tan trong nước vì tan cực ít. Tuy nhiên qua hàng triệu năm, nước mưa, nước sông và nước biển vẫn bào mòn núi đá vôi tạo nên những kỳ quan thiên nhiên như Hòn Trống Mái (Hạ Long).',
+                  },
+                ],
+                reactions: [
+                  {
+                    equation: 'Đường (Chất tan) + Nước (Dung môi) ──(Khuấy đũa)──> Nước đường (Dung dịch đồng nhất)',
+                    phenomenon: 'Quá trình hòa tan vật lí: đường tách thành hạt vô cùng nhỏ phân bố đều, không biến đổi thành chất khác.',
+                  },
+                  {
+                    equation: 'Bột sắn dây (Rắn) + Nước ──(Khuấy)──> Huyền phù trắng đục ──(Để yên 30 phút)──> Lắng cặn trắng ở đáy',
+                    phenomenon: 'Các hạt bột rắn không tan lơ lửng làm đục nước, sau 30 phút tự lắng xuống đáy cốc.',
+                  },
+                  {
+                    equation: 'Dầu ăn + Nước ──(Lắc mạnh)──> Nhũ tương đục vàng ──(Để yên)──> Tách 2 lớp (Dầu nổi trên, Nước ở dưới)',
+                    phenomenon: 'Hai chất lỏng không tan vào nhau tạo các giọt dầu lơ lửng tạm thời rồi tách lớp theo khối lượng riêng.',
+                  },
+                  {
+                    equation: 'O₂(khí) ⇌ O₂(hòa tan trong nước bể cá)   [Nhiệt độ tăng → O₂ thoát ra, cá bị ngạt]',
+                    phenomenon: 'Bật máy sục khí O₂ và giữ nước mát giúp cá bơi khỏe; tắt sục khí hoặc đun nước nóng làm O₂ giảm mạnh khiến cá ngoi đầu và chết ngạt.',
+                  },
+                ],
+                exercises: [
+                  {
+                    id: 'k6_b16_q1',
+                    type: 'mcq',
+                    yccd: 'Nêu được khái niệm hỗn hợp, chất tinh khiết.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 56, Hình 16.1)',
+                    question: 'Trong các vật thể sau: nước cất dùng pha thuốc tiêm, nước cam, nước đường, nước biển. Vật thể nào là chất tinh khiết?',
+                    options: [
+                      'Nước cất dùng pha thuốc tiêm (chỉ chứa một chất duy nhất là nước)',
+                      'Nước đường (chứa nước và đường)',
+                      'Nước cam (chứa nước, đường, acid hữu cơ, tinh dầu...)',
+                      'Nước biển (chứa nước, muối ăn và các muối khoáng)',
+                    ],
+                    correctAnswer: 'Nước cất dùng pha thuốc tiêm (chỉ chứa một chất duy nhất là nước)',
+                    explanation: 'Chất tinh khiết chỉ gồm một chất duy nhất và có tính chất xác định (sôi ở 100°C, đông đặc ở 0°C). Ba mẫu còn lại chứa từ 2 chất trở lên nên là hỗn hợp.',
+                  },
+                  {
+                    id: 'k6_b16_q2',
+                    type: 'mcq',
+                    yccd: 'Nêu được tính chất của hỗn hợp phụ thuộc thành phần.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 56, Câu hỏi 1)',
+                    question: 'Khi pha thêm nước lọc vào cốc nước cam, màu sắc và vị nước cam nhạt dần. Điều này chứng tỏ:',
+                    options: [
+                      'Tính chất của hỗn hợp thay đổi tùy thuộc vào thành phần các chất trong hỗn hợp',
+                      'Hỗn hợp luôn có tính chất cố định không đổi',
+                      'Nước cam là một chất tinh khiết',
+                      'Đường trong nước cam đã biến đổi thành chất khí',
+                    ],
+                    correctAnswer: 'Tính chất của hỗn hợp thay đổi tùy thuộc vào thành phần các chất trong hỗn hợp',
+                    explanation: 'Theo SGK trang 56: Khi thay đổi tỉ lệ nước trong nước cam, màu và vị đều thay đổi — chứng tỏ tính chất hỗn hợp phụ thuộc thành phần.',
+                  },
+                  {
+                    id: 'k6_b16_q3',
+                    type: 'mcq',
+                    yccd: 'Nhận ra dung môi, dung dịch, chất tan và chất không tan.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 57, Mục II)',
+                    question: 'Khi hòa tan đường vào nước tạo thành nước đường, phát biểu nào sau đây ĐÚNG?',
+                    options: [
+                      'Đường là chất tan, nước là dung môi, nước đường là dung dịch; đường không bị biến đổi thành chất khác',
+                      'Nước là chất tan, đường là dung môi, nước đường là huyền phù',
+                      'Đường đã bị biến đổi hóa học thành chất mới',
+                      'Nước đường là hỗn hợp không đồng nhất',
+                    ],
+                    correctAnswer: 'Đường là chất tan, nước là dung môi, nước đường là dung dịch; đường không bị biến đổi thành chất khác',
+                    explanation: 'Đường tan tạo dung dịch đồng nhất và vẫn giữ nguyên bản chất (cô cạn nước sẽ thu lại được đường/muối ban đầu).',
+                  },
+                  {
+                    id: 'k6_b16_q4',
+                    type: 'mcq',
+                    yccd: 'Phân biệt dung dịch, huyền phù, nhũ tương qua quan sát.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 57, Hình 16.3)',
+                    question: 'Khuấy 1 thìa đường vào cốc 1 và 1 thìa bột sắn dây vào cốc 2 rồi để yên 30 phút. Hiện tượng đúng là:',
+                    options: [
+                      'Cốc 1 (dung dịch) vẫn trong suốt đồng nhất; cốc 2 (huyền phù) ban đầu đục, sau 30 phút bột lắng xuống đáy',
+                      'Cả hai cốc đều trong suốt và không lắng cặn',
+                      'Cốc 1 bị lắng đường xuống đáy, cốc 2 trong suốt',
+                      'Cốc 2 tách thành hai lớp chất lỏng như dầu với nước',
+                    ],
+                    correctAnswer: 'Cốc 1 (dung dịch) vẫn trong suốt đồng nhất; cốc 2 (huyền phù) ban đầu đục, sau 30 phút bột lắng xuống đáy',
+                    explanation: 'Nước đường là dung dịch đồng nhất; nước bột sắn dây là huyền phù gồm các hạt rắn lơ lửng nên để yên sẽ lắng đáy.',
+                  },
+                  {
+                    id: 'k6_b16_q5',
+                    type: 'mcq',
+                    yccd: 'Phân biệt được nhũ tương trong thực tiễn.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 57 & 59)',
+                    question: 'Sữa tươi hoặc hỗn hợp dầu ăn lắc mạnh với nước thuộc loại nào sau đây?',
+                    options: [
+                      'Nhũ tương (các giọt chất lỏng lơ lửng trong một chất lỏng khác, không đồng nhất)',
+                      'Dung dịch đồng nhất',
+                      'Chất tinh khiết',
+                      'Huyền phù chất rắn',
+                    ],
+                    correctAnswer: 'Nhũ tương (các giọt chất lỏng lơ lửng trong một chất lỏng khác, không đồng nhất)',
+                    explanation: 'Nhũ tương là hỗn hợp lỏng-lỏng không đồng nhất, vì vậy trên vỏ hộp sữa thường có dòng chữ "Lắc đều trước khi sử dụng".',
+                  },
+                  {
+                    id: 'k6_b16_q6',
+                    type: 'mcq',
+                    yccd: 'Nêu được các yếu tố ảnh hưởng đến độ tan chất rắn và sự hòa tan chất khí.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 58–59, Hình 16.4 & 16.5)',
+                    question: 'Khi tăng nhiệt độ của nước, độ tan của chất rắn (đường) và chất khí (oxygen O₂ trong bể cá) thay đổi thế nào?',
+                    options: [
+                      'Chất rắn tan nhiều và nhanh hơn (204g → 487g/100mL), ngược lại chất khí tan ít hơn',
+                      'Cả chất rắn và chất khí đều tan nhiều hơn',
+                      'Chất rắn tan ít hơn, chất khí tan nhiều hơn',
+                      'Nhiệt độ không ảnh hưởng tới sự hòa tan',
+                    ],
+                    correctAnswer: 'Chất rắn tan nhiều và nhanh hơn (204g → 487g/100mL), ngược lại chất khí tan ít hơn',
+                    explanation: 'Theo SGK trang 59: Khi tăng nhiệt độ, đa số chất rắn tan nhiều và nhanh hơn, còn chất khí tan ít hơn.',
+                  },
+                  {
+                    id: 'k6_b16_q7',
+                    type: 'short_answer',
+                    yccd: 'Đọc và vận dụng số liệu độ tan trong SGK.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 59, Em có biết?)',
+                    question: 'Theo SGK KHTN 6, ở 100°C thì 100 mL nước hòa tan tối đa được bao nhiêu gam đường? (Chỉ nhập số)',
+                    correctAnswer: '487',
+                    explanation: 'Ở 20°C, 100 mL nước hòa tan được 204 g đường; ở 100°C hòa tan được tới 487 g đường.',
+                  },
+                ],
+                relatedLab3DIds: [
+                  {
+                    presetId: 'cuso4_heating',
+                    title: 'Hòa tan & Đun nóng muối trong Phòng Lab 3D',
+                    description: 'Trải nghiệm thao tác cốc thủy tinh, đũa khuấy và đèn cồn trong không gian 3D.',
+                  },
+                ],
+              },
+              {
+                id: 'khtn6_b17',
+                title: 'Bài 17: Tách chất khỏi hỗn hợp',
+                interactiveSimId: 'khtn6_b17',
+                videos: makeDefaultVideos('Tách chất khỏi hỗn hợp'),
+                stepGuides: [
+                  {
+                    title: 'Bước 1: Phương pháp Cô cạn — Tách chất rắn tan (Hình 17.5)',
+                    instruction: 'Hòa tan đường hoặc muối ăn vào cốc nước bằng đũa khuấy, sau đó bật đèn cồn đun sôi cho nước bay hơi hết.',
+                    observation: 'Hơi nước bốc lên liên tục, mực nước cạn dần đến 0 mL, dưới đáy cốc kết tinh lại lớp tinh thể muối/đường trắng.',
+                    takeaway: 'Cô cạn dùng để tách chất rắn tan (khó bay hơi) ra khỏi dung môi dễ bay hơi (ứng dụng: làm muối từ nước biển).',
+                  },
+                  {
+                    title: 'Bước 2: Phương pháp Lắng, Gạn và Lọc — Tách chất rắn không tan (Hình 17.2 – 17.4)',
+                    instruction: 'Để yên cốc nước lẫn bùn đất cho hạt nặng lắng xuống, sau đó gạn rót dọc theo đũa thủy tinh vào phễu lót giấy lọc.',
+                    observation: 'Bùn đất có kích thước lớn hơn lỗ giấy lọc bị giữ lại trên phễu; nước lọc nhỏ giọt xuống cốc hứng trong vắt.',
+                    takeaway: 'Lọc dùng để tách chất rắn không tan ra khỏi chất lỏng (ứng dụng: máy lọc nước gia đình, khẩu trang lọc bụi mịn).',
+                  },
+                  {
+                    title: 'Bước 3: Phương pháp Chiết — Tách hai chất lỏng không tan vào nhau (Hình 17.6)',
+                    instruction: 'Rót hỗn hợp dầu ăn và nước vào phễu chiết, để yên cho tách thành 2 lớp, mở khóa từ từ cho nước chảy xuống rồi khóa lại đúng lúc.',
+                    observation: 'Nước nặng hơn nằm ở lớp dưới chảy xuống cốc trước; đóng khóa ngay khi lớp dầu vàng chạm tới khóa sẽ tách riêng hoàn toàn 2 chất lỏng.',
+                    takeaway: 'Chiết dùng để tách các chất lỏng không tan vào nhau và tách lớp theo khối lượng riêng (ứng dụng: tách dầu mỏ khỏi nước biển).',
+                  },
+                ],
+                summaryCards: [
+                  {
+                    title: '1. Nguyên tắc tách chất (SGK trang 60)',
+                    formula: 'Dựa vào sự khác nhau về tính chất vật lí (kích thước hạt, độ tan, khả năng bay hơi, khối lượng riêng)',
+                    content: 'Ví dụ tự nhiên & đời sống: Phù sa nặng hơn nước tự lắng xuống đáy sông; phơi nước biển dưới nắng gió cho nước bay hơi thu được muối ăn rắn.',
+                  },
+                  {
+                    title: '2. Ba phương pháp tách chất cơ bản (SGK trang 61–62)',
+                    formula: 'Lắng – Lọc (Rắn không tan / Lỏng)  |  Cô cạn (Rắn tan / Lỏng)  |  Chiết (2 chất lỏng không tan)',
+                    content: '• Lọc: Dùng phễu lót giấy lọc giữ lại hạt rắn không tan có kích thước lớn hơn lỗ lọc.\n• Cô cạn: Đun nóng làm dung môi bay hơi hết, thu được chất rắn không bay hơi còn lại.\n• Chiết: Dùng phễu chiết mở khóa từ từ tách hai lớp chất lỏng không tan vào nhau (như dầu ăn và nước).',
+                  },
+                  {
+                    title: '3. Em có biết? — Máy lọc nước gia đình (SGK trang 63)',
+                    formula: 'Nước có tạp chất ──> Hệ thống các cột lõi lọc (màng lọc khe siêu nhỏ) ──> Nước sạch',
+                    content: 'Trái tim của máy lọc nước là các cột lọc chứa màng lọc có kích thước lỗ siêu nhỏ khác nhau, giữ lại bùn đất, tạp chất để cho ra nguồn nước sạch an toàn.',
+                  },
+                ],
+                reactions: [
+                  {
+                    equation: 'Nước lẫn bùn đất ──(1. Để lắng → 2. Gạn → 3. Phễu giấy lọc)──> Nước lọc trong suốt + Bùn trên giấy lọc',
+                    phenomenon: 'Nước gạn còn hơi đục, nhưng sau khi đi qua giấy lọc thu được nước lọc trong vắt.',
+                  },
+                  {
+                    equation: 'Dung dịch Nước muối / Nước đường ──(Đun đèn cồn cô cạn, t°)──> H₂O↑ (bay hơi) + Tinh thể Muối / Đường rắn',
+                    phenomenon: 'Dung môi nước sôi và bay hơi hết, chất tan rắn không bay hơi kết tinh trắng dưới đáy dụng cụ.',
+                  },
+                  {
+                    equation: 'Hỗn hợp Dầu ăn + Nước ──(Phễu chiết: mở khóa từ từ)──> Lớp nước (dưới) chảy ra cốc + Lớp dầu ăn (trên) ở lại phễu',
+                    phenomenon: 'Nước nặng hơn (d = 1,0 g/mL) nằm dưới chảy ra trước; dầu ăn nhẹ hơn (d ≈ 0,91 g/mL) nổi ở trên.',
+                  },
+                ],
+                exercises: [
+                  {
+                    id: 'k6_b17_q1',
+                    type: 'mcq',
+                    yccd: 'Sử dụng dụng cụ cơ bản tách chất bằng cách lọc.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 61, Hình 17.2–17.4)',
+                    question: 'Để tách bùn đất không tan ra khỏi mẫu nước sông bị đục, phương pháp phù hợp nhất là:',
+                    options: [
+                      'Để lắng, gạn lớp nước phía trên rồi rót qua phễu có lót giấy lọc (phương pháp lắng, gạn và lọc)',
+                      'Dùng phễu chiết để chiết hai lớp chất lỏng',
+                      'Đun cô cạn cho toàn bộ nước bay hơi hết',
+                      'Khuấy mạnh liên tục để bùn tan vào nước',
+                    ],
+                    correctAnswer: 'Để lắng, gạn lớp nước phía trên rồi rót qua phễu có lót giấy lọc (phương pháp lắng, gạn và lọc)',
+                    explanation: 'Bùn đất là chất rắn không tan trong nước nên dùng phương pháp lắng, gạn và lọc qua giấy lọc để thu nước trong.',
+                  },
+                  {
+                    id: 'k6_b17_q2',
+                    type: 'mcq',
+                    yccd: 'Trình bày phương pháp cô cạn và ứng dụng thực tiễn.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 62, Câu hỏi 1)',
+                    question: 'Quá trình làm muối ăn từ nước biển của diêm dân sử dụng phương pháp tách chất nào?',
+                    options: [
+                      'Phương pháp cô cạn (dùng năng lượng nắng, gió làm nước bay hơi thu muối rắn)',
+                      'Phương pháp lọc qua giấy lọc',
+                      'Phương pháp chiết bằng phễu chiết',
+                      'Phương pháp lắng phù sa',
+                    ],
+                    correctAnswer: 'Phương pháp cô cạn (dùng năng lượng nắng, gió làm nước bay hơi thu muối rắn)',
+                    explanation: 'Muối ăn tan hoàn toàn trong nước biển và không bay hơi, nên khi nước bay hơi hết dưới nắng gió sẽ thu được muối kết tinh.',
+                  },
+                  {
+                    id: 'k6_b17_q3',
+                    type: 'mcq',
+                    yccd: 'Đề xuất quy trình tách hỗn hợp nhiều thành phần dựa trên tính chất vật lí.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 62, Câu hỏi 2)',
+                    question: 'Có một mẫu muối ăn bị lẫn cát bẩn. Quy trình đúng để tách thu được muối ăn sạch là:',
+                    options: [
+                      'Hòa tan vào nước → Lọc qua giấy lọc để loại bỏ cát không tan → Đun cô cạn nước lọc để thu muối ăn kết tinh',
+                      'Dùng phễu chiết tách cát ra khỏi muối rắn ngay lập tức',
+                      'Đun nóng hỗn hợp khô trên đèn cồn cho cát bay hơi',
+                      'Chỉ cần lọc hỗn hợp bột khô qua giấy lọc',
+                    ],
+                    correctAnswer: 'Hòa tan vào nước → Lọc qua giấy lọc để loại bỏ cát không tan → Đun cô cạn nước lọc để thu muối ăn kết tinh',
+                    explanation: 'Muối tan trong nước còn cát không tan. Hòa tan rồi lọc sẽ giữ cát trên giấy lọc; cô cạn dung dịch nước muối trong suốt sẽ thu lại muối sạch.',
+                  },
+                  {
+                    id: 'k6_b17_q4',
+                    type: 'mcq',
+                    yccd: 'Sử dụng phễu chiết để tách hai chất lỏng không tan vào nhau.',
+                    source: 'SGK KHTN 6 — Kết nối tri thức (trang 62–63, Hình 17.6)',
+                    question: 'Khi tách dầu ăn khỏi nước bằng phễu chiết, chất lỏng nào nằm ở lớp dưới và vì sao phải mở khóa phễu chiết từ từ?',
+                    options: [
+                      'Nước nặng hơn nằm ở lớp dưới; mở khóa từ từ để kiểm soát dòng chảy và đóng khóa kịp thời ngay khi lớp dầu chạm tới khóa',
+                      'Dầu ăn nặng hơn nằm ở lớp dưới; mở khóa thật mạnh cho chảy nhanh',
+                      'Nước nhẹ hơn nằm ở lớp trên; không cần đóng khóa',
+                      'Hai chất trộn đều không phân lớp trong phễu chiết',
+                    ],
+                    correctAnswer: 'Nước nặng hơn nằm ở lớp dưới; mở khóa từ từ để kiểm soát dòng chảy và đóng khóa kịp thời ngay khi lớp dầu chạm tới khóa',
+                    explanation: 'Nước nặng hơn dầu ăn nên ở dưới. Mở khóa từ từ tránh xoáy trộn và giúp khóa chính xác tại mặt phân cách giữa dầu và nước.',
+                  },
+                ],
+                relatedLab3DIds: [
+                  {
+                    presetId: 'cuso4_heating',
+                    title: 'Thực hành Đun Nóng & Cô Cạn trên Phòng Lab 3D',
+                    description: 'Sử dụng phễu chiết, cốc chịu nhiệt, kiềng 3 chân và đèn cồn trong Lab 3D.',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       {
         id: 'khtn8',
         label: 'KHTN Lớp 8',

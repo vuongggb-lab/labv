@@ -39,6 +39,9 @@ import {
 } from '../../store/lab3DStore';
 import { ChemFormula } from '../common/ChemFormula';
 import { sound } from '../../services/soundService';
+import { useGraphicsStore } from '../Lab3D/realism/RenderPipeline';
+import { CHEMICAL_INVENTORY, ChemicalCategory } from '../../data/virtualLabData';
+import { getDefaultSolidForm } from '../Lab3D/environment/shelfLayout';
 
 export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenSafetyRules }) => {
   const { i18n } = useTranslation();
@@ -58,8 +61,14 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
     nextGuidedStep,
     prevGuidedStep,
     toggleHeatVessel,
+    setVesselTargetTemp,
     toggleStirVessel,
     toggleElectrolyzeVessel,
+    toggleMembraneVessel,
+    titrateFromBurette,
+    fillBuretteStandard,
+    resetBuretteCounter,
+    fadeTitrationEndpoint,
     pourBetweenVessels,
     spawnVessel,
     removeVessel,
@@ -76,9 +85,38 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
 
   const [splintMsg, setSplintMsg] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const { qualityMode, toggleQualityMode } = useGraphicsStore();
   const [showShowcase, setShowShowcase] = useState(false);
   const [showVesselMenu, setShowVesselMenu] = useState(false);
+  const [showChemMenu, setShowChemMenu] = useState(false);
+  const [chemMenuCat, setChemMenuCat] = useState<'popular' | ChemicalCategory>('popular');
+  const [chemMenuSearch, setChemMenuSearch] = useState('');
   const [mobileGuidedExpanded, setMobileGuidedExpanded] = useState(false);
+  const [guidedSlowMode, setGuidedSlowMode] = useState(true);
+  const [compactHud, setCompactHud] = useState(false);
+  const [autoTitrating, setAutoTitrating] = useState(false);
+  const [endpointRemainingSec, setEndpointRemainingSec] = useState<number | null>(null);
+
+  useEffect(() => {
+    const endpointVessel = vessels.find((v) => v.titrationEndpointReachedAt && !v.titrationEndpointFaded);
+    if (!endpointVessel || !endpointVessel.titrationEndpointReachedAt) {
+      setEndpointRemainingSec(null);
+      return;
+    }
+    const reachedAt = endpointVessel.titrationEndpointReachedAt;
+    const vId = endpointVessel.id;
+    const updateCountdown = () => {
+      const elapsed = Math.floor((Date.now() - reachedAt) / 1000);
+      const rem = Math.max(0, 30 - elapsed);
+      setEndpointRemainingSec(rem);
+      if (rem <= 0) {
+        fadeTitrationEndpoint(vId);
+      }
+    };
+    updateCountdown();
+    const timer = window.setInterval(updateCountdown, 500);
+    return () => window.clearInterval(timer);
+  }, [vessels, fadeTitrationEndpoint]);
 
   const QUICK_VESSEL_GROUPS: Array<{
     group: string;
@@ -89,7 +127,7 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
       items: [
         { kind: 'beaker', label: isEn ? 'Glass Beaker' : 'Cốc thủy tinh (Beaker)', cap: '250 mL' },
         { kind: 'erlenmeyer', label: isEn ? 'Erlenmeyer Flask' : 'Bình tam giác (Erlenmeyer)', cap: '250 mL' },
-        { kind: 'test_tube', label: isEn ? 'Test Tube + Rack' : 'Ống nghiệm + Giá đỡ', cap: '50 mL' },
+        { kind: 'test_tube', label: isEn ? 'Test Tube + Rack' : 'Ống nghiệm + Giá đỡ', cap: '20 mL' },
         { kind: 'round_flask', label: isEn ? 'Round-Bottom Flask + Cork Ring' : 'Bình cầu đáy tròn + Vòng bần', cap: '250 mL' },
         { kind: 'crystallizing_dish', label: isEn ? 'Crystallizing Dish' : 'Chậu kết tinh miệng rộng', cap: '200 mL' },
       ],
@@ -108,15 +146,27 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
 
   const selectedVessel = vessels.find((v) => v.id === selectedVesselId) || vessels[0];
   const otherVessel = vessels.find((v) => v.id !== selectedVessel?.id);
+  const buretteVessel = vessels.find((v) => v.kind === 'burette');
   const activePreset = GUIDED_PRESETS_3D.find((p) => p.id === activePresetId) || GUIDED_PRESETS_3D[0];
+
+  useEffect(() => {
+    if (!autoTitrating || !buretteVessel || buretteVessel.liquidVolumeMl <= 0) {
+      if (autoTitrating) setAutoTitrating(false);
+      return;
+    }
+    const t = setInterval(() => {
+      titrateFromBurette(0.1);
+    }, 280);
+    return () => clearInterval(t);
+  }, [autoTitrating, buretteVessel, titrateFromBurette]);
 
   useEffect(() => {
     if (interactionMode !== 'guided' || !isPlayingGuided) return;
     const timer = setInterval(() => {
       nextGuidedStep();
-    }, 2800);
+    }, guidedSlowMode ? 4500 : 2800);
     return () => clearInterval(timer);
-  }, [interactionMode, isPlayingGuided, nextGuidedStep]);
+  }, [interactionMode, isPlayingGuided, nextGuidedStep, guidedSlowMode]);
 
   const handleTestSplint = () => {
     if (!selectedVessel?.gasBubbles) {
@@ -200,6 +250,46 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
 
         {/* Nút hệ thống (Âm thanh, Reset, Quy tắc, Báo lỗi, Mở AI desktop) */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleQualityMode}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-extrabold border shrink-0 ${
+              qualityMode === 'smooth'
+                ? 'bg-amber-950/75 text-amber-200 border-amber-500/45'
+                : 'bg-cyan-950/75 text-cyan-200 border-cyan-500/45'
+            }`}
+            title={isEn ? 'Switch Smooth 60FPS / Ultra 4K graphics' : 'Chuyển chế độ Đồ họa Mượt (cho điện thoại/máy tầm trung) hoặc 4K'}
+          >
+            {qualityMode === 'smooth' ? '⚡ Mượt' : '✨ 4K'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCompactHud((v) => !v)}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border shrink-0 flex items-center gap-1 ${
+              compactHud
+                ? 'bg-cyan-500 text-slate-950 border-cyan-300'
+                : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+            }`}
+            title={isEn ? 'Expand 3D reaction screen (hide sensor bar)' : 'Thu gọn thanh thông số để mở rộng tối đa màn hình phản ứng 3D'}
+          >
+            {compactHud ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+            <span className="hidden xl:inline">{compactHud ? (isEn ? 'Show HUD' : 'Hiện số liệu') : (isEn ? 'Wide View' : 'Gọn màn hình')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setGuidedSlowMode((s) => !s)}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border shrink-0 ${
+              guidedSlowMode
+                ? 'bg-emerald-950/75 text-emerald-200 border-emerald-500/45'
+                : 'bg-slate-800 text-slate-300 border-slate-700'
+            }`}
+            title={isEn ? 'Toggle guided animation speed' : 'Chỉnh tốc độ trình diễn thí nghiệm mẫu'}
+          >
+            {guidedSlowMode ? '0.6x' : '1x'}
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -287,7 +377,24 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
 
           <button
             type="button"
-            onClick={() => setShowVesselMenu((v) => !v)}
+            onClick={() => {
+              setShowVesselMenu(false);
+              setShowChemMenu((v) => !v);
+            }}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/50 flex items-center space-x-1 whitespace-nowrap shrink-0 shadow-sm"
+            title={isEn ? 'Browse chemicals by category (no need to rotate camera)' : 'Chọn hóa chất theo mục giống Dụng cụ (không cần xoay màn hình tìm kệ)'}
+          >
+            <FlaskConical className="w-3.5 h-3.5" />
+            <span>{isEn ? 'Chemicals' : 'Hóa chất'}</span>
+            <ChevronDown className="w-3 h-3" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowChemMenu(false);
+              setShowVesselMenu((v) => !v);
+            }}
             className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 flex items-center space-x-1 whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -369,6 +476,27 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
             <span>{selectedVessel.isElectrolyzing ? (isEn ? 'Stop DC' : 'Tắt ĐP') : (isEn ? 'Electrolyze' : 'Điện phân')}</span>
           </button>
 
+          {selectedVessel.isElectrolyzing && (
+            <button
+              type="button"
+              onClick={() => toggleMembraneVessel(selectedVessel.id)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-extrabold border whitespace-nowrap shrink-0 ${
+                selectedVessel.hasMembrane
+                  ? 'bg-teal-500 text-slate-950 border-teal-300'
+                  : 'bg-slate-950 text-teal-200 border-teal-500/50 hover:bg-slate-800'
+              }`}
+              title={isEn ? 'Toggle porous diaphragm membrane (NaOH+Cl2 vs Javel NaClO)' : 'Bật / Bỏ màng ngăn xốp (Có màng ngăn → NaOH+Cl₂ | Bỏ màng ngăn → Nước Javel NaClO)'}
+            >
+              {selectedVessel.hasMembrane
+                ? isEn
+                  ? '🧱 Membrane: ON'
+                  : '🧱 Màng ngăn: CÓ'
+                : isEn
+                ? '🚫 Membrane: OFF (Javel)'
+                : '🚫 Không màng ngăn (Javel)'}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => {
@@ -404,6 +532,122 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
               <span>{isEn ? `Pour to ${otherVessel.label.split('(')[0]}` : `Rót sang ${otherVessel.label.split('(')[0]}`}</span>
             </button>
           )}
+        </div>
+      )}
+
+      {/* Modal chọn Hóa chất phân mục đồng bộ với Dụng cụ (giải quyết góc nhìn 40° không cần xoay tìm kệ) */}
+      {showChemMenu && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"
+          onClick={() => setShowChemMenu(false)}
+        >
+          <div
+            className="w-full max-w-xl max-h-[82dvh] flex flex-col rounded-2xl bg-slate-950 border border-emerald-500/40 shadow-2xl p-3.5 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div className="text-xs font-black uppercase tracking-wider text-emerald-300 flex items-center space-x-1.5">
+                <FlaskConical className="w-4 h-4" />
+                <span>{isEn ? 'Chemicals by Category (Place on Center Bench)' : 'Chọn Hóa Chất Theo Mục (Đặt Ngay Trước Mặt)'}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowChemMenu(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <input
+              type="text"
+              value={chemMenuSearch}
+              onChange={(e) => setChemMenuSearch(e.target.value)}
+              placeholder={isEn ? 'Quick filter: H2SO4, HNO3, Cu, Glucose...' : 'Lọc nhanh: H2SO4, HNO3, Cu, Đường, NaOH...'}
+              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400"
+            />
+
+            <div className="flex flex-wrap gap-1">
+              {[
+                { id: 'popular' as const, label: isEn ? '⭐ Popular' : '⭐ Hay dùng' },
+                { id: 'acid' as const, label: 'Acid' },
+                { id: 'base' as const, label: 'Base' },
+                { id: 'salt' as const, label: isEn ? 'Salts' : 'Muối' },
+                { id: 'solid' as const, label: isEn ? 'Metals/Solids' : 'Rắn / Kim loại' },
+                { id: 'organic' as const, label: isEn ? 'Organic' : 'Hữu cơ' },
+                { id: 'indicator' as const, label: isEn ? 'Indicators' : 'Chỉ thị' },
+                { id: 'solvent' as const, label: isEn ? 'Solvent' : 'Dung môi' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setChemMenuCat(tab.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    chemMenuCat === tab.id
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
+              {CHEMICAL_INVENTORY.filter((c) => {
+                if (chemMenuSearch.trim()) {
+                  const q = chemMenuSearch.toLowerCase();
+                  return (
+                    c.formula.toLowerCase().includes(q) ||
+                    c.name.vi.toLowerCase().includes(q) ||
+                    c.name.en.toLowerCase().includes(q)
+                  );
+                }
+                if (chemMenuCat === 'popular') {
+                  return [
+                    'h2so4_conc',
+                    'hno3_conc',
+                    'hcl_conc',
+                    'hcl_1m',
+                    'naoh_1m',
+                    'solid_cu',
+                    'solid_fe',
+                    'solid_zn',
+                    'saccharose',
+                    'glucose',
+                    'cuso4',
+                    'ind_phenolphthalein',
+                    'ind_litmus',
+                    'h2o_distilled',
+                  ].includes(c.id);
+                }
+                return c.category === chemMenuCat;
+              }).map((chem) => (
+                <button
+                  key={chem.id}
+                  type="button"
+                  onClick={() => {
+                    const isSolid = chem.state === 'solid';
+                    placeReagentOnBench({
+                      chemId: chem.id,
+                      massGrams: isSolid ? (chem.id === 'solid_na' || chem.id === 'k' ? 0.5 : 2.0) : undefined,
+                      solidForm: isSolid ? getDefaultSolidForm(chem.id) : undefined,
+                      volumeMl: !isSolid ? (chem.category === 'indicator' ? 1 : 25) : undefined,
+                      molarity: chem.state === 'aqueous' ? 1.0 : undefined,
+                    });
+                    setShowChemMenu(false);
+                  }}
+                  className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-left transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold text-white truncate">{chem.formula}</div>
+                    <div className="text-[10.5px] text-slate-400 truncate">{isEn ? chem.name.en : chem.name.vi}</div>
+                  </div>
+                  <Plus className="w-4 h-4 text-emerald-400 shrink-0 ml-2" />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
@@ -522,8 +766,128 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
         </div>
       )}
 
-      {/* Live Sensor HUD — Dải siêu gọn 1 hàng trên điện thoại dọc, lưới 4 cột đầy đủ trên màn hình rộng */}
-      {selectedVessel && (
+      {/* Thanh điều chỉnh Nhiệt độ tự do (25°C - 250°C) khi đang bật gia nhiệt + Thanh Chuẩn độ Buret trực tiếp */}
+      {selectedVessel && interactionMode === 'manual' && selectedVessel.isHeated && !compactHud && (
+        <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-950/55 border border-orange-500/40 text-xs">
+          <span className="font-extrabold text-orange-200 flex items-center gap-1 shrink-0">
+            <Thermometer className="w-3.5 h-3.5 text-orange-400" />
+            <span>{isEn ? 'Target Temp:' : 'Nhiệt độ đun:'}</span>
+            <strong className="font-mono text-amber-300">{selectedVessel.targetTemperature ?? 100}°C</strong>
+          </span>
+          <input
+            type="range"
+            min={35}
+            max={250}
+            step={5}
+            value={selectedVessel.targetTemperature ?? 100}
+            onChange={(e) => setVesselTargetTemp(selectedVessel.id, Number(e.target.value))}
+            className="w-28 sm:w-40 accent-orange-500"
+          />
+          <div className="flex flex-wrap gap-1">
+            {[
+              { t: 65, lbl: '65°C (Cách thủy)' },
+              { t: 80, lbl: '80°C' },
+              { t: 100, lbl: '100°C (Sôi)' },
+              { t: 140, lbl: '140°C (Ether)' },
+              { t: 170, lbl: '170°C (Alkene)' },
+              { t: 200, lbl: '200°C' },
+            ].map((p) => (
+              <button
+                key={p.t}
+                type="button"
+                onClick={() => setVesselTargetTemp(selectedVessel.id, p.t)}
+                className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                  (selectedVessel.targetTemperature ?? 100) === p.t
+                    ? 'bg-orange-400 text-slate-950 border-orange-200'
+                    : 'bg-slate-900/90 text-orange-200 border-orange-500/30 hover:bg-slate-800'
+                }`}
+              >
+                {p.lbl}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {buretteVessel && interactionMode === 'manual' && !compactHud && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-500/45 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-black text-cyan-200">🧪 Chuẩn độ Buret:</span>
+            {buretteVessel.liquidVolumeMl <= 0 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fillBuretteStandard('naoh_1m', 0.1)}
+                  className="px-2.5 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[11px]"
+                >
+                  + Nạp 50 mL NaOH 0.1M
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillBuretteStandard('hcl_1m', 0.1)}
+                  className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[11px]"
+                >
+                  + Nạp 50 mL HCl 0.1M
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => titrateFromBurette(0.05)}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px]"
+                  title="Nhỏ chính xác 1 giọt (0.05 mL) xuống bình dưới Buret"
+                >
+                  💧 Nhỏ 1 giọt (+0.05 mL)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => titrateFromBurette(0.5)}
+                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/40 font-bold text-[11px]"
+                >
+                  +0.5 mL
+                </button>
+                <button
+                  type="button"
+                  onClick={() => titrateFromBurette(1.0)}
+                  className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/40 font-bold text-[11px]"
+                >
+                  +1.0 mL
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoTitrating((v) => !v)}
+                  className={`px-2.5 py-1 rounded-lg font-extrabold text-[11px] border ${
+                    autoTitrating
+                      ? 'bg-rose-600 text-white border-rose-400 animate-pulse'
+                      : 'bg-amber-400 text-slate-950 border-amber-200'
+                  }`}
+                >
+                  {autoTitrating ? '🛑 Khóa van Buret' : '🚰 Mở khóa nhỏ từ từ'}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-2 font-mono text-[11px]">
+            <span className="text-cyan-300 font-extrabold">
+              V_đã nhỏ: {(buretteVessel.buretteDispensedMl || 0).toFixed(2)} mL
+            </span>
+            <span className="text-slate-400">(Còn {buretteVessel.liquidVolumeMl.toFixed(2)} mL)</span>
+            {(buretteVessel.buretteDispensedMl || 0) > 0 && (
+              <button
+                type="button"
+                onClick={resetBuretteCounter}
+                className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white"
+              >
+                Về 0
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Live Sensor HUD — Dải siêu gọn 1 hàng trên điện thoại dọc, lưới 4 cột đầy đủ trên màn hình rộng (ẩn được bằng Gọn màn hình) */}
+      {selectedVessel && !compactHud && (
         <>
           <div className="flex sm:hidden items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1">
             <span className="flex items-center space-x-1 font-mono font-extrabold text-orange-300 whitespace-nowrap shrink-0">
@@ -577,19 +941,23 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
             <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center space-x-2">
               <Droplets className="w-4 h-4 text-cyan-400 shrink-0" />
               <div>
-                <div className="text-[10px] text-slate-400 font-bold">{isEn ? 'pH Level' : 'Độ pH'}</div>
-                <div className="font-mono font-extrabold text-sm text-cyan-300">{selectedVessel.ph}</div>
+                <div className="text-[10px] text-slate-400 font-bold">{isEn ? 'pH & Volume / Mass' : 'Độ pH & Lượng chất'}</div>
+                <div className="font-mono font-extrabold text-xs sm:text-sm text-cyan-300">
+                  pH {selectedVessel.ph} · {Number(selectedVessel.liquidVolumeMl.toFixed(2))} mL
+                  {selectedVessel.metalSolids.length > 0 &&
+                    ` · ${Number(selectedVessel.metalSolids.reduce((s, m) => s + m.amount, 0).toFixed(2))}g`}
+                </div>
               </div>
             </div>
-            <div className="col-span-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-1.5 overflow-hidden">
-              <div className="min-w-0">
+            <div className="col-span-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
+              <div className="min-w-0 flex-1">
                 <div className="text-[10px] text-slate-400 font-bold">{isEn ? 'Reaction & Observations' : 'Phản ứng & Hiện tượng'}</div>
                 {selectedVessel.detectedEquations.length > 0 ? (
-                  <div className="text-xs font-bold text-emerald-300 truncate">
+                  <div className="text-xs font-bold text-emerald-300 whitespace-normal break-words leading-snug">
                     <ChemFormula formula={selectedVessel.detectedEquations[0].equation} />
                   </div>
                 ) : (
-                  <div className="text-xs text-slate-200">
+                  <div className="text-xs text-slate-200 whitespace-normal break-words leading-snug">
                     {selectedVessel.indicatorNote || (isEn ? 'No reaction yet' : 'Chưa có phản ứng xảy ra')}
                   </div>
                 )}
@@ -608,6 +976,16 @@ export const Lab3DHud: React.FC<{ onOpenSafetyRules?: () => void }> = ({ onOpenS
                 {selectedVessel.hasSilverMirror && (
                   <span className="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-900 text-xs font-extrabold">
                     ✨ Tráng bạc Ag
+                  </span>
+                )}
+                {selectedVessel.titrationEndpointReachedAt && !selectedVessel.titrationEndpointFaded && endpointRemainingSec !== null && (
+                  <span className="px-2.5 py-0.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-200 text-xs font-extrabold animate-pulse">
+                    ⏱️ Hồng nhạt bền: {endpointRemainingSec}s
+                  </span>
+                )}
+                {selectedVessel.titrationEndpointFaded && (
+                  <span className="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">
+                    🌫️ Đã phai màu sau 30s
                   </span>
                 )}
               </div>

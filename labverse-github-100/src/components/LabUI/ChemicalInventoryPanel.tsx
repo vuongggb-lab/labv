@@ -12,7 +12,7 @@ const HAZARD_ICON_MAP: Record<string, { icon: string; style: string; en: string 
   'Dễ cháy': { icon: '🔥', style: 'bg-orange-950/90 border-orange-500/50 text-orange-200', en: 'Flammable' },
   'Nguy hiểm nước': { icon: '💥', style: 'bg-rose-950/90 border-rose-500/50 text-rose-200', en: 'Water-reactive' },
   'Độc hại': { icon: '☠️', style: 'bg-purple-950/90 border-purple-500/50 text-purple-200', en: 'Toxic' },
-  'Axit ăn mòn': { icon: '🧪', style: 'bg-amber-950/90 border-amber-500/50 text-amber-200', en: 'Corrosive Acid' },
+  'Acid ăn mòn': { icon: '🧪', style: 'bg-amber-950/90 border-amber-500/50 text-amber-200', en: 'Corrosive Acid' },
   'Kiềm mạnh': { icon: '⚗️', style: 'bg-teal-950/90 border-teal-500/50 text-teal-200', en: 'Strong Alkali' },
   'Oxi hóa mạnh': { icon: '⚡', style: 'bg-yellow-950/90 border-yellow-500/50 text-yellow-200', en: 'Strong Oxidizer' },
   'Hữu cơ': { icon: '🌿', style: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200', en: 'Organic' },
@@ -76,12 +76,19 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
     });
   }, [search, filter]);
 
+  const hasFixedConcentration = (chem: ChemicalItem): boolean => {
+    if (chem.concentration && chem.concentration.trim().length > 0) return true;
+    const text = `${chem.formula} ${chem.name.vi}`.toLowerCase();
+    return /(\d+(\.\d+)?\s*(m|%|n)\b|đặc|loãng|bão hòa)/i.test(text);
+  };
+
   const openConfig = (chem: ChemicalItem) => {
     setConfigChem(chem);
     setMassGrams(chem.id === 'na' || chem.id === 'k' || chem.id === 'solid_na' || chem.id === 'li' ? 0.5 : 2.0);
     setSolidForm(getDefaultSolidForm(chem.id));
-    setVolumeMl(chem.category === 'indicator' ? 3 : 30);
-    setMolarity(1.0);
+    setVolumeMl(chem.category === 'indicator' ? 3 : selectedVessel?.kind === 'test_tube' ? 5 : 30);
+    const parsedM = chem.concentration ? parseFloat(chem.concentration) : 1.0;
+    setMolarity(Number.isFinite(parsedM) && parsedM > 0 ? parsedM : 1.0);
   };
 
   const handleConfirmAdd = () => {
@@ -205,7 +212,7 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
                 {[
                   { kind: 'beaker' as const, label: isEn ? 'Glass Beaker (250 mL)' : 'Cốc thủy tinh (Beaker 250 mL)', desc: isEn ? 'Crisp enamel graduations, heat-resistant, all-purpose' : 'Vạch men trắng, chịu nhiệt, pha chế đa năng', icon: Beaker },
                   { kind: 'erlenmeyer' as const, label: isEn ? 'Erlenmeyer Flask (250 mL)' : 'Bình tam giác (Erlenmeyer 250 mL)', desc: isEn ? 'Narrow neck prevents splashing during swirling & titration' : 'Cổ hẹp chống bắn, lý tưởng lắc & chuẩn độ', icon: FlaskConical },
-                  { kind: 'test_tube' as const, label: isEn ? 'Test Tube + Rack (50 mL)' : 'Ống nghiệm + Giá đỡ (50 mL)', desc: isEn ? 'Micro-scale reactions, silver mirror & ion tests' : 'Thí nghiệm vi lượng, tráng gương, nhận biết ion', icon: TestTube2 },
+                  { kind: 'test_tube' as const, label: isEn ? 'Test Tube + Rack (20 mL)' : 'Ống nghiệm + Giá đỡ (20 mL)', desc: isEn ? 'Micro-scale reactions, silver mirror & ion tests' : 'Thí nghiệm vi lượng, tráng gương, nhận biết ion', icon: TestTube2 },
                   { kind: 'round_flask' as const, label: isEn ? 'Round-Bottom Flask + Cork Ring (250 mL)' : 'Bình cầu đáy tròn + Vòng bần (250 mL)', desc: isEn ? 'Distillation, reflux heating & gas generation' : 'Chưng cất, đun hoàn lưu & điều chế khí', icon: FlaskConical },
                   { kind: 'crystallizing_dish' as const, label: isEn ? 'Crystallizing Dish (200 mL)' : 'Chậu thủy tinh kết tinh (200 mL)', desc: isEn ? 'Wide mouth, ideal for alkali metal Na/K + H₂O tests' : 'Miệng rộng, hoàn hảo cho Na/K + H₂O cháy nổ', icon: Beaker },
                 ].map((item) => {
@@ -548,19 +555,57 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
             {configChem.state === 'solid' ? (
               <div className="space-y-3">
                 <div>
-                  <div className="flex justify-between text-xs font-bold mb-1">
+                  <div className="flex items-center justify-between text-xs font-bold mb-1.5">
                     <span>{isEn ? 'Mass m (g)' : 'Khối lượng m (g)'}</span>
-                    <span className="text-cyan-300">{massGrams} g</span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={0.05}
+                        max={50}
+                        step={0.05}
+                        value={massGrams}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value);
+                          if (Number.isFinite(v) && v > 0) setMassGrams(Math.min(50, Number(v.toFixed(2))));
+                        }}
+                        className="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/50 text-right font-mono text-cyan-300 text-xs focus:outline-none"
+                      />
+                      <span className="text-cyan-300 font-mono">g</span>
+                    </div>
                   </div>
                   <input
                     type="range"
-                    min={0.1}
+                    min={0.05}
                     max={20}
-                    step={0.1}
-                    value={massGrams}
+                    step={0.05}
+                    value={Math.min(20, massGrams)}
                     onChange={(e) => setMassGrams(Number(e.target.value))}
                     className="w-full accent-cyan-500"
                   />
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {[0.1, 0.5, 1.0, 2.0, 5.0, 10.0].map((presetG) => (
+                      <button
+                        key={presetG}
+                        type="button"
+                        onClick={() => setMassGrams(presetG)}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border ${
+                          massGrams === presetG
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-300'
+                            : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-cyan-500/50'
+                        }`}
+                      >
+                        {presetG}g
+                      </button>
+                    ))}
+                  </div>
+                  {configChem.molarMass && (
+                    <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between text-[11px]">
+                      <span className="text-slate-400">{isEn ? 'Calculated moles (n = m/M):' : 'Số mol tương ứng (n = m/M):'}</span>
+                      <span className="font-mono font-extrabold text-emerald-300">
+                        {(massGrams / configChem.molarMass).toFixed(4)} mol
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-bold mb-1">{isEn ? 'Solid Form' : 'Dạng tồn tại'}</label>
@@ -585,35 +630,108 @@ export const ChemicalInventoryPanel: React.FC<{ onActionDone?: () => void }> = (
             ) : (
               <div className="space-y-3">
                 <div>
-                  <div className="flex justify-between text-xs font-bold mb-1">
-                    <span>{isEn ? 'Volume V (mL)' : 'Thể tích V (mL)'}</span>
-                    <span className="text-cyan-300">{volumeMl} mL</span>
+                  <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                    <span>{isEn ? 'Volume V (mL) — micro to macro' : 'Thể tích V (mL) — hỗ trợ vi lượng'}</span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={0.05}
+                        max={250}
+                        step={0.05}
+                        value={volumeMl}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value);
+                          if (Number.isFinite(v) && v > 0) setVolumeMl(Math.min(250, Number(v.toFixed(2))));
+                        }}
+                        className="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/50 text-right font-mono text-cyan-300 text-xs focus:outline-none"
+                      />
+                      <span className="text-cyan-300 font-mono">mL</span>
+                    </div>
                   </div>
                   <input
                     type="range"
-                    min={1}
+                    min={0.1}
                     max={200}
-                    step={1}
-                    value={volumeMl}
-                    onChange={(e) => setVolumeMl(Number(e.target.value))}
+                    step={0.1}
+                    value={Math.min(200, volumeMl)}
+                    onChange={(e) => setVolumeMl(Number(Number(e.target.value).toFixed(2)))}
                     className="w-full accent-cyan-500"
                   />
+                  {/* Quick micro-volume chips (1 drop = 0.05mL, 0.5mL, 1mL, 5mL, 10mL, 25mL, 50mL) */}
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {[
+                      { v: 0.05, label: isEn ? '1 drop (0.05)' : '1 giọt (0.05)' },
+                      { v: 0.2, label: '0.2 mL' },
+                      { v: 0.5, label: '0.5 mL' },
+                      { v: 1, label: '1 mL' },
+                      { v: 5, label: '5 mL' },
+                      { v: 10, label: '10 mL' },
+                      { v: 25, label: '25 mL' },
+                      { v: 50, label: '50 mL' },
+                    ].map((chip) => (
+                      <button
+                        key={chip.v}
+                        type="button"
+                        onClick={() => setVolumeMl(chip.v)}
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border ${
+                          volumeMl === chip.v
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-300'
+                            : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-cyan-500/50'
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 {configChem.state === 'aqueous' && (
-                  <div>
-                    <div className="flex justify-between text-xs font-bold mb-1">
-                      <span>{isEn ? 'Molarity C_M (M)' : 'Nồng độ mol C_M (M)'}</span>
-                      <span className="text-cyan-300">{molarity.toFixed(2)} M</span>
+                  hasFixedConcentration(configChem) ? (
+                    <div className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-300">
+                        {isEn ? 'Fixed Label Concentration' : 'Nồng độ cố định theo nhãn'}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-extrabold">
+                        {configChem.concentration || configChem.formula}
+                      </span>
                     </div>
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={2.0}
-                      step={0.1}
-                      value={molarity}
-                      onChange={(e) => setMolarity(Number(e.target.value))}
-                      className="w-full accent-cyan-500"
-                    />
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                        <span>{isEn ? 'Molarity C_M (M)' : 'Nồng độ mol C_M (M)'}</span>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0.01}
+                            max={6.0}
+                            step={0.05}
+                            value={molarity}
+                            onChange={(e) => {
+                              const v = parseFloat(e.target.value);
+                              if (Number.isFinite(v) && v > 0) setMolarity(Math.min(6, Number(v.toFixed(2))));
+                            }}
+                            className="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-cyan-500/50 text-right font-mono text-cyan-300 text-xs focus:outline-none"
+                          />
+                          <span className="text-cyan-300 font-mono">M</span>
+                        </div>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.05}
+                        max={3.0}
+                        step={0.05}
+                        value={Math.min(3.0, molarity)}
+                        onChange={(e) => setMolarity(Number(Number(e.target.value).toFixed(2)))}
+                        className="w-full accent-cyan-500"
+                      />
+                    </div>
+                  )
+                )}
+                {configChem.state === 'aqueous' && (
+                  <div className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">{isEn ? 'Solute moles (n = C_M · V):' : 'Số mol chất tan (n = C_M · V):'}</span>
+                    <span className="font-mono font-extrabold text-emerald-300">
+                      {((molarity * volumeMl) / 1000).toFixed(5)} mol
+                    </span>
                   </div>
                 )}
               </div>

@@ -2,13 +2,13 @@
 // Standardized Bilingual Periodic Table dataset aligned with GDPT 2018 Curriculum (IUPAC)
 // Includes first 20 elements + 13 core transition/heavy elements (Cr, Mn, Fe, Cu, Zn, Br, Ag, Sn, I, Ba, Au, Hg, Pb)
 
-import { PeriodicElementData } from '../types/curriculum';
+import { PeriodicElementData } from '../types';
 
 export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 1,
     symbol: 'H',
-    name_vi: 'Hydrogen (Hiđro)',
+    name_vi: 'Hydrogen (Hydrogen)',
     name_iupac: 'Hydrogen',
     atomicMass: 1,
     period: 1,
@@ -123,7 +123,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 6,
     symbol: 'C',
-    name_vi: 'Carbon (Cacbon)',
+    name_vi: 'Carbon (Carbon)',
     name_iupac: 'Carbon',
     atomicMass: 12,
     period: 2,
@@ -169,7 +169,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 8,
     symbol: 'O',
-    name_vi: 'Oxygen (Oxi)',
+    name_vi: 'Oxygen (Oxygen)',
     name_iupac: 'Oxygen',
     atomicMass: 16,
     period: 2,
@@ -238,7 +238,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 11,
     symbol: 'Na',
-    name_vi: 'Sodium (Natri)',
+    name_vi: 'Sodium (Sodium)',
     name_iupac: 'Sodium',
     atomicMass: 23,
     period: 3,
@@ -261,7 +261,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 12,
     symbol: 'Mg',
-    name_vi: 'Magnesium (Magie)',
+    name_vi: 'Magnesium (Magnesium)',
     name_iupac: 'Magnesium',
     atomicMass: 24,
     period: 3,
@@ -353,7 +353,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 16,
     symbol: 'S',
-    name_vi: 'Sulfur (Lưu huỳnh)',
+    name_vi: 'Sulfur (Sulfur)',
     name_iupac: 'Sulfur',
     atomicMass: 32,
     period: 3,
@@ -367,7 +367,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
     colorAtRoomTemp_en: 'Bright lemon-yellow solid',
     applications: 'Sản xuất sulfuric acid H₂SO₄, lưu hóa cao su lốp xe, dược phẩm và thuốc diệt nấm.',
     applications_en: 'Industrial H₂SO₄ production, tire rubber vulcanization, and antifungal compounds.',
-    verifiedFunFact: 'Khi đốt cháy, bột lưu huỳnh nóng chảy thành chất lỏng đỏ thẫm và cháy với ngọn lửa màu xanh lam đẹp mắt.',
+    verifiedFunFact: 'Khi đốt cháy, bột sulfur nóng chảy thành chất lỏng đỏ thẫm và cháy với ngọn lửa màu xanh lam đẹp mắt.',
     verifiedFunFact_en: 'Melts into a blood-red liquid when heated and burns with a vivid electric-blue flame.',
     electronegativity: 2.58,
     atomicRadiusPm: 88,
@@ -376,7 +376,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 17,
     symbol: 'Cl',
-    name_vi: 'Chlorine (Clo)',
+    name_vi: 'Chlorine (Chlorine)',
     name_iupac: 'Chlorine',
     atomicMass: 35.5,
     period: 3,
@@ -422,7 +422,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 19,
     symbol: 'K',
-    name_vi: 'Potassium (Kali)',
+    name_vi: 'Potassium (Potassium)',
     name_iupac: 'Potassium',
     atomicMass: 39,
     period: 4,
@@ -434,7 +434,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
     standardState: 'solid',
     colorAtRoomTemp: 'Kim loại trắng bạc',
     colorAtRoomTemp_en: 'Soft silvery-white metal',
-    applications: 'Phân bón Kali (KCl, K₂SO₄), cân bằng điện giải dẫn truyền xung thần kinh và nhịp tim.',
+    applications: 'Phân bón Potassium (KCl, K₂SO₄), cân bằng điện giải dẫn truyền xung thần kinh và nhịp tim.',
     applications_en: 'Agricultural potash fertilizers (KCl) and vital electrolytes driving nerve and heart signals.',
     verifiedFunFact: 'Potassium phản ứng với nước dữ dội hơn Sodium, khí H₂ tự bốc cháy với ngọn lửa màu tím hoa cà đặc trưng.',
     verifiedFunFact_en: 'Reacts violently on water, instantly igniting released H₂ with a distinctive lilac-violet flame.',
@@ -445,7 +445,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 20,
     symbol: 'Ca',
-    name_vi: 'Calcium (Canxi)',
+    name_vi: 'Calcium (Calcium)',
     name_iupac: 'Calcium',
     atomicMass: 40,
     period: 4,
@@ -584,7 +584,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 35,
     symbol: 'Br',
-    name_vi: 'Bromine (Brom)',
+    name_vi: 'Bromine (Bromine)',
     name_iupac: 'Bromine',
     atomicMass: 80,
     period: 4,
@@ -653,7 +653,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 53,
     symbol: 'I',
-    name_vi: 'Iodine (Iot)',
+    name_vi: 'Iodine (Iodine)',
     name_iupac: 'Iodine',
     atomicMass: 127,
     period: 5,
@@ -676,7 +676,7 @@ export const PERIODIC_ELEMENTS_DATA: PeriodicElementData[] = [
   {
     atomicNumber: 56,
     symbol: 'Ba',
-    name_vi: 'Barium (Bari)',
+    name_vi: 'Barium (Barium)',
     name_iupac: 'Barium',
     atomicMass: 137,
     period: 6,

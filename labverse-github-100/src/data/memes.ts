@@ -29,7 +29,7 @@ export const chemMemes: ChemMeme[] = [
   {
     id: 'm3',
     trigger: 'sodium_explode',
-    title: 'Natri: "Tôi là tốc độ!" ⚡',
+    title: 'Sodium: "Tôi là tốc độ!" ⚡',
     caption: 'May mà đây là mô phỏng ảo của LabVerse chứ ngoài đời là bay luôn cặp lông mày rồi đó nha!',
     emoji: '🥽💣',
     badgeText: '100% An Toàn Ảo',

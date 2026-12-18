@@ -326,6 +326,8 @@ export const BenchReagentMesh3D: React.FC<BenchReagentMesh3DProps> = React.memo(
           reagent.position[2]
         );
         currentPosRef.current.lerp(tmpTargetPos, Math.min(1, dt * 14));
+        // Xoay nhẹ mặt nhãn hướng tâm vào mắt người dùng ngồi giữa bàn để không bị nhìn sượt cạnh chai
+        targetRotY = THREE.MathUtils.clamp(-reagent.position[0] * 0.36, -0.46, 0.46);
         targetScale = 1 + hoverProgressRef.current * 0.05;
       }
 
@@ -549,17 +551,17 @@ export const BenchReagentMesh3D: React.FC<BenchReagentMesh3DProps> = React.memo(
             ) : (
               <div className="flex flex-col items-center space-y-0.5 pointer-events-none select-none">
                 <div
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap border shadow-md backdrop-blur-md flex items-center space-x-1 transition-all ${
+                  className={`px-2.5 py-1 rounded-full text-[11.5px] font-black whitespace-nowrap border shadow-lg backdrop-blur-md flex items-center space-x-1.5 transition-all ${
                     isSelected
                       ? reagent.isUncapped
-                        ? 'bg-emerald-950/92 text-emerald-200 border-emerald-400/80'
-                        : 'bg-amber-950/92 text-amber-200 border-amber-400/80'
-                      : 'bg-slate-950/80 text-slate-100 border-white/20'
+                        ? 'bg-emerald-950/95 text-emerald-100 border-emerald-400'
+                        : 'bg-amber-950/95 text-amber-100 border-amber-400'
+                      : 'bg-slate-950/90 text-white border-cyan-400/45'
                   }`}
                 >
                   <span>{reagent.isUncapped ? '🔓' : '🔒'}</span>
-                  <span className="font-mono">{meta.chem.formula}</span>
-                  <span className="text-slate-300 font-semibold">· {doseLabel}</span>
+                  <span className="font-mono tracking-tight">{meta.chem.formula}</span>
+                  <span className="text-cyan-200 font-bold">· {doseLabel}</span>
                 </div>
                 {(isSelected || isHovered) && !isDragging && (
                   <div

@@ -35,7 +35,7 @@ import confetti from 'canvas-confetti';
 import { useNavigate } from 'react-router-dom';
 import { BADGES_CATALOG, UNLOCK_REWARDS, gamificationEngine } from '../../data/gamificationConfig';
 import { STAGE_CHALLENGES, BilingualText } from '../../data/adventureChallenges';
-import { StarRating } from '../../types/gamification';
+import { StarRating } from '../../types';
 import { sound } from '../../services/soundService';
 import { useAuth } from '../../contexts/AuthContext';
 

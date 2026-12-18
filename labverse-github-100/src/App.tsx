@@ -1,5 +1,5 @@
 // src/App.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -11,18 +11,20 @@ import { OPEN_REPORT_MODAL_EVENT, ReportBugModal } from './components/common/Rep
 import { HomePage } from './pages/HomePage';
 import { LabListPage } from './pages/LabListPage';
 import { ExperimentPage } from './pages/ExperimentPage';
-import { PracticePage } from './pages/PracticePage';
-import { TeacherPage } from './pages/TeacherPage';
 import { PricingPage } from './pages/PricingPage';
 import { AppTier } from './types';
 import { storageService } from './services/storage';
 import { CurriculumPage } from './pages/CurriculumPage';
-import { GameMapPage } from './pages/GameMapPage';
-import { PeriodicGamePage } from './pages/PeriodicGamePage';
 import { AuthPage } from './pages/AuthPage';
 import { AdminLogPage } from './pages/AdminLogPage';
-import { LecturesPage } from './pages/LecturesPage';
-import { Lab3DPage } from './pages/Lab3DPage';
+
+// Lazy-load heavy 3D engine & interactive modules for fast initial load on mid-range & mobile devices
+const Lab3DPage = lazy(() => import('./pages/Lab3DPage').then((m) => ({ default: m.Lab3DPage })));
+const OnlineLecturesModule = lazy(() => import('./components/Lectures/OnlineLecturesModule').then((m) => ({ default: m.OnlineLecturesModule })));
+const PracticePage = lazy(() => import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })));
+const TeacherPage = lazy(() => import('./pages/TeacherPage').then((m) => ({ default: m.TeacherPage })));
+const AdventureMap = lazy(() => import('./components/gamification/AdventureMap').then((m) => ({ default: m.AdventureMap })));
+const PeriodicTableGame = lazy(() => import('./components/periodic-table/PeriodicTableGame').then((m) => ({ default: m.PeriodicTableGame })));
 
 interface AppContentProps {
   currentTier: AppTier;
@@ -112,6 +114,13 @@ const AppContent: React.FC<AppContentProps> = ({
 
       {/* Main Content Area */}
       <main className={`flex-1 flex flex-col ${isLab3D ? 'min-h-0 overflow-hidden' : ''}`}>
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center p-10 text-cyan-600 font-bold text-sm">
+              {i18n.language.startsWith('en') ? 'Loading LabVerse module...' : 'Đang tải phân khu LabVerse...'}
+            </div>
+          }
+        >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/virtual-lab" element={<Navigate to="/lab-3d" replace />} />
@@ -155,15 +164,17 @@ const AppContent: React.FC<AppContentProps> = ({
             }
           />
           <Route path="/curriculum" element={<CurriculumPage />} />
-          <Route path="/game-map" element={<GameMapPage />} />
-          <Route path="/adventure" element={<GameMapPage />} />
-          <Route path="/periodic-game" element={<PeriodicGamePage />} />
-          <Route path="/periodic-table" element={<PeriodicGamePage />} />
-          <Route path="/lectures" element={<LecturesPage />} />
+          <Route path="/game-map" element={<div className="flex-1 bg-slate-50 text-slate-800 flex flex-col py-4"><AdventureMap /></div>} />
+          <Route path="/adventure" element={<div className="flex-1 bg-slate-50 text-slate-800 flex flex-col py-4"><AdventureMap /></div>} />
+          <Route path="/periodic-game" element={<div className="flex-1 bg-slate-50 text-slate-800 flex flex-col py-4"><PeriodicTableGame /></div>} />
+          <Route path="/periodic-table" element={<div className="flex-1 bg-slate-50 text-slate-800 flex flex-col py-4"><PeriodicTableGame /></div>} />
+          <Route path="/lectures" element={<div className="flex-1 bg-slate-50 text-slate-900"><OnlineLecturesModule /></div>} />
+          <Route path="/khtn6-hon-hop" element={<Navigate to="/lectures?lesson=khtn6_b16" replace />} />
           <Route path="/lab-3d" element={<RequireLabAuth><Lab3DPage /></RequireLabAuth>} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/admin/logs" element={<AdminLogPage />} />
         </Routes>
+        </Suspense>
       </main>
 
       {/* Footer (hidden on lab-3d for full-screen studio) */}

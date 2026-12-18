@@ -272,7 +272,7 @@ export const InteractiveReagentShelves3D: React.FC = () => {
           <meshStandardMaterial color="#f8fafc" emissive="#e2eef8" emissiveIntensity={0.65} roughness={0.3} />
         </mesh>
 
-        <ShelfSign label="AXIT · BAZƠ · CHỈ THỊ" accent="#ef4444" position={[-2.15, 1.24, 0.218]} width={1.55} />
+        <ShelfSign label="ACID · BASE · CHỈ THỊ" accent="#ef4444" position={[-2.15, 1.24, 0.218]} width={1.55} />
         <ShelfSign label="DUNG MÔI & CHỈ THỊ" accent="#0ea5e9" position={[2.35, 1.24, 0.218]} width={1.45} />
         <ShelfSign label="MUỐI VÔ CƠ (SALTS)" accent="#3b82f6" position={[0, 1.98, 0.218]} width={1.55} />
 

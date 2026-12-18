@@ -19,10 +19,8 @@ import {
 } from 'lucide-react';
 import { getExperimentById } from '../data/experiments';
 import { AppTier, PhenomenonStage } from '../types';
-import { EquationDisplay } from '../components/lab/EquationDisplay';
-import { PhenomenonCard } from '../components/lab/PhenomenonCard';
+import { EquationDisplay, PhenomenonCard, TelemetryPanel } from '../components/lab/LabReadouts';
 import { ToolRack } from '../components/lab/ToolRack';
-import { TelemetryPanel } from '../components/lab/TelemetryPanel';
 import { AITutorSidebar } from '../components/lab/AITutorSidebar';
 import { TitrationCurveChart } from '../components/charts/TitrationCurveChart';
 import { TitrationSim } from '../components/simulations/TitrationSim';

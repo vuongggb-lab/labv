@@ -127,7 +127,7 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
   {
     grade: '8',
     gradeLabel: 'Khoa Học Tự Nhiên 8',
-    subtitle: 'Định luật bảo toàn khối lượng, Mol khí, Axit - Bazơ - Muối & Thang đo pH',
+    subtitle: 'Định luật bảo toàn khối lượng, Mol khí, Acid - Base - Muối & Thang đo pH',
     badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
     topics: [
       {
@@ -145,13 +145,13 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
       },
       {
         id: 'khtn8_ch2',
-        title: 'Axit, Bazơ, Muối & Thang đo pH',
+        title: 'Acid, Base, Muối & Thang đo pH',
         strand: 'Chất & Sự biến đổi',
-        description: 'Phân loại dung dịch theo môi trường axit (pH < 7), trung tính (pH = 7) và kiềm (pH > 7) bằng giấy quỳ tím và phenolphthalein.',
+        description: 'Phân loại dung dịch theo môi trường acid (pH < 7), trung tính (pH = 7) và kiềm (pH > 7) bằng giấy quỳ tím và phenolphthalein.',
         keyPoints: [
-          'Axit làm quỳ tím hóa đỏ, tác dụng kim loại đứng trước H giải phóng khí H₂',
-          'Bazơ tan (kiềm) làm quỳ tím hóa xanh, làm phenolphthalein hóa hồng cánh sen',
-          'Phản ứng trung hòa giữa axit và bazơ luôn tạo thành muối và nước',
+          'Acid làm quỳ tím hóa đỏ, tác dụng kim loại đứng trước H giải phóng khí H₂',
+          'Base tan (kiềm) làm quỳ tím hóa xanh, làm phenolphthalein hóa hồng cánh sen',
+          'Phản ứng trung hòa giữa acid và base luôn tạo thành muối và nước',
         ],
         formula: 'Acid + Base ⟶ Salt + H₂O',
         relatedLabId: 'free_sandbox',
@@ -164,7 +164,7 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
   {
     grade: '9',
     gradeLabel: 'Khoa Học Tự Nhiên 9',
-    subtitle: 'Dãy hoạt động kim loại, Hóa học hữu cơ: Rượu etylic, Axit axetic & Chất béo',
+    subtitle: 'Dãy hoạt động kim loại, Hóa học hữu cơ: Rượu etylic, Acetic acid & Chất béo',
     badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
     topics: [
       {
@@ -174,26 +174,26 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
         description: 'Quy luật tính khử của kim loại: K, Na, Ca, Mg, Al, Zn, Fe, Pb, (H), Cu, Ag, Au.',
         keyPoints: [
           'Kim loại đứng trước Mg phản ứng với nước ở nhiệt độ thường (K, Na, Ca)',
-          'Kim loại đứng trước H phản ứng với axit loãng (HCl, H₂SO₄ loãng) giải phóng khí H₂',
+          'Kim loại đứng trước H phản ứng với acid loãng (HCl, H₂SO₄ loãng) giải phóng khí H₂',
           'Kim loại đứng trước đẩy kim loại đứng sau ra khỏi dung dịch muối',
         ],
         formula: 'Fe + CuSO₄ ⟶ FeSO₄ + Cu↓',
         relatedLabId: 'free_sandbox',
-        labLabel: 'Thử phản ứng Zn, Fe, Cu, Na với Axit & Nước',
+        labLabel: 'Thử phản ứng Zn, Fe, Cu, Na với Acid & Nước',
       },
       {
         id: 'khtn9_ch2',
-        title: 'Hóa hữu cơ cơ bản: Cồn, Axit axetic & Este',
+        title: 'Hóa hữu cơ cơ bản: Cồn, Acetic acid & Ester',
         strand: 'Chất & Sự biến đổi',
-        description: 'Cấu tạo nhóm -OH (alcohol), nhóm -COOH (carboxylic acid) và phản ứng este hóa tạo mùi thơm.',
+        description: 'Cấu tạo nhóm -OH (alcohol), nhóm -COOH (carboxylic acid) và phản ứng ester hóa tạo mùi thơm.',
         keyPoints: [
           'Ethanol (C₂H₅OH) cháy ngọn lửa xanh mờ, tác dụng với kim loại kiềm giải phóng H₂',
-          'Axit axetic (CH₃COOH) mang đầy đủ tính chất của axit yếu, làm đỏ quỳ tím',
-          'Phản ứng este hóa giữa rượu và axit sunfuric đặc làm xúc tác tạo etyl axetat',
+          'Acetic acid (CH₃COOH) mang đầy đủ tính chất của acid yếu, làm đỏ quỳ tím',
+          'Phản ứng ester hóa giữa rượu và sulfuric acid đặc làm xúc tác tạo etyl acetate',
         ],
         formula: 'C₂H₅OH + CH₃COOH ⇌ CH₃COOC₂H₅ + H₂O',
         relatedLabId: 'free_sandbox',
-        labLabel: 'Mô phỏng phản ứng este hóa',
+        labLabel: 'Mô phỏng phản ứng ester hóa',
       },
     ],
   },
@@ -209,10 +209,10 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
         id: 'thpt10_kinetics',
         title: 'Tốc độ phản ứng & Các yếu tố ảnh hưởng (Thí nghiệm dấu thập)',
         strand: 'Chất & Sự biến đổi',
-        description: 'Nghiên cứu ảnh hưởng của nồng độ và nhiệt độ đến tốc độ phản ứng tạo kết tủa keo lưu huỳnh S.',
+        description: 'Nghiên cứu ảnh hưởng của nồng độ và nhiệt độ đến tốc độ phản ứng tạo kết tủa keo sulfur S.',
         keyPoints: [
           'Tốc độ phản ứng tỷ lệ thuận với nồng độ chất phản ứng và nhiệt độ',
-          'Lưu huỳnh S sinh ra dạng vẩn đục che khuất dấu chữ thập dưới đáy cốc đun',
+          'Sulfur S sinh ra dạng vẩn đục che khuất dấu chữ thập dưới đáy cốc đun',
           'Thời gian xuất hiện vẩn đục t càng ngắn ⟹ Tốc độ v = 1/t càng lớn',
         ],
         formula: 'Na₂S₂O₃ + H₂SO₄ ⟶ Na₂SO₄ + S↓ (vàng đục) + SO₂↑ + H₂O',
@@ -221,12 +221,12 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
       },
       {
         id: 'thpt10_halogen',
-        title: 'Tính chất nhóm Halogen: Nước Clo (Cl₂) đẩy Brom (NaBr)',
+        title: 'Tính chất nhóm Halogen: Nước Chlorine (Cl₂) đẩy Bromine (NaBr)',
         strand: 'Chất & Sự biến đổi',
         description: 'Quy luật tính oxi hóa giảm dần từ F₂ > Cl₂ > Br₂ > I₂ trong nhóm VIIA.',
         keyPoints: [
-          'Clo có độ âm điện lớn hơn brom, tính oxi hóa mạnh hơn brom',
-          'Clo đẩy ion Br⁻ ra khỏi muối giải phóng đơn chất Brom màu vàng cam hổ phách',
+          'Chlorine có độ âm điện lớn hơn brom, tính oxi hóa mạnh hơn brom',
+          'Chlorine đẩy ion Br⁻ ra khỏi muối giải phóng đơn chất Bromine màu vàng cam hổ phách',
         ],
         formula: 'Cl₂ + 2NaBr ⟶ 2NaCl + Br₂ (dung dịch hóa vàng cam)',
         relatedLabId: 'thpt_halogen_displacement',
@@ -244,7 +244,7 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
     topics: [
       {
         id: 'thpt11_titration',
-        title: 'Cân bằng trong dung dịch nước & Chuẩn độ Axit - Bazơ',
+        title: 'Cân bằng trong dung dịch nước & Chuẩn độ Acid - Base',
         strand: 'Chất & Sự biến đổi',
         description: 'Phương pháp phân tích thể tích xác định chính xác nồng độ dung dịch HCl bằng dung dịch chuẩn NaOH kèm chỉ thị phenolphthalein.',
         keyPoints: [
@@ -253,11 +253,11 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
         ],
         formula: 'HCl + NaOH ⟶ NaCl + H₂O (C_A · V_A = C_B · V_B)',
         relatedLabId: 'titration',
-        labLabel: 'Làm thí nghiệm Chuẩn độ Axit - Bazơ',
+        labLabel: 'Làm thí nghiệm Chuẩn độ Acid - Base',
       },
       {
         id: 'thpt11_ammonia_complex',
-        title: 'Phản ứng tạo Phức chất Đồng - Amoniac [Cu(NH₃)₄]²⁺',
+        title: 'Phản ứng tạo Phức chất Đồng - Ammonia [Cu(NH₃)₄]²⁺',
         strand: 'Chất & Sự biến đổi',
         description: 'Chuyên đề phức chất hiện đại: Kết tủa Cu(OH)₂ xanh lam nhạt bị hòa tan bởi NH₃ dư tạo phức chất màu xanh lam thẫm rực rỡ.',
         keyPoints: [
@@ -266,20 +266,20 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
         ],
         formula: 'Cu(OH)₂ + 4NH₃ ⟶ [Cu(NH₃)₄](OH)₂ (xanh sapphire thẫm)',
         relatedLabId: 'thpt_copper_ammonia_complex',
-        labLabel: 'Làm thí nghiệm Phức Đồng - Amoniac',
+        labLabel: 'Làm thí nghiệm Phức Đồng - Ammonia',
       },
       {
         id: 'thpt11_polyalcohol',
-        title: 'Tính chất Ancol đa chức có nhóm -OH liền kề (Glixerol + Cu(OH)₂)',
+        title: 'Tính chất Ancol đa chức có nhóm -OH liền kề (Glycerol + Cu(OH)₂)',
         strand: 'Chất & Sự biến đổi',
-        description: 'Phản ứng đặc trưng nhận biết polyalcohol (như glixerol, etylen glycol) phân biệt với ancol đơn chức.',
+        description: 'Phản ứng đặc trưng nhận biết polyalcohol (như glycerol, etylen glycol) phân biệt với ancol đơn chức.',
         keyPoints: [
-          'Tạo phức đồng - glixerol tan trong nước có màu xanh lam thẫm đặc trưng',
+          'Tạo phức đồng - glycerol tan trong nước có màu xanh lam thẫm đặc trưng',
           'Ancol đơn chức như ethanol không có phản ứng này ở điều kiện thường',
         ],
         formula: '2C₃H₅(OH)₃ + Cu(OH)₂ ⟶ [C₃H₅(OH)₂O]₂Cu + 2H₂O',
         relatedLabId: 'thpt_polyalcohol_glycerol',
-        labLabel: 'Làm thí nghiệm Glixerol tác dụng Cu(OH)₂',
+        labLabel: 'Làm thí nghiệm Glycerol tác dụng Cu(OH)₂',
       },
     ],
   },
@@ -295,10 +295,10 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
         id: 'thpt12_glucose',
         title: 'Tính chất Glucose tác dụng Cu(OH)₂ (Nhiệt độ phòng & Đun nóng)',
         strand: 'Chất & Sự biến đổi',
-        description: 'Chứng minh cấu trúc glucose vừa có tính chất ancol đa chức (tạo phức xanh lam), vừa có tính chất anđehit (khử Cu²⁺ tạo kết tủa đỏ gạch Cu₂O).',
+        description: 'Chứng minh cấu trúc glucose vừa có tính chất ancol đa chức (tạo phức xanh lam), vừa có tính chất aldehyde (khử Cu²⁺ tạo kết tủa đỏ gạch Cu₂O).',
         keyPoints: [
           'Nhiệt độ phòng: Tạo phức đồng-glucose màu xanh lam thẫm',
-          'Khi đun sôi: Xuất hiện kết tủa màu đỏ gạch của đồng(I) oxit Cu₂O',
+          'Khi đun sôi: Xuất hiện kết tủa màu đỏ gạch của copper(I) oxide Cu₂O',
         ],
         formula: 'C₆H₁₂O₆ + 2Cu(OH)₂ + NaOH ⟶ C₆H₁₁O₇Na + Cu₂O↓ (đỏ gạch) + 3H₂O',
         relatedLabId: 'thpt_glucose_cuoh2_heat',
@@ -306,20 +306,20 @@ export const GDPT_CURRICULUM_DATA: GradeCurriculum[] = [
       },
       {
         id: 'thpt12_aniline',
-        title: 'Phản ứng thế ở nhân thơm của Anilin tác dụng Nước Brom (Br₂)',
+        title: 'Phản ứng thế ở nhân thơm của Aniline tác dụng Nước Bromine (Br₂)',
         strand: 'Chất & Sự biến đổi',
-        description: 'Ảnh hưởng của nhóm amino (-NH₂) làm tăng mật độ electron ở các vị trí ortho và para, tạo kết tủa trắng 2,4,6-tribromoanilin.',
+        description: 'Ảnh hưởng của nhóm amino (-NH₂) làm tăng mật độ electron ở các vị trí ortho và para, tạo kết tủa trắng 2,4,6-tribromoaniline.',
         keyPoints: [
-          'Anilin làm mất màu nước brom ngay ở điều kiện thường không cần xúc tác',
-          'Sinh ra kết tủa trắng dùng làm thuốc thử nhận biết anilin',
+          'Aniline làm mất màu nước brom ngay ở điều kiện thường không cần xúc tác',
+          'Sinh ra kết tủa trắng dùng làm thuốc thử nhận biết aniline',
         ],
         formula: 'C₆H₅NH₂ + 3Br₂ ⟶ C₆H₂Br₃NH₂↓ (kết tủa trắng) + 3HBr',
         relatedLabId: 'thpt_aniline_bromine',
-        labLabel: 'Làm thí nghiệm Anilin + Nước Brom',
+        labLabel: 'Làm thí nghiệm Aniline + Nước Bromine',
       },
       {
         id: 'thpt12_corrosion',
-        title: 'Hiện tượng Ăn mòn điện hóa học (Pin Fe - Cu trong Axit H₂SO₄)',
+        title: 'Hiện tượng Ăn mòn điện hóa học (Pin Fe - Cu trong Acid H₂SO₄)',
         strand: 'Chất & Sự biến đổi',
         description: 'Cơ chế ăn mòn điện hóa: Sắt (anode) bị ăn mòn mãnh liệt, electron truyền sang dây đồng (cathode) giải phóng khí H₂ ồ ạt.',
         keyPoints: [

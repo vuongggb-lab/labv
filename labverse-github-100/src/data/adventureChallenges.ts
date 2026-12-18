@@ -150,11 +150,11 @@ export const STAGE_CHALLENGES: Record<string, StageChallenge> = {
       {
         id: 'z1_02_q3',
         question: {
-          vi: 'Để tách nhanh bột sắt (Fe) bị lẫn trong bột lưu huỳnh (S), cách đơn giản và hiệu quả nhất là gì?',
+          vi: 'Để tách nhanh bột sắt (Fe) bị lẫn trong bột sulfur (S), cách đơn giản và hiệu quả nhất là gì?',
           en: 'What is the fastest way to separate iron (Fe) filings mixed with sulfur (S) powder?',
         },
         hint: {
-          vi: 'Sắt có tính chất vật lí rất đặc trưng mà lưu huỳnh không có.',
+          vi: 'Sắt có tính chất vật lí rất đặc trưng mà sulfur không có.',
           en: 'Iron has a distinctive magnetic property that sulfur lacks.',
         },
         options: [
@@ -164,7 +164,7 @@ export const STAGE_CHALLENGES: Record<string, StageChallenge> = {
           { text: { vi: 'Dùng giấy quỳ tím', en: 'Test with litmus paper' }, isCorrect: false },
         ],
         explanation: {
-          vi: 'Nam châm hút sắt (vật liệu sắt từ) và để lại bột lưu huỳnh. Chú ý không đun nóng vì Fe + S sẽ phản ứng hóa học tạo FeS!',
+          vi: 'Nam châm hút sắt (vật liệu sắt từ) và để lại bột sulfur. Chú ý không đun nóng vì Fe + S sẽ phản ứng hóa học tạo FeS!',
           en: 'A magnet attracts ferromagnetic iron leaving sulfur behind. Heating would trigger a chemical reaction (Fe + S → FeS)!',
         },
       },

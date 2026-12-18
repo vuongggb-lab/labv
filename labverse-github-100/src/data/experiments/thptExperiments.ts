@@ -13,7 +13,7 @@ export const thptExperiments: ExperimentConfig[] = [
       en: 'Reaction Kinetics: Na₂S₂O₃ + H₂SO₄ (Cross Mark Experiment)',
     },
     subtitle: {
-      vi: 'Khảo sát ảnh hưởng của nồng độ đến tốc độ phản ứng tạo lưu huỳnh keo che khuất dấu thập',
+      vi: 'Khảo sát ảnh hưởng của nồng độ đến tốc độ phản ứng tạo sulfur keo che khuất dấu thập',
       en: 'Investigate concentration effect on reaction rate via colloidal sulfur turbidity obscuring cross mark',
     },
     grade: '10',
@@ -31,7 +31,7 @@ export const thptExperiments: ExperimentConfig[] = [
     },
     objectives: [
       {
-        vi: 'Xác định thời gian phản ứng từ lúc bắt đầu trộn hóa chất đến khi kết tủa lưu huỳnh S che mất dấu thập (+).',
+        vi: 'Xác định thời gian phản ứng từ lúc bắt đầu trộn hóa chất đến khi kết tủa sulfur S che mất dấu thập (+).',
         en: 'Measure reaction elapsed time until sulfur precipitate completely obscures the cross mark (+).',
       },
       {
@@ -67,7 +67,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'na2s2o3',
         formula: 'Na₂S₂O₃',
-        name: { vi: 'Natri thiosunfat (0.1 M)', en: 'Sodium Thiosulfate (0.1 M)' },
+        name: { vi: 'Sodium thiosulfate (0.1 M)', en: 'Sodium Thiosulfate (0.1 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Dung dịch trong suốt không màu', en: 'Clear colorless solution' },
@@ -75,10 +75,10 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'h2so4_1m',
         formula: 'H₂SO₄',
-        name: { vi: 'Axit sunfuric (1.0 M)', en: 'Sulfuric Acid (1.0 M)' },
+        name: { vi: 'Sulfuric acid (1.0 M)', en: 'Sulfuric Acid (1.0 M)' },
         state: 'aqueous',
         color: '#f8fafc',
-        description: { vi: 'Dung dịch axit loãng cung cấp ion H⁺', en: 'Dilute acid providing H⁺ ions' },
+        description: { vi: 'Dung dịch acid loãng cung cấp ion H⁺', en: 'Dilute acid providing H⁺ ions' },
         hazardIcons: ['corrosive'],
       },
     ],
@@ -92,17 +92,17 @@ export const thptExperiments: ExperimentConfig[] = [
       },
       {
         stageId: 'stage_2',
-        thresholdCondition: 'Trộn axit H₂SO₄',
+        thresholdCondition: 'Trộn acid H₂SO₄',
         title: { vi: 'Khởi đầu đục keo', en: 'Onset of Turbidity' },
         observation: { vi: 'Dung dịch bắt đầu chuyển sang màu trắng sữa mờ nhẹ, dấu thập bắt đầu nhạt nhòa.', en: 'Liquid turns milky opalescent; cross mark begins to blur.' },
-        explanation: { vi: 'Ion H⁺ xúc tác phân hủy S₂O₃²⁻ giải phóng các hạt lưu huỳnh (S) kích thước keo nano.', en: 'Protons decompose thiosulfate into nano-sized elemental sulfur colloids.' },
+        explanation: { vi: 'Ion H⁺ xúc tác phân hủy S₂O₃²⁻ giải phóng các hạt sulfur (S) kích thước keo nano.', en: 'Protons decompose thiosulfate into nano-sized elemental sulfur colloids.' },
       },
       {
         stageId: 'stage_3',
         thresholdCondition: 'Phản ứng hoàn tất',
         title: { vi: 'Che khuất hoàn toàn dấu thập', en: 'Cross Mark Completely Concealed' },
         observation: { vi: 'Dung dịch đục ngầu màu vàng sữa, hoàn toàn không còn nhìn thấy dấu thập từ trên xuống; có mùi SO₂ nhẹ.', en: 'Dense yellow milky suspension fully obscures cross mark; slight pungent odor of SO₂.' },
-        explanation: { vi: 'Lưu huỳnh tích tụ đạt mật độ tán xạ quang học cực đại (hiệu ứng Tyndall), che khuất hoàn toàn đáy cốc.', en: 'Colloidal sulfur density reaches threshold optical scattering, fully shielding the bottom mark.' },
+        explanation: { vi: 'Sulfur tích tụ đạt mật độ tán xạ quang học cực đại (hiệu ứng Tyndall), che khuất hoàn toàn đáy cốc.', en: 'Colloidal sulfur density reaches threshold optical scattering, fully shielding the bottom mark.' },
       },
     ],
     instructions: [
@@ -115,19 +115,19 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         step: 2,
         title: { vi: 'Đong dung dịch Na₂S₂O₃', en: 'Measure Na₂S₂O₃ Solution' },
-        action: { vi: 'Dùng ống đong lấy chính xác 30 mL dung dịch Natri thiosunfat (Na₂S₂O₃ 0.1 M) cho vào cốc.', en: 'Measure exactly 30 mL of 0.1 M Na₂S₂O₃ solution and pour into the beaker.' },
+        action: { vi: 'Dùng ống đong lấy chính xác 30 mL dung dịch Sodium thiosulfate (Na₂S₂O₃ 0.1 M) cho vào cốc.', en: 'Measure exactly 30 mL of 0.1 M Na₂S₂O₃ solution and pour into the beaker.' },
         detail: { vi: 'Nhìn từ trên miệng cốc xuống, kiểm tra dấu thập (+) vẫn nhìn thấy hoàn toàn rõ ràng.', en: 'Verify that the cross mark is sharply visible through the transparent liquid.' },
       },
       {
         step: 3,
-        title: { vi: 'Thêm axit H₂SO₄ và bấm giờ', en: 'Add H₂SO₄ & Start Timer' },
-        action: { vi: 'Đong 20 mL dung dịch H₂SO₄ 1M. Đổ nhanh axit vào cốc, đồng thời bấm đồng hồ bấm giây và khuấy nhẹ 3 giây.', en: 'Measure 20 mL of 1M H₂SO₄, pour quickly into beaker, simultaneously start stopwatch and stir for 3 seconds.' },
+        title: { vi: 'Thêm acid H₂SO₄ và bấm giờ', en: 'Add H₂SO₄ & Start Timer' },
+        action: { vi: 'Đong 20 mL dung dịch H₂SO₄ 1M. Đổ nhanh acid vào cốc, đồng thời bấm đồng hồ bấm giây và khuấy nhẹ 3 giây.', en: 'Measure 20 mL of 1M H₂SO₄, pour quickly into beaker, simultaneously start stopwatch and stir for 3 seconds.' },
         detail: { vi: 'Cần thao tác đổ nhanh và dứt khoát để thời điểm bắt đầu phản ứng được đồng bộ chính xác.', en: 'Pour swiftly to synchronize the initial reaction time across repeats.' },
       },
       {
         step: 4,
         title: { vi: 'Quan sát và dừng đồng hồ', en: 'Observe Turbidity & Stop Timer' },
-        action: { vi: 'Nhìn thẳng đứng từ miệng cốc xuống đáy. Khi lưu huỳnh keo vừa che khuất hoàn toàn dấu thập (+), bấm dừng đồng hồ.', en: 'Look vertically down through the beaker. As soon as colloidal sulfur completely obscures the cross, stop the timer.' },
+        action: { vi: 'Nhìn thẳng đứng từ miệng cốc xuống đáy. Khi sulfur keo vừa che khuất hoàn toàn dấu thập (+), bấm dừng đồng hồ.', en: 'Look vertically down through the beaker. As soon as colloidal sulfur completely obscures the cross, stop the timer.' },
         detail: { vi: 'Ghi lại thời gian t (giây). Nồng độ càng lớn thì thời gian t càng ngắn, tốc độ phản ứng v = 1/t càng cao.', en: 'Record elapsed time t. Rate v ∝ 1/t. Higher reactant concentration yields faster sulfur opacity.' },
       },
     ],
@@ -135,7 +135,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         type: 'safety',
         title: { vi: 'Lưu ý khí SO₂ thoát ra', en: 'SO₂ Gas Evolution' },
-        content: { vi: 'Phản ứng sinh ra một lượng nhỏ khí lưu huỳnh đioxit (SO₂) có mùi hắc cay. Tuyệt đối không cúi sát mặt hít sâu miệng cốc; tiến hành trong phòng thoáng khí hoặc gần cửa sổ thông gió.', en: 'A small quantity of pungent SO₂ gas is released. Do not lean directly over the beaker; work in a well-ventilated space.' },
+        content: { vi: 'Phản ứng sinh ra một lượng nhỏ khí sulfur dioxide (SO₂) có mùi hắc cay. Tuyệt đối không cúi sát mặt hít sâu miệng cốc; tiến hành trong phòng thoáng khí hoặc gần cửa sổ thông gió.', en: 'A small quantity of pungent SO₂ gas is released. Do not lean directly over the beaker; work in a well-ventilated space.' },
       },
       {
         type: 'technique',
@@ -145,20 +145,20 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         type: 'misconception',
         title: { vi: 'Lỗi thao tác phổ biến', en: 'Common Pitfalls' },
-        content: { vi: 'Học sinh hay đổ axit từ từ nhỏ giọt hoặc quên bấm đồng hồ cùng lúc khi đổ axit, dẫn đến sai lệch lớn khi vẽ đồ thị tốc độ phản ứng theo nồng độ.', en: 'Pouring acid too hesitantly or delayed stopwatch activation distorts kinetic data.' },
+        content: { vi: 'Học sinh hay đổ acid từ từ nhỏ giọt hoặc quên bấm đồng hồ cùng lúc khi đổ acid, dẫn đến sai lệch lớn khi vẽ đồ thị tốc độ phản ứng theo nồng độ.', en: 'Pouring acid too hesitantly or delayed stopwatch activation distorts kinetic data.' },
       },
     ],
   },
 
-  // 2. THPT Lớp 10: Tính oxi hóa Halogen - Nước clo đẩy bromua
+  // 2. THPT Lớp 10: Tính oxi hóa Halogen - Nước clo đẩy bromide
   {
     id: 'thpt_halogen_displacement',
     title: {
-      vi: 'Nhóm Halogen: Nước Clo (Cl₂) Đẩy Bromua (NaBr)',
+      vi: 'Nhóm Halogen: Nước Chlorine (Cl₂) Đẩy Bromide (NaBr)',
       en: 'Halogen Displacement: Chlorine Water (Cl₂) with NaBr',
     },
     subtitle: {
-      vi: 'So sánh tính oxi hóa: Clo mạnh hơn Brom, đẩy ion Br⁻ thành Brom tự do có màu vàng cam rực rỡ',
+      vi: 'So sánh tính oxi hóa: Chlorine mạnh hơn Bromine, đẩy ion Br⁻ thành Bromine tự do có màu vàng cam rực rỡ',
       en: 'Demonstrate halogen redox reactivity: Chlorine oxidizes bromide ions into free orange bromine',
     },
     grade: '10',
@@ -180,7 +180,7 @@ export const thptExperiments: ExperimentConfig[] = [
         en: 'Verify the decreasing oxidizing trend in Group 17: Cl₂ > Br₂ > I₂.',
       },
       {
-        vi: 'Quan sát sự chuyển đổi màu sắc đặc trưng khi giải phóng đơn chất phi kim Brom.',
+        vi: 'Quan sát sự chuyển đổi màu sắc đặc trưng khi giải phóng đơn chất phi kim Bromine.',
         en: 'Observe the characteristic colorless to vibrant amber-orange color transition of elemental bromine.',
       },
     ],
@@ -212,7 +212,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'nabr',
         formula: 'NaBr',
-        name: { vi: 'Natri bromua (0.5 M)', en: 'Sodium Bromide (0.5 M)' },
+        name: { vi: 'Sodium bromide (0.5 M)', en: 'Sodium Bromide (0.5 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Dung dịch muối halogenua không màu', en: 'Clear colorless halide salt solution' },
@@ -220,7 +220,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'cl2_water',
         formula: 'Cl₂ (aq)',
-        name: { vi: 'Nước Clo bão hòa', en: 'Chlorine Water' },
+        name: { vi: 'Nước Chlorine bão hòa', en: 'Chlorine Water' },
         state: 'aqueous',
         color: '#fef08a',
         description: { vi: 'Dung dịch màu vàng lục nhạt có mùi hắc đặc trưng', en: 'Pale yellow-green solution with characteristic chlorine odor' },
@@ -240,14 +240,14 @@ export const thptExperiments: ExperimentConfig[] = [
         thresholdCondition: 'Nhỏ nước clo Cl₂',
         title: { vi: 'Dung dịch chuyển sang màu vàng cam', en: 'Amber-Orange Transformation' },
         observation: { vi: 'Ngay khi nhỏ nước clo, dung dịch lập tức chuyển sang màu vàng cam hổ phách rực rỡ.', en: 'Immediately upon adding chlorine water, solution turns radiant amber-orange.' },
-        explanation: { vi: 'Clo nhận electron từ ion Br⁻: Cl₂ + 2Br⁻ ⟶ 2Cl⁻ + Br₂. Phân tử Br₂ hòa tan mang màu vàng cam đặc trưng.', en: 'Chlorine oxidizes Br⁻ to free Br₂, which imparts an intense orange-amber color.' },
+        explanation: { vi: 'Chlorine nhận electron từ ion Br⁻: Cl₂ + 2Br⁻ ⟶ 2Cl⁻ + Br₂. Phân tử Br₂ hòa tan mang màu vàng cam đặc trưng.', en: 'Chlorine oxidizes Br⁻ to free Br₂, which imparts an intense orange-amber color.' },
       },
     ],
     instructions: [
       {
         step: 1,
         title: { vi: 'Lấy dung dịch NaBr', en: 'Dispense NaBr Solution' },
-        action: { vi: 'Rót khoảng 30 mL dung dịch muối Natri bromua (NaBr 0.5 M) không màu vào ống nghiệm sạch.', en: 'Pour 30 mL of clear colorless sodium bromide (0.5 M) solution into a clean test tube.' },
+        action: { vi: 'Rót khoảng 30 mL dung dịch muối Sodium bromide (NaBr 0.5 M) không màu vào ống nghiệm sạch.', en: 'Pour 30 mL of clear colorless sodium bromide (0.5 M) solution into a clean test tube.' },
         detail: { vi: 'Kiểm tra dung dịch trong suốt, ống nghiệm sạch không dính hóa chất cũ.', en: 'Ensure the tube is clean and the solution is completely clear.' },
       },
       {
@@ -264,9 +264,9 @@ export const thptExperiments: ExperimentConfig[] = [
       },
       {
         step: 4,
-        title: { vi: 'Ghi nhận hiện tượng Brom tự do', en: 'Confirm Bromine Liberation' },
-        action: { vi: 'Dung dịch lập tức chuyển sang màu vàng cam hổ phách rực rỡ của đơn chất Brom (Br₂).', en: 'Observe the radiant amber-orange color of free dissolved bromine Br₂.' },
-        detail: { vi: 'Kết luận: Tính oxi hóa của Clo mạnh hơn Brom nên Cl₂ đã đẩy ion Br⁻ ra khỏi muối.', en: 'Conclusion: Cl₂ is a stronger oxidizing agent than Br₂, displacing Br⁻ from its salt.' },
+        title: { vi: 'Ghi nhận hiện tượng Bromine tự do', en: 'Confirm Bromine Liberation' },
+        action: { vi: 'Dung dịch lập tức chuyển sang màu vàng cam hổ phách rực rỡ của đơn chất Bromine (Br₂).', en: 'Observe the radiant amber-orange color of free dissolved bromine Br₂.' },
+        detail: { vi: 'Kết luận: Tính oxi hóa của Chlorine mạnh hơn Bromine nên Cl₂ đã đẩy ion Br⁻ ra khỏi muối.', en: 'Conclusion: Cl₂ is a stronger oxidizing agent than Br₂, displacing Br⁻ from its salt.' },
       },
     ],
     precautions: [
@@ -283,12 +283,12 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         type: 'misconception',
         title: { vi: 'Phân biệt màu sắc', en: 'Color Differentiation' },
-        content: { vi: 'Tránh nhầm màu vàng lục nhạt của dung dịch nước clo ban đầu với màu vàng cam hổ phách đậm đặc trưng của đơn chất Brom sinh ra.', en: 'Do not confuse the pale yellow-green tint of chlorine water with the rich orange of generated bromine.' },
+        content: { vi: 'Tránh nhầm màu vàng lục nhạt của dung dịch nước clo ban đầu với màu vàng cam hổ phách đậm đặc trưng của đơn chất Bromine sinh ra.', en: 'Do not confuse the pale yellow-green tint of chlorine water with the rich orange of generated bromine.' },
       },
     ],
   },
 
-  // 3. THPT Lớp 11: Phức chất Amoniac với Đồng(II)
+  // 3. THPT Lớp 11: Phức chất Ammonia với Đồng(II)
   {
     id: 'thpt_copper_ammonia_complex',
     title: {
@@ -310,7 +310,7 @@ export const thptExperiments: ExperimentConfig[] = [
     safetyLevel: 'safe',
     objectives: [
       {
-        vi: 'Quan sát tính bazơ yếu của dung dịch NH₃ tạo kết tủa Cu(OH)₂ màu xanh lam nhạt.',
+        vi: 'Quan sát tính base yếu của dung dịch NH₃ tạo kết tủa Cu(OH)₂ màu xanh lam nhạt.',
         en: 'Observe weak basicity of aqueous NH₃ precipitating light blue Cu(OH)₂.',
       },
       {
@@ -346,7 +346,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'cuso4',
         formula: 'CuSO₄',
-        name: { vi: 'Đồng(II) sunfat (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
+        name: { vi: 'Copper(II) sulfate (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
         state: 'aqueous',
         color: '#38bdf8',
         description: { vi: 'Dung dịch màu xanh lam đặc trưng của ion Cu²⁺ ngậm nước', en: 'Signature blue solution of hydrated Cu²⁺ ions' },
@@ -354,7 +354,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'nh3_aq',
         formula: 'NH₃ (aq)',
-        name: { vi: 'Amoniac dung dịch (1.0 M)', en: 'Aqueous Ammonia (1.0 M)' },
+        name: { vi: 'Ammonia dung dịch (1.0 M)', en: 'Aqueous Ammonia (1.0 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Dung dịch kiềm yếu có mùi khai', en: 'Weak alkaline solution with pungent smell' },
@@ -387,7 +387,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         step: 1,
         title: { vi: 'Rót dung dịch CuSO₄', en: 'Pour CuSO₄ Solution' },
-        action: { vi: 'Rót 20 mL dung dịch Đồng(II) sunfat (CuSO₄ 0.5 M) màu xanh lam nhạt vào bình tam giác.', en: 'Dispense 20 mL of light blue CuSO₄ (0.5 M) into an Erlenmeyer flask.' },
+        action: { vi: 'Rót 20 mL dung dịch Copper(II) sulfate (CuSO₄ 0.5 M) màu xanh lam nhạt vào bình tam giác.', en: 'Dispense 20 mL of light blue CuSO₄ (0.5 M) into an Erlenmeyer flask.' },
         detail: { vi: 'Màu xanh ban đầu do phức bát diện ion đồng ngậm nước [Cu(H₂O)₆]²⁺ tạo nên.', en: 'The initial blue tint originates from hydrated [Cu(H₂O)₆]²⁺ complex ions.' },
       },
       {
@@ -412,8 +412,8 @@ export const thptExperiments: ExperimentConfig[] = [
     precautions: [
       {
         type: 'safety',
-        title: { vi: 'Mùi khai của amoniac', en: 'Pungent Ammonia Odor' },
-        content: { vi: 'Dung dịch amoniac bốc mùi khai rất nồng. Tránh để dung dịch văng bắn vào da, không cúi sát mặt ngửi trực tiếp miệng bình.', en: 'Ammonia has a sharp pungent smell. Avoid skin contact and do not breathe vapors directly.' },
+        title: { vi: 'Mùi khai của ammonia', en: 'Pungent Ammonia Odor' },
+        content: { vi: 'Dung dịch ammonia bốc mùi khai rất nồng. Tránh để dung dịch văng bắn vào da, không cúi sát mặt ngửi trực tiếp miệng bình.', en: 'Ammonia has a sharp pungent smell. Avoid skin contact and do not breathe vapors directly.' },
       },
       {
         type: 'technique',
@@ -479,7 +479,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'cuso4',
         formula: 'CuSO₄',
-        name: { vi: 'Đồng(II) sunfat (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
+        name: { vi: 'Copper(II) sulfate (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
         state: 'aqueous',
         color: '#38bdf8',
         description: { vi: 'Cung cấp ion Cu²⁺', en: 'Provides Cu²⁺ cations' },
@@ -487,7 +487,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'naoh_1m',
         formula: 'NaOH',
-        name: { vi: 'Natri hiđroxit (1.0 M)', en: 'Sodium Hydroxide (1.0 M)' },
+        name: { vi: 'Sodium hydroxide (1.0 M)', en: 'Sodium Hydroxide (1.0 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Tạo môi trường kiềm kết tủa Cu(OH)₂', en: 'Alkaline reagent for Cu(OH)₂' },
@@ -496,7 +496,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'glycerol',
         formula: 'C₃H₅(OH)₃',
-        name: { vi: 'Glycerol (Glixerol)', en: 'Glycerol (Propan-1,2,3-triol)' },
+        name: { vi: 'Glycerol (Glycerol)', en: 'Glycerol (Propan-1,2,3-triol)' },
         state: 'liquid',
         color: '#ffffff',
         description: { vi: 'Chất lỏng sánh không màu, có 3 nhóm -OH kề nhau', en: 'Viscous colorless liquid with 3 adjacent -OH groups' },
@@ -528,8 +528,8 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         step: 2,
         title: { vi: 'Nhỏ Glycerol vào kết tủa', en: 'Add Glycerol to Precipitate' },
-        action: { vi: 'Nhỏ 15 mL Glycerol (glixerol) lỏng sánh không màu vào ống nghiệm chứa kết tủa xanh.', en: 'Add 15 mL viscous glycerol liquid into the blue precipitate suspension.' },
-        detail: { vi: 'Glycerol có 3 nhóm -OH gắn liền kề nhau trên mạch 3 cacbon: CH₂OH-CHOH-CH₂OH.', en: 'Glycerol contains three contiguous hydroxyl groups on a propane skeleton.' },
+        action: { vi: 'Nhỏ 15 mL Glycerol (glycerol) lỏng sánh không màu vào ống nghiệm chứa kết tủa xanh.', en: 'Add 15 mL viscous glycerol liquid into the blue precipitate suspension.' },
+        detail: { vi: 'Glycerol có 3 nhóm -OH gắn liền kề nhau trên mạch 3 carbon: CH₂OH-CHOH-CH₂OH.', en: 'Glycerol contains three contiguous hydroxyl groups on a propane skeleton.' },
       },
       {
         step: 3,
@@ -558,7 +558,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         type: 'misconception',
         title: { vi: 'Điều kiện nhóm -OH kề nhau', en: 'Vicinal -OH Requirement' },
-        content: { vi: 'Chỉ các ancol có ít nhất hai nhóm -OH liên kết với hai nguyên tử cacbon CẠNH NHAU mới tạo được phức chelate vòng 5 cạnh bền vững (propan-1,3-diol không có phản ứng này).', en: 'Only vicinal diols/polyols with adjacent -OH groups can form the stable 5-membered chelate ring.' },
+        content: { vi: 'Chỉ các ancol có ít nhất hai nhóm -OH liên kết với hai nguyên tử carbon CẠNH NHAU mới tạo được phức chelate vòng 5 cạnh bền vững (propan-1,3-diol không có phản ứng này).', en: 'Only vicinal diols/polyols with adjacent -OH groups can form the stable 5-membered chelate ring.' },
       },
     ],
   },
@@ -624,7 +624,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'cuso4',
         formula: 'CuSO₄',
-        name: { vi: 'Đồng(II) sunfat (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
+        name: { vi: 'Copper(II) sulfate (0.5 M)', en: 'Copper(II) Sulfate (0.5 M)' },
         state: 'aqueous',
         color: '#38bdf8',
         description: { vi: 'Thuốc thử tạo Cu(OH)₂', en: 'Reagent for Cu(OH)₂ generation' },
@@ -632,7 +632,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'naoh_1m',
         formula: 'NaOH',
-        name: { vi: 'Natri hiđroxit (1.0 M)', en: 'Sodium Hydroxide (1.0 M)' },
+        name: { vi: 'Sodium hydroxide (1.0 M)', en: 'Sodium Hydroxide (1.0 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Tạo môi trường kiềm cho phản ứng khử', en: 'Provides alkaline medium for reduction' },
@@ -660,7 +660,7 @@ export const thptExperiments: ExperimentConfig[] = [
         thresholdCondition: 'Đun nóng trên 75°C',
         title: { vi: 'Xuất hiện kết tủa màu đỏ gạch Cu₂O', en: 'Dense Brick-Red Cu₂O Precipitation' },
         observation: { vi: 'Màu xanh biến mất, xuất hiện kết tủa màu đỏ gạch của Cu₂O lắng xuống đáy ống nghiệm.', en: 'Deep blue color fades out; thick brick-red precipitate of Cu₂O settles at bottom.' },
-        explanation: { vi: 'Nhiệt độ kích hoạt nhóm aldehyde (-CHO) khử Cu²⁺ về Cu⁺, tạo đồng(I) oxit Cu₂O màu đỏ gạch không tan.', en: 'Thermal energy activates aldehyde oxidation, reducing Cu(II) to insoluble brick-red Cu(I) oxide.' },
+        explanation: { vi: 'Nhiệt độ kích hoạt nhóm aldehyde (-CHO) khử Cu²⁺ về Cu⁺, tạo copper(I) oxide Cu₂O màu đỏ gạch không tan.', en: 'Thermal energy activates aldehyde oxidation, reducing Cu(II) to insoluble brick-red Cu(I) oxide.' },
       },
     ],
     instructions: [
@@ -708,15 +708,15 @@ export const thptExperiments: ExperimentConfig[] = [
     ],
   },
 
-  // 6. THPT Lớp 12: Nhận biết Amine thơm Anilin bằng nước Brom
+  // 6. THPT Lớp 12: Nhận biết Amine thơm Aniline bằng nước Bromine
   {
     id: 'thpt_aniline_bromine',
     title: {
-      vi: 'Hợp Chất Chứa Nitrogen: Nhận Biết Anilin Bằng Nước Brom',
+      vi: 'Hợp Chất Chứa Nitrogen: Nhận Biết Aniline Bằng Nước Bromine',
       en: 'Aromatic Amine Chemistry: Aniline Reaction with Bromine Water',
     },
     subtitle: {
-      vi: 'Phản ứng thế nguyên tử hydro trong nhân thơm tạo kết tủa trắng vón 2,4,6-tribromoanilin',
+      vi: 'Phản ứng thế nguyên tử hydro trong nhân thơm tạo kết tủa trắng vón 2,4,6-tribromoaniline',
       en: 'Electrophilic aromatic substitution yielding white 2,4,6-tribromoaniline precipitate',
     },
     grade: '12',
@@ -729,7 +729,7 @@ export const thptExperiments: ExperimentConfig[] = [
     isVirtualLabPreset: true,
     safetyLevel: 'caution',
     safetyWarning: {
-      vi: 'Anilin và nước brom đều độc qua đường tiếp xúc da. Thao tác cẩn thận, tránh dây bẩn.',
+      vi: 'Aniline và nước brom đều độc qua đường tiếp xúc da. Thao tác cẩn thận, tránh dây bẩn.',
       en: 'Both aniline and bromine cause chemical irritation on skin contact. Wear gloves.',
     },
     objectives: [
@@ -738,7 +738,7 @@ export const thptExperiments: ExperimentConfig[] = [
         en: 'Demonstrate ring-activation effect of amino (-NH₂) group boosting electron density at ortho/para sites.',
       },
       {
-        vi: 'Nắm vững phản ứng đặc trưng phân biệt anilin với amin no và các hợp chất hydrocarbon thơm khác.',
+        vi: 'Nắm vững phản ứng đặc trưng phân biệt aniline với amin no và các hợp chất hydrocarbon thơm khác.',
         en: 'Master signature qualitative test distinguishing aniline from aliphatic amines.',
       },
     ],
@@ -762,14 +762,14 @@ export const thptExperiments: ExperimentConfig[] = [
         id: 'dropper',
         name: { vi: 'Ống nhỏ giọt thủy tinh', en: 'Glass Pipette Dropper' },
         type: 'dropper',
-        description: { vi: 'Nhỏ nước brom vào anilin', en: 'Dispensing bromine water into aniline' },
+        description: { vi: 'Nhỏ nước brom vào aniline', en: 'Dispensing bromine water into aniline' },
       },
     ],
     reagents: [
       {
         id: 'aniline',
         formula: 'C₆H₅NH₂',
-        name: { vi: 'Anilin (Phenylamin)', en: 'Aniline (Phenylamine)' },
+        name: { vi: 'Aniline (Phenylamin)', en: 'Aniline (Phenylamine)' },
         state: 'liquid',
         color: '#fef3c7',
         description: { vi: 'Chất lỏng dạng dầu màu vàng hổ phách rất nhạt, ít tan trong nước', en: 'Oily pale amber liquid, sparingly soluble in water' },
@@ -778,7 +778,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'br2_water',
         formula: 'Br₂ (aq)',
-        name: { vi: 'Nước Brom bão hòa', en: 'Bromine Water' },
+        name: { vi: 'Nước Bromine bão hòa', en: 'Bromine Water' },
         state: 'aqueous',
         color: '#ea580c',
         description: { vi: 'Dung dịch màu nâu đỏ / vàng cam đặc trưng', en: 'Characteristic orange-brown aqueous solution' },
@@ -789,29 +789,29 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         stageId: 'stage_1',
         thresholdCondition: 'Ban đầu',
-        title: { vi: 'Anilin phân lớp trong nước', en: 'Aniline Oily Layer' },
-        observation: { vi: 'Anilin tạo thành các giọt dầu lơ lửng hoặc lắng xuống đáy do nặng hơn nước.', en: 'Aniline forms distinct oily immiscible droplets.' },
-        explanation: { vi: 'Phân tử có vòng benzen kị nước nên anilin ít tan trong nước ở nhiệt độ thường.', en: 'Hydrophobic aromatic ring renders aniline poorly soluble in water.' },
+        title: { vi: 'Aniline phân lớp trong nước', en: 'Aniline Oily Layer' },
+        observation: { vi: 'Aniline tạo thành các giọt dầu lơ lửng hoặc lắng xuống đáy do nặng hơn nước.', en: 'Aniline forms distinct oily immiscible droplets.' },
+        explanation: { vi: 'Phân tử có vòng benzen kị nước nên aniline ít tan trong nước ở nhiệt độ thường.', en: 'Hydrophobic aromatic ring renders aniline poorly soluble in water.' },
       },
       {
         stageId: 'stage_2',
         thresholdCondition: 'Nhỏ nước brom và lắc nhẹ',
         title: { vi: 'Mất màu và xuất hiện kết tủa trắng', en: 'Instant Decolorization & White Precipitate' },
-        observation: { vi: 'Nước brom bị mất màu ngay lập tức; đồng thời xuất hiện kết tủa trắng vón 2,4,6-tribromoanilin.', en: 'Bromine color is bleached instantly; curd-like white precipitate of 2,4,6-tribromoaniline appears.' },
-        explanation: { vi: 'Nhóm -NH₂ liên hợp mạnh kích hoạt vị trí 2,4,6 thế cả 3 nguyên tử Brom mà không cần xúc tác.', en: 'Strong +R resonance from -NH₂ activates all ortho/para positions without catalyst.' },
+        observation: { vi: 'Nước brom bị mất màu ngay lập tức; đồng thời xuất hiện kết tủa trắng vón 2,4,6-tribromoaniline.', en: 'Bromine color is bleached instantly; curd-like white precipitate of 2,4,6-tribromoaniline appears.' },
+        explanation: { vi: 'Nhóm -NH₂ liên hợp mạnh kích hoạt vị trí 2,4,6 thế cả 3 nguyên tử Bromine mà không cần xúc tác.', en: 'Strong +R resonance from -NH₂ activates all ortho/para positions without catalyst.' },
       },
     ],
     instructions: [
       {
         step: 1,
-        title: { vi: 'Nạp Anilin vào ống nghiệm', en: 'Dispense Aniline' },
-        action: { vi: 'Rót 15 mL Anilin nguyên chất (dạng dầu lỏng màu vàng nhạt) vào ống nghiệm sạch.', en: 'Dispense 15 mL of pure oily aniline into a clean test tube.' },
-        detail: { vi: 'Anilin rất ít tan trong nước và tạo thành các giọt dầu lơ lửng.', en: 'Aniline is sparingly soluble in water, forming suspended oily droplets.' },
+        title: { vi: 'Nạp Aniline vào ống nghiệm', en: 'Dispense Aniline' },
+        action: { vi: 'Rót 15 mL Aniline nguyên chất (dạng dầu lỏng màu vàng nhạt) vào ống nghiệm sạch.', en: 'Dispense 15 mL of pure oily aniline into a clean test tube.' },
+        detail: { vi: 'Aniline rất ít tan trong nước và tạo thành các giọt dầu lơ lửng.', en: 'Aniline is sparingly soluble in water, forming suspended oily droplets.' },
       },
       {
         step: 2,
-        title: { vi: 'Nhỏ nước Brom (Br₂)', en: 'Add Bromine Water' },
-        action: { vi: 'Rót từ từ 30 mL dung dịch nước Brom màu vàng cam vào ống nghiệm chứa Anilin.', en: 'Add 30 mL orange bromine water into the test tube containing aniline.' },
+        title: { vi: 'Nhỏ nước Bromine (Br₂)', en: 'Add Bromine Water' },
+        action: { vi: 'Rót từ từ 30 mL dung dịch nước Bromine màu vàng cam vào ống nghiệm chứa Aniline.', en: 'Add 30 mL orange bromine water into the test tube containing aniline.' },
         detail: { vi: 'Cặp electron tự do trên nguyên tử Nito liên hợp với hệ pi thơm làm tăng mật độ điện tích âm ở vị trí ortho và para.', en: 'The nitrogen lone pair donates into the ring, highly activating the 2, 4, 6 positions.' },
       },
       {
@@ -822,26 +822,26 @@ export const thptExperiments: ExperimentConfig[] = [
       },
       {
         step: 4,
-        title: { vi: 'Quan sát kết tủa trắng 2,4,6-tribromoanilin', en: 'Observe White Curd Precipitate' },
+        title: { vi: 'Quan sát kết tủa trắng 2,4,6-tribromoaniline', en: 'Observe White Curd Precipitate' },
         action: { vi: 'Màu vàng cam của nước brom biến mất, xuất hiện kết tủa trắng vón lắng xuống đáy ống nghiệm.', en: 'Bromine color disappears completely, depositing dense white curd precipitate of 2,4,6-tribromoaniline.' },
-        detail: { vi: 'Đây là phản ứng định tính kinh điển nhận biết Anilin trong các đề thi THPT Quốc gia.', en: 'Signature qualitative test for aromatic amine identification.' },
+        detail: { vi: 'Đây là phản ứng định tính kinh điển nhận biết Aniline trong các đề thi THPT Quốc gia.', en: 'Signature qualitative test for aromatic amine identification.' },
       },
     ],
     precautions: [
       {
         type: 'safety',
-        title: { vi: 'Độc tính cao của Anilin và Brom', en: 'Severe Toxicity Warning' },
-        content: { vi: 'Cả Anilin và nước Brom đều rất độc, hấp thụ nhanh qua da và màng nhầy gây methemoglobin trong máu và bỏng da. Bắt buộc đeo găng tay bảo hộ khi làm thí nghiệm.', en: 'Both aniline and bromine are toxic and penetrate skin. Nitrile gloves and goggles are mandatory.' },
+        title: { vi: 'Độc tính cao của Aniline và Bromine', en: 'Severe Toxicity Warning' },
+        content: { vi: 'Cả Aniline và nước Bromine đều rất độc, hấp thụ nhanh qua da và màng nhầy gây methemoglobin trong máu và bỏng da. Bắt buộc đeo găng tay bảo hộ khi làm thí nghiệm.', en: 'Both aniline and bromine are toxic and penetrate skin. Nitrile gloves and goggles are mandatory.' },
       },
       {
         type: 'technique',
         title: { vi: 'Lắc đều tiếp xúc pha', en: 'Phase Contact Agitation' },
-        content: { vi: 'Do anilin dạng dầu không tan trong nước, cần lắc nhẹ đều tay để phản ứng diễn ra hoàn toàn, tránh dư brom chưa phản ứng.', en: 'Swirl gently but thoroughly to overcome liquid-liquid interfacial resistance.' },
+        content: { vi: 'Do aniline dạng dầu không tan trong nước, cần lắc nhẹ đều tay để phản ứng diễn ra hoàn toàn, tránh dư brom chưa phản ứng.', en: 'Swirl gently but thoroughly to overcome liquid-liquid interfacial resistance.' },
       },
       {
         type: 'misconception',
         title: { vi: 'Không cần chất xúc tác Fe', en: 'No Catalyst Required' },
-        content: { vi: 'Khác với benzen cần bột sắt đun nóng mới thế brom, nhân thơm của Anilin đã được hoạt hóa cực mạnh bởi nhóm -NH₂ nên thế ngay 3 nguyên tử Brom ở điều kiện thường mà không cần xúc tác.', en: 'Unlike benzene, aniline does not require Fe catalyst due to strong activating effect of -NH₂.' },
+        content: { vi: 'Khác với benzen cần bột sắt đun nóng mới thế brom, nhân thơm của Aniline đã được hoạt hóa cực mạnh bởi nhóm -NH₂ nên thế ngay 3 nguyên tử Bromine ở điều kiện thường mà không cần xúc tác.', en: 'Unlike benzene, aniline does not require Fe catalyst due to strong activating effect of -NH₂.' },
       },
     ],
   },
@@ -891,7 +891,7 @@ export const thptExperiments: ExperimentConfig[] = [
         name: { vi: 'Cốc đun thủy tinh 250 mL', en: '250 mL Glass Beaker' },
         type: 'beaker',
         capacity: 250,
-        description: { vi: 'Chứa dung dịch axit và hai thanh kim loại', en: 'Holds acid electrolyte and metal electrodes' },
+        description: { vi: 'Chứa dung dịch acid và hai thanh kim loại', en: 'Holds acid electrolyte and metal electrodes' },
       },
       {
         id: 'tweezers',
@@ -904,7 +904,7 @@ export const thptExperiments: ExperimentConfig[] = [
       {
         id: 'h2so4_1m',
         formula: 'H₂SO₄',
-        name: { vi: 'Axit sunfuric (1.0 M)', en: 'Sulfuric Acid (1.0 M)' },
+        name: { vi: 'Sulfuric acid (1.0 M)', en: 'Sulfuric Acid (1.0 M)' },
         state: 'aqueous',
         color: '#f8fafc',
         description: { vi: 'Dung dịch chất điện li', en: 'Electrolyte solution' },
@@ -946,9 +946,9 @@ export const thptExperiments: ExperimentConfig[] = [
     instructions: [
       {
         step: 1,
-        title: { vi: 'Nạp dung dịch axit vào cốc', en: 'Dispense Acid Solution' },
+        title: { vi: 'Nạp dung dịch acid vào cốc', en: 'Dispense Acid Solution' },
         action: { vi: 'Rót 50 mL dung dịch H₂SO₄ 1M loãng vào cốc thủy tinh 250 mL sạch.', en: 'Pour 50 mL of 1M dilute H₂SO₄ into a clean 250 mL beaker.' },
-        detail: { vi: 'Dung dịch axit đóng vai trò là môi trường chất điện li dẫn điện ion.', en: 'The acid solution serves as the conducting electrolyte medium.' },
+        detail: { vi: 'Dung dịch acid đóng vai trò là môi trường chất điện li dẫn điện ion.', en: 'The acid solution serves as the conducting electrolyte medium.' },
       },
       {
         step: 2,
@@ -972,18 +972,18 @@ export const thptExperiments: ExperimentConfig[] = [
     precautions: [
       {
         type: 'safety',
-        title: { vi: 'Axit H₂SO₄ loãng ăn mòn', en: 'Dilute Acid Handling' },
-        content: { vi: 'Axit H₂SO₄ loãng có tính ăn mòn da và làm mục quần áo. Luôn đeo găng tay bảo hộ và rửa ngay dưới vòi nước nếu vô tình dính phải.', en: 'Dilute H₂SO₄ causes skin irritation and fabric damage. Rinse with running water if splashed.' },
+        title: { vi: 'Acid H₂SO₄ loãng ăn mòn', en: 'Dilute Acid Handling' },
+        content: { vi: 'Acid H₂SO₄ loãng có tính ăn mòn da và làm mục quần áo. Luôn đeo găng tay bảo hộ và rửa ngay dưới vòi nước nếu vô tình dính phải.', en: 'Dilute H₂SO₄ causes skin irritation and fabric damage. Rinse with running water if splashed.' },
       },
       {
         type: 'technique',
         title: { vi: 'Đánh sạch bề mặt kim loại', en: 'Polish Metal Surfaces' },
-        content: { vi: 'Đinh sắt và dây đồng phải được dùng giấy ráp đánh sạch lớp gỉ oxit trước khi làm thí nghiệm để đảm bảo tiếp xúc điện trở thấp giữa hai kim loại.', en: 'Polish iron and copper thoroughly with sandpaper to ensure minimal contact resistance.' },
+        content: { vi: 'Đinh sắt và dây đồng phải được dùng giấy ráp đánh sạch lớp gỉ oxide trước khi làm thí nghiệm để đảm bảo tiếp xúc điện trở thấp giữa hai kim loại.', en: 'Polish iron and copper thoroughly with sandpaper to ensure minimal contact resistance.' },
       },
       {
         type: 'misconception',
         title: { vi: 'Bản chất sự thoát khí ở thanh đồng', en: 'Gas Mechanism on Copper' },
-        content: { vi: 'Đồng KHÔNG phản ứng với H₂SO₄ loãng. Khí H₂ thoát ra trên bề mặt dây đồng là do electron từ sắt truyền sang dây đồng rồi cấp cho các ion H⁺ trong dung dịch axit!', en: 'Copper DOES NOT react with dilute acid. H₂ evolves on Cu solely because Cu acts as cathode transferring electrons from Fe to H⁺!' },
+        content: { vi: 'Đồng KHÔNG phản ứng với H₂SO₄ loãng. Khí H₂ thoát ra trên bề mặt dây đồng là do electron từ sắt truyền sang dây đồng rồi cấp cho các ion H⁺ trong dung dịch acid!', en: 'Copper DOES NOT react with dilute acid. H₂ evolves on Cu solely because Cu acts as cathode transferring electrons from Fe to H⁺!' },
       },
     ],
   },

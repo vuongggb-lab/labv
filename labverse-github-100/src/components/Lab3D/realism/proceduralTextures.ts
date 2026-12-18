@@ -328,44 +328,49 @@ export function getBottleLabelTexture(title: string, subtitle: string, accent: s
   return tex;
 }
 
-/** Nhãn dán siêu sắc nét (512x256, anisotropy 16) cho toàn bộ 65 chai/lọ hóa chất tương tác trên kệ */
+/** Nhãn dán siêu sắc nét (1024x512 Ultra-Contrast, anisotropy 16) cho toàn bộ 65 chai/lọ hóa chất trên kệ & trên bàn */
 export function getMiniBottleLabelTexture(formula: string, sub: string, accent: string): THREE.Texture {
-  const key = `mini_lbl_hd_${formula}_${sub}_${accent}`;
+  const key = `mini_lbl_uhd2_${formula}_${sub}_${accent}`;
   if (cache.has(key)) return cache.get(key)!;
-  const w = 512;
-  const h = 256;
+  const w = 1024;
+  const h = 512;
   const [c, ctx] = makeCanvas(w, h);
 
-  ctx.fillStyle = '#fffdf8';
+  // Nền trắng tinh độ tương phản tối đa chống mờ chữ ở khoảng cách xa
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
 
-  // Dải màu phân loại hóa chất phía trên
+  // Dải màu phân loại hóa chất phía trên + trích xuất nồng độ (98%, 68%, 12M, 1M...)
   ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, w, 54);
+  ctx.fillRect(0, 0, w, 104);
+
+  const concMatch = formula.match(/\(([^)]+)\)/);
+  const concBadge = concMatch ? concMatch[1].trim() : '';
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '900 44px "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('ANALYTICAL REAGENT · LABVERSE', w / 2, 28);
+  ctx.fillText(concBadge ? `REAGENT · ${concBadge.toUpperCase()}` : 'ANALYTICAL REAGENT', w / 2, 54);
 
-  // Công thức hóa học lớn, siêu rõ nét
-  ctx.fillStyle = '#090d16';
+  // Công thức hóa học cỡ cực lớn, nét đậm đen tuyền
+  ctx.fillStyle = '#020617';
   const cleanFormula = formula.split('(')[0].trim() || formula;
-  const displayFormula = cleanFormula.length > 13 ? cleanFormula.slice(0, 13) : cleanFormula;
-  const fSize = displayFormula.length > 9 ? 54 : displayFormula.length > 6 ? 68 : displayFormula.length > 3 ? 82 : 94;
+  const displayFormula = cleanFormula.length > 14 ? cleanFormula.slice(0, 14) : cleanFormula;
+  const fSize =
+    displayFormula.length > 10 ? 112 : displayFormula.length > 7 ? 138 : displayFormula.length > 4 ? 168 : 196;
   ctx.font = `900 ${fSize}px "Segoe UI", Arial, sans-serif`;
-  ctx.fillText(displayFormula, w / 2, 132);
+  ctx.fillText(displayFormula, w / 2, 262);
 
-  // Tên đầy đủ phía dưới
-  ctx.fillStyle = '#1e293b';
-  ctx.font = '700 28px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(sub.slice(0, 26), w / 2, 208);
+  // Tên tiếng Việt / IUPAC rõ ràng phía dưới
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '800 56px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(sub.slice(0, 24), w / 2, 422);
 
-  // Viền sắc nét chống nhòe góc nhìn nghiêng
+  // Viền dày sắc nét nhận diện nhóm hóa chất
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 10;
-  ctx.strokeRect(5, 5, w - 10, h - 10);
+  ctx.lineWidth = 22;
+  ctx.strokeRect(11, 11, w - 22, h - 22);
 
   const tex = finalize(new THREE.CanvasTexture(c), true);
   cache.set(key, tex);

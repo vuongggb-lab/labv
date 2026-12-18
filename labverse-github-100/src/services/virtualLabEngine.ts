@@ -248,9 +248,9 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (ch3cooh > 0 && ethanol > 0) {
     hasLayerSeparation = true;
     activeEquations.push({
-      equation: 'CH₃COOH + C₂H₅OH ⇌ H₂SO₄ đ, t° ⇌ CH₃COOC₂H₅ (Etyl axetat thơm tách lớp) + H₂O',
-      title: 'Phản ứng Este hóa điều chế Etyl Axetat (Hóa 12)',
-      type: 'Thuận nghịch / Tách lớp este',
+      equation: 'CH₃COOH + C₂H₅OH ⇌ H₂SO₄ đ, t° ⇌ CH₃COOC₂H₅ (Etyl acetate thơm tách lớp) + H₂O',
+      title: 'Phản ứng Ester hóa điều chế Etyl Acetate (Hóa 12)',
+      type: 'Thuận nghịch / Tách lớp ester',
     });
   }
 
@@ -268,7 +268,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     activeEquations.push({
       equation: '(RCOO)₃C₃H₅ + 3NaOH ──t°──> 3RCOONa (Xà phòng) + C₃H₅(OH)₃',
       title: 'Thí nghiệm Xà phòng hóa chất béo (Hóa 12)',
-      type: 'Thủy phân este trong môi trường kiềm',
+      type: 'Thủy phân ester trong môi trường kiềm',
     });
   }
 
@@ -278,7 +278,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     if (!isExcessBase) {
       precipitateEffect = {
         isFormed: true,
-        name: 'Nhôm Hidroxit',
+        name: 'Nhôm Hidroxide',
         formula: 'Al(OH)₃↓ (Keo trắng)',
         color: '#f1f5f9',
         description: 'Kết tủa keo màu trắng đục lơ lửng.',
@@ -325,7 +325,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     gasEffect = {
       isGenerating: true,
       gasFormula: 'NO₂',
-      gasName: 'Khí Nitơ Đioxit (màu nâu đỏ)',
+      gasName: 'Khí Nitrogen dioxide (màu nâu đỏ)',
       intensity: 'violent',
       color: '#b45309',
     };
@@ -341,7 +341,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'SO₂',
-        gasName: 'Khí Lưu huỳnh đioxit (mùi hắc)',
+        gasName: 'Khí Sulfur dioxide (mùi hắc)',
         intensity: 'high',
         color: '#e2e8f0',
       };
@@ -372,7 +372,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'SO₂',
-        gasName: 'Khí Lưu huỳnh đioxit (SO₂)',
+        gasName: 'Khí Sulfur dioxide (SO₂)',
         intensity: 'high',
         color: '#e2e8f0',
       };
@@ -387,7 +387,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'NO₂',
-        gasName: 'Khí Nitơ đioxit (nâu đỏ)',
+        gasName: 'Khí Nitrogen dioxide (nâu đỏ)',
         intensity: 'violent',
         color: '#b45309',
       };
@@ -420,13 +420,13 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     gasEffect = {
       isGenerating: true,
       gasFormula: 'Cl₂',
-      gasName: 'Khí Clo (vàng lục, mùi hắc)',
+      gasName: 'Khí Chlorine (vàng lục, mùi hắc)',
       intensity: 'high',
       color: '#bef264',
     };
     activeEquations.push({
       equation: 'MnO₂ + 4HCl(đặc, t°) ⟶ MnCl₂ + Cl₂↑ (khí vàng lục) + 2H₂O',
-      title: 'Điều chế khí Clo từ MnO₂ rắn và HCl đặc',
+      title: 'Điều chế khí Chlorine từ MnO₂ rắn và HCl đặc',
       type: 'Oxi hóa - khử (Điều chế Halogen)',
     });
   }
@@ -457,14 +457,14 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if ((bacl2 > 0 || baoh2 > 0) && (na2so4 > 0 || h2so4 > 0 || cuso4 > 0 || feso4 > 0)) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Bari Sunfat',
+      name: 'Barium sulfate',
       formula: 'BaSO₄↓',
       color: '#ffffff',
-      description: 'Kết tủa màu trắng mịn không tan trong bất kỳ axit mạnh hay kiềm nào.',
+      description: 'Kết tủa màu trắng mịn không tan trong bất kỳ acid mạnh hay kiềm nào.',
     };
     activeEquations.push({
       equation: 'Ba²⁺ + SO₄²⁻ ⟶ BaSO₄↓ (trắng mịn đặc trưng)',
-      title: 'Nhận biết ion Sunfat (SO₄²⁻)',
+      title: 'Nhận biết ion Sulfate (SO₄²⁻)',
       type: 'Trao đổi ion tạo kết tủa bền',
     });
   }
@@ -490,7 +490,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     if (baseTemp >= 65 || state.burnerFlameType !== 'none' || state.isHeatedByHotplate) {
       precipitateEffect = {
         isFormed: true,
-        name: 'Đồng(I) Oxit (Cu₂O)',
+        name: 'Copper(I) oxide (Cu₂O)',
         formula: 'Cu₂O↓ (Đỏ gạch)',
         color: '#b91c1c',
         description: 'Kết tủa màu đỏ gạch của Cu₂O lắng xuống đáy ống nghiệm khi đun nóng.',
@@ -523,21 +523,21 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     if (nh3 >= 20) {
       activeEquations.push({
         equation: 'Cu(OH)₂ + 4NH₃ ⟶ [Cu(NH₃)₄](OH)₂ (dung dịch phức chất màu xanh lam thẫm / sapphire)',
-        title: 'Hòa tan kết tủa tạo phức chất Đồng - Amoniac (Hóa 11)',
+        title: 'Hòa tan kết tủa tạo phức chất Đồng - Ammonia (Hóa 11)',
         type: 'Cân bằng tạo phức chất bền',
       });
     } else {
       precipitateEffect = {
         isFormed: true,
-        name: 'Đồng(II) Hidroxit',
+        name: 'Đồng(II) Hidroxide',
         formula: 'Cu(OH)₂↓ (Xanh lam nhạt)',
         color: '#38bdf8',
-        description: 'Kết tủa keo màu xanh lam nhạt xuất hiện khi nhỏ giọt dung dịch amoniac.',
+        description: 'Kết tủa keo màu xanh lam nhạt xuất hiện khi nhỏ giọt dung dịch ammonia.',
       };
       activeEquations.push({
         equation: 'CuSO₄ + 2NH₃ + 2H₂O ⟶ Cu(OH)₂↓ (xanh lam nhạt) + (NH₄)₂SO₄',
         title: 'Tạo kết tủa Cu(OH)₂ bằng dung dịch NH₃ thiếu',
-        type: 'Phản ứng tạo kết tủa bazơ yếu',
+        type: 'Phản ứng tạo kết tủa base yếu',
       });
     }
   }
@@ -546,10 +546,10 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (na2s2o3 > 0 && (h2so4 > 0 || hcl > 0)) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Lưu huỳnh kết tủa (S)',
+      name: 'Sulfur kết tủa (S)',
       formula: 'S↓ (Vàng đục)',
       color: '#fde047',
-      description: 'Lưu huỳnh dạng hạt keo màu vàng nhạt vẩn đục che khuất hoàn toàn dấu chữ thập dưới đáy cốc.',
+      description: 'Sulfur dạng hạt keo màu vàng nhạt vẩn đục che khuất hoàn toàn dấu chữ thập dưới đáy cốc.',
     };
     gasEffect = {
       isGenerating: true,
@@ -568,7 +568,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (cl2Water > 0 && nabr > 0) {
     activeEquations.push({
       equation: 'Cl₂ + 2NaBr ⟶ 2NaCl + Br₂ (dung dịch chuyển sang màu vàng cam rực rỡ)',
-      title: 'Clo đẩy Brom ra khỏi muối NaBr (Hóa 10)',
+      title: 'Chlorine đẩy Bromine ra khỏi muối NaBr (Hóa 10)',
       type: 'Oxi hóa - khử (Nhóm Halogen)',
     });
   }
@@ -577,14 +577,14 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (aniline > 0 && br2Water > 0) {
     precipitateEffect = {
       isFormed: true,
-      name: '2,4,6-Tribromoanilin',
+      name: '2,4,6-Tribromoaniline',
       formula: 'C₆H₂Br₃NH₂↓ (Trắng vón)',
       color: '#ffffff',
       description: 'Kết tủa màu trắng vón xuất hiện ngay lập tức và nước brom mất màu.',
     };
     activeEquations.push({
-      equation: 'C₆H₅NH₂ + 3Br₂ ⟶ C₆H₂Br₃NH₂↓ (kết tủa trắng 2,4,6-tribromoanilin) + 3HBr',
-      title: 'Nhận biết Anilin bằng nước Brom (Hóa 12)',
+      equation: 'C₆H₅NH₂ + 3Br₂ ⟶ C₆H₂Br₃NH₂↓ (kết tủa trắng 2,4,6-tribromoaniline) + 3HBr',
+      title: 'Nhận biết Aniline bằng nước Bromine (Hóa 12)',
       type: 'Thế electrophile vào nhân thơm',
     });
   }
@@ -593,7 +593,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if ((cuso4 > 0 && naoh > 0) || (cuoh2 > 0 && hcl === 0 && h2so4 === 0 && hno3 === 0)) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Đồng(II) Hidroxit',
+      name: 'Đồng(II) Hidroxide',
       formula: 'Cu(OH)₂↓',
       color: '#0284c7', // Sky royal blue
       description: 'Mảng kết tủa keo màu xanh da trời đậm đặc lơ lửng trong cốc.',
@@ -611,7 +611,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (fecl3 > 0 && naoh > 0) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Sắt(III) Hidroxit',
+      name: 'Sắt(III) Hidroxide',
       formula: 'Fe(OH)₃↓',
       color: '#b91c1c', // Rust Red Brown
       description: 'Mảng kết tủa màu nâu đỏ đặc trưng của ion Fe³⁺.',
@@ -627,7 +627,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (feso4 > 0 && naoh > 0) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Sắt(II) Hidroxit',
+      name: 'Sắt(II) Hidroxide',
       formula: 'Fe(OH)₂↓',
       color: '#10b981', // Dirty Green
       description: 'Kết tủa màu trắng xanh lơ lửng, dễ bị oxi hóa trong không khí.',
@@ -643,7 +643,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (agno3 > 0 && (nacl > 0 || hcl > 0)) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Bạc Clorua',
+      name: 'Silver chloride',
       formula: 'AgCl↓',
       color: '#ffffff', // Curdy White
       description: 'Kết tủa màu trắng vón cục (curdy white), hóa xám khi tiếp xúc ánh sáng.',
@@ -659,7 +659,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   else if (caoh2 > 0 && na2co3 > 0) {
     precipitateEffect = {
       isFormed: true,
-      name: 'Canxi Cacbonat',
+      name: 'Calcium carbonate',
       formula: 'CaCO₃↓',
       color: '#f1f5f9',
       description: 'Nước vôi trong vẩn đục màu trắng đục do sinh ra đá vôi CaCO₃.',
@@ -691,12 +691,12 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     gasEffect = {
       isGenerating: true,
       gasFormula: 'H₂',
-      gasName: 'Khí Hiđro sủi bọt ồ ạt trên dây đồng Cu',
+      gasName: 'Khí Hydrogen sủi bọt ồ ạt trên dây đồng Cu',
       intensity: 'violent',
     };
     activeEquations.push({
       equation: 'Anode (-): Fe ⟶ Fe²⁺ + 2e | Cathode (+): 2H⁺ + 2e ⟶ H₂↑ (Khí sủi bọt ồ ạt tại cực Cu)',
-      title: 'Ăn mòn điện hóa học kim loại cặp Fe - Cu trong axit (Hóa 12)',
+      title: 'Ăn mòn điện hóa học kim loại cặp Fe - Cu trong acid (Hóa 12)',
       type: 'Pin điện hóa vi mô / Ăn mòn điện hóa',
     });
   }
@@ -706,13 +706,13 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     const acidName = hcl > 0 ? 'HCl' : h2so4 > 0 ? 'H₂SO₄' : hno3 > 0 ? 'HNO₃' : 'CH₃COOH';
     let eqText = `${baseName} + ${acidName} ⟶ Muối + H₂O (Phản ứng trung hòa tỏa nhiệt, ΔH < 0)`;
     if (naoh > 0 && hcl > 0) eqText = 'NaOH + HCl ⟶ NaCl + H₂O (Phản ứng trung hòa tỏa nhiệt, pH chuyển về 7)';
-    else if (naoh > 0 && h2so4 > 0) eqText = '2NaOH + H₂SO₄ ⟶ Na₂SO₄ + 2H₂O (Trung hòa kiềm bằng axit sunfuric)';
+    else if (naoh > 0 && h2so4 > 0) eqText = '2NaOH + H₂SO₄ ⟶ Na₂SO₄ + 2H₂O (Trung hòa kiềm bằng sulfuric acid)';
     else if (naoh > 0 && hno3 > 0) eqText = 'NaOH + HNO₃ ⟶ NaNO₃ + H₂O';
     else if (koh > 0 && hcl > 0) eqText = 'KOH + HCl ⟶ KCl + H₂O';
     
     activeEquations.push({
       equation: eqText,
-      title: 'Phản ứng trung hòa Axit - Bazơ',
+      title: 'Phản ứng trung hòa Acid - Base',
       type: 'Trung hòa tỏa nhiệt',
     });
   }
@@ -724,12 +724,12 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'O₂',
-        gasName: 'Khí Oxi',
+        gasName: 'Khí Oxygen',
         intensity: 'violent',
       };
       activeEquations.push({
         equation: '2H₂O₂ ──MnO₂ (xúc tác)──> 2H₂O + O₂↑ (sủi bọt khói mù mịt)',
-        title: 'Phân hủy xúc tác Oxi già',
+        title: 'Phân hủy xúc tác Oxygen già',
         type: 'Oxi hóa - khử nội phân tử',
       });
     }
@@ -738,12 +738,12 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'H₂',
-        gasName: 'Khí Hiđro',
+        gasName: 'Khí Hydrogen',
         intensity: 'high',
       };
       activeEquations.push({
         equation: `Zn + ${h2so4 > 0 ? 'H₂SO₄' : '2HCl'} ⟶ ${h2so4 > 0 ? 'ZnSO₄' : 'ZnCl₂'} + H₂↑`,
-        title: 'Điều chế khí Hiđro trong phòng thí nghiệm',
+        title: 'Điều chế khí Hydrogen trong phòng thí nghiệm',
         type: 'Phản ứng thế kim loại',
       });
     }
@@ -752,12 +752,12 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'H₂',
-        gasName: 'Khí Hiđro',
+        gasName: 'Khí Hydrogen',
         intensity: 'violent',
       };
       activeEquations.push({
         equation: 'Mg + 2HCl ⟶ MgCl₂ + H₂↑ (sủi bọt mãnh liệt)',
-        title: 'Kim loại mạnh tác dụng axit',
+        title: 'Kim loại mạnh tác dụng acid',
         type: 'Oxi hóa - khử',
       });
     }
@@ -766,12 +766,12 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'H₂',
-        gasName: 'Khí Hiđro',
+        gasName: 'Khí Hydrogen',
         intensity: 'medium',
       };
       activeEquations.push({
         equation: 'Fe + 2HCl ⟶ FeCl₂ + H₂↑',
-        title: 'Sắt tác dụng axit clohidric',
+        title: 'Sắt tác dụng acid clohidric',
         type: 'Phản ứng thế',
       });
     }
@@ -780,14 +780,14 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       gasEffect = {
         isGenerating: true,
         gasFormula: 'H₂',
-        gasName: 'Khí Hiđro',
+        gasName: 'Khí Hydrogen',
         intensity: 'violent',
       };
       activeEquations.push({
         equation: (naoh > 0 || koh > 0)
           ? '2Al + 2NaOH + 6H₂O ⟶ 2Na[Al(OH)₄] + 3H₂↑ (sủi bọt khí H₂ mãnh liệt)'
           : '2Al + 6HCl ⟶ 2AlCl₃ + 3H₂↑',
-        title: (naoh > 0 || koh > 0) ? 'Nhôm tan trong dung dịch kiềm' : 'Nhôm tác dụng axit clohidric',
+        title: (naoh > 0 || koh > 0) ? 'Nhôm tan trong dung dịch kiềm' : 'Nhôm tác dụng acid clohidric',
         type: 'Oxi hóa - khử sinh khí',
       });
     }
@@ -801,7 +801,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       };
       activeEquations.push({
         equation: 'CO₃²⁻ + 2H⁺ ⟶ H₂O + CO₂↑ (sủi bọt mạnh)',
-        title: 'Axit mạnh đẩy axit cacbonic yếu sinh khí CO₂',
+        title: 'Acid mạnh đẩy carbonic acid yếu sinh khí CO₂',
         type: 'Trao đổi sinh khí',
       });
     }
@@ -825,11 +825,11 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     gasEffect = {
       isGenerating: true,
       gasFormula: 'H₂',
-      gasName: 'Khí Hiđro & Khói trắng NaOH',
+      gasName: 'Khí Hydrogen & Khói trắng NaOH',
       intensity: 'violent',
     };
     activeEquations.push({
-      equation: '2Na + 2H₂O ⟶ 2NaOH + H₂↑ (tỏa nhiệt, bốc cháy viên natri)',
+      equation: '2Na + 2H₂O ⟶ 2NaOH + H₂↑ (tỏa nhiệt, bốc cháy viên sodium)',
       title: 'Kim loại kiềm phản ứng với nước',
       type: 'Oxi hóa - khử mãnh liệt',
     });
@@ -871,7 +871,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     indicatorEffect = {
       name: 'Phenolphthalein',
       observedColor: 'Hồng cánh sen rực rỡ',
-      note: `pH = ${phValue.toFixed(2)} (Môi trường Kiềm / Bazơ). Phân tử phenolphthalein mở vòng chromophore sinh ion In⁻ màu hồng rực rỡ.`,
+      note: `pH = ${phValue.toFixed(2)} (Môi trường Kiềm / Base). Phân tử phenolphthalein mở vòng chromophore sinh ion In⁻ màu hồng rực rỡ.`,
     };
     activeEquations.push({
       equation: 'HIn (không màu) + OH⁻ ⟶ In⁻ (hồng cánh sen rực rỡ) + H₂O',
@@ -883,22 +883,22 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
       indicatorEffect = {
         name: 'Quỳ Tím',
         observedColor: 'Đỏ rực rỡ',
-        note: `Môi trường Axit (pH = ${phValue.toFixed(2)}). Nồng độ H⁺ cao làm phân tử chỉ thị quỳ tím chuyển sang màu đỏ rực.`,
+        note: `Môi trường Acid (pH = ${phValue.toFixed(2)}). Nồng độ H⁺ cao làm phân tử chỉ thị quỳ tím chuyển sang màu đỏ rực.`,
       };
       activeEquations.push({
-        equation: 'Quỳ Tím + H⁺ ⟶ Chuyển sang MÀU ĐỎ RỰC (Môi trường Axit)',
-        title: 'Nhận biết ion H⁺ (axit) bằng dung dịch quỳ tím',
+        equation: 'Quỳ Tím + H⁺ ⟶ Chuyển sang MÀU ĐỎ RỰC (Môi trường Acid)',
+        title: 'Nhận biết ion H⁺ (acid) bằng dung dịch quỳ tím',
         type: 'Chuyển màu chất chỉ thị',
       });
     } else if (isBasic) {
       indicatorEffect = {
         name: 'Quỳ Tím',
         observedColor: 'Xanh lam đậm',
-        note: `Môi trường Bazơ / Kiềm (pH = ${phValue.toFixed(2)}). Nồng độ OH⁻ cao làm chỉ thị quỳ tím chuyển sang màu xanh lam.`,
+        note: `Môi trường Base / Kiềm (pH = ${phValue.toFixed(2)}). Nồng độ OH⁻ cao làm chỉ thị quỳ tím chuyển sang màu xanh lam.`,
       };
       activeEquations.push({
-        equation: 'Quỳ Tím + OH⁻ ⟶ Chuyển sang MÀU XANH LAM (Môi trường Bazơ)',
-        title: 'Nhận biết ion OH⁻ (bazơ) bằng dung dịch quỳ tím',
+        equation: 'Quỳ Tím + OH⁻ ⟶ Chuyển sang MÀU XANH LAM (Môi trường Base)',
+        title: 'Nhận biết ion OH⁻ (base) bằng dung dịch quỳ tím',
         type: 'Chuyển màu chất chỉ thị',
       });
     } else {
@@ -910,8 +910,8 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     }
   } else if (universalInd > 0) {
     let uCol = 'Xanh lục (Trung tính)';
-    if (phValue < 3) uCol = 'Đỏ rực (Axit mạnh)';
-    else if (phValue < 6) uCol = 'Vàng cam (Axit yếu)';
+    if (phValue < 3) uCol = 'Đỏ rực (Acid mạnh)';
+    else if (phValue < 6) uCol = 'Vàng cam (Acid yếu)';
     else if (phValue <= 8) uCol = 'Xanh lá cây (Trung tính pH 7)';
     else if (phValue < 11) uCol = 'Xanh lam (Kiềm nhẹ)';
     else uCol = 'Tím thẫm (Kiềm mạnh)';
@@ -925,7 +925,7 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     indicatorEffect = {
       name: 'Phenolphthalein',
       observedColor: 'Không màu (Trong suốt)',
-      note: `pH = ${phValue.toFixed(2)} <= 8.0. Phenolphthalein ở dạng phân tử HIn không màu trong nước cất và axit. Hãy thêm kiềm (NaOH) để xem hóa hồng rực rỡ!`,
+      note: `pH = ${phValue.toFixed(2)} <= 8.0. Phenolphthalein ở dạng phân tử HIn không màu trong nước cất và acid. Hãy thêm kiềm (NaOH) để xem hóa hồng rực rỡ!`,
     };
   }
 
@@ -1055,14 +1055,14 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
   if (na > 0) {
     metalSolids.push({
       id: 'solid_na',
-      name: 'Natri (Na)',
+      name: 'Sodium (Na)',
       formula: 'Na',
       color: '#e2e8f0', // Silvery white
       amount: na,
       isReacting: totalVolumeMl > 0 || h2o > 0,
       statusText: totalVolumeMl > 0 || h2o > 0 
         ? 'Viên bi bạc nóng chảy chạy tròn sủi bọt H₂↑' 
-        : 'Viên kim loại Natri sáng bạc'
+        : 'Viên kim loại Sodium sáng bạc'
     });
   }
 
@@ -1130,14 +1130,14 @@ export function computeVesselPhysics(state: VesselState): LabReactionResult {
     const isReactingWithAcid = (hcl > 0 || h2so4 > 0);
     metalSolids.push({
       id: 'solid_mg',
-      name: 'Magie (Mg)',
+      name: 'Magnesium (Mg)',
       formula: 'Mg',
       color: '#cbd5e1', // Bright silver ribbon
       amount: mg,
       isReacting: isReactingWithAcid,
       statusText: isReactingWithAcid 
-        ? 'Dải Magie sủi bọt H₂ mãnh liệt' 
-        : 'Dải Magie sáng bạc'
+        ? 'Dải Magnesium sủi bọt H₂ mãnh liệt' 
+        : 'Dải Magnesium sáng bạc'
     });
   }
 

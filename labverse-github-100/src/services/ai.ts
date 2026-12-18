@@ -72,19 +72,19 @@ export const SAMPLE_SOCRATIC_SCENARIOS: SampleDialogueScenario[] = [
       {
         turn: 1,
         user: 'Thưa thầy, tại sao lúc đầu em nhỏ NaOH vào bình tam giác thấy có vệt màu hồng, nhưng máy khuấy quay một lúc là mất tiêu luôn ạ?',
-        ai: 'Chào em! Khi vệt hồng vừa xuất hiện rồi biến mất, em hãy nghĩ xem trong bình tam giác lúc này lượng ion H⁺ (từ axit HCl) đang nhiều hơn hay ít hơn lượng ion OH⁻ vừa nhỏ vào?',
+        ai: 'Chào em! Khi vệt hồng vừa xuất hiện rồi biến mất, em hãy nghĩ xem trong bình tam giác lúc này lượng ion H⁺ (từ acid HCl) đang nhiều hơn hay ít hơn lượng ion OH⁻ vừa nhỏ vào?',
         pedagogyNote: 'Không đưa đáp án ngay, gợi mở học sinh so sánh tương quan nồng độ H+ và OH- trong bình.',
       },
       {
         turn: 2,
-        user: 'Dạ lúc này axit HCl vẫn còn nhiều nên lượng H⁺ dư nhiều hơn OH⁻ ạ.',
-        ai: 'Chính xác! Vậy khi lượng H⁺ còn dư rất nhiều thì các ion OH⁻ vừa nhỏ vào sẽ bị phản ứng gì triệt tiêu ngay lập tức, khiến môi trường vẫn mang tính axit và làm phenolphthalein mất màu?',
+        user: 'Dạ lúc này acid HCl vẫn còn nhiều nên lượng H⁺ dư nhiều hơn OH⁻ ạ.',
+        ai: 'Chính xác! Vậy khi lượng H⁺ còn dư rất nhiều thì các ion OH⁻ vừa nhỏ vào sẽ bị phản ứng gì triệt tiêu ngay lập tức, khiến môi trường vẫn mang tính acid và làm phenolphthalein mất màu?',
         pedagogyNote: 'Khen ngợi ngắn gọn ("Chính xác!"), dẫn dắt tiếp đến bản chất phản ứng trung hòa H+ + OH- -> H2O.',
       },
       {
         turn: 3,
         user: 'Dạ ion H⁺ sẽ trung hòa hết OH⁻ tạo thành H₂O, môi trường có pH < 7 nên phenolphthalein trở lại dạng không màu ạ!',
-        ai: 'Rất xuất sắc! Em đã nắm trọn vẹn bản chất phản ứng trung hòa trong giai đoạn đầu của chuẩn độ axit - bazơ.',
+        ai: 'Rất xuất sắc! Em đã nắm trọn vẹn bản chất phản ứng trung hòa trong giai đoạn đầu của chuẩn độ acid - base.',
         pedagogyNote: 'Tổng kết và công nhận tư duy độc lập của học sinh.',
       },
     ],
@@ -111,14 +111,14 @@ export const SAMPLE_SOCRATIC_SCENARIOS: SampleDialogueScenario[] = [
   },
   {
     id: 'scenario_3_sodium_water_bead',
-    title: 'Kịch bản 3: Natri nóng chảy vo tròn lướt trên mặt nước',
+    title: 'Kịch bản 3: Sodium nóng chảy vo tròn lướt trên mặt nước',
     experimentId: 'sodium-water',
-    description: 'Học sinh hỏi vì sao mẩu kim loại Natri không chìm mà lại vo tròn thành viên bi chạy ngoằn ngoèo.',
+    description: 'Học sinh hỏi vì sao mẩu kim loại Sodium không chìm mà lại vo tròn thành viên bi chạy ngoằn ngoèo.',
     dialogue: [
       {
         turn: 1,
-        user: 'Tại sao mẩu Natri thả vào nước lại không chìm xuống đáy mà nổi lên rồi tự vo tròn thành viên bi bạc chạy lướt trên mặt nước vậy thầy?',
-        ai: 'Chào em! Khối lượng riêng của Natri là 0.97 g/cm³ (nhỏ hơn nước nên nổi). Còn về việc vo tròn, em hãy xem phản ứng này tỏa nhiệt hay thu nhiệt, và nhiệt độ nóng chảy của Natri (97.8°C) so với nhiệt lượng sinh ra thế nào?',
+        user: 'Tại sao mẩu Sodium thả vào nước lại không chìm xuống đáy mà nổi lên rồi tự vo tròn thành viên bi bạc chạy lướt trên mặt nước vậy thầy?',
+        ai: 'Chào em! Khối lượng riêng của Sodium là 0.97 g/cm³ (nhỏ hơn nước nên nổi). Còn về việc vo tròn, em hãy xem phản ứng này tỏa nhiệt hay thu nhiệt, và nhiệt độ nóng chảy của Sodium (97.8°C) so với nhiệt lượng sinh ra thế nào?',
         pedagogyNote: 'Gợi mở liên hệ giữa nhiệt phản ứng tỏa ra và nhiệt độ nóng chảy thấp của kim loại kiềm.',
       },
       {
@@ -133,18 +133,18 @@ export const SAMPLE_SOCRATIC_SCENARIOS: SampleDialogueScenario[] = [
     id: 'scenario_4_sodium_explosion_safety',
     title: 'Kịch bản 4: Cảnh báo an toàn cháy nổ kim loại kiềm',
     experimentId: 'sodium-water',
-    description: 'Học sinh hỏi vì sao giáo viên cấm tuyệt đối việc dùng mẩu Natri lớn trong phòng thí nghiệm trường học.',
+    description: 'Học sinh hỏi vì sao giáo viên cấm tuyệt đối việc dùng mẩu Sodium lớn trong phòng thí nghiệm trường học.',
     dialogue: [
       {
         turn: 1,
         user: 'Em thấy trong mô phỏng khi chọn mẩu Na lớn thì cốc nước bốc cháy ngọn lửa vàng chói và phát nổ. Vì sao ngoài đời thầy cô không bao giờ cho học sinh làm mẩu to ạ?',
-        ai: 'Câu hỏi thực tế rất hay! Khi mẩu Natri quá lớn, lượng nhiệt tỏa ra không kịp truyền ra môi trường nước xung quanh, theo em khí H₂ sinh ra khi gặp nhiệt độ cực cao trong không khí sẽ xảy ra hiện tượng gì?',
+        ai: 'Câu hỏi thực tế rất hay! Khi mẩu Sodium quá lớn, lượng nhiệt tỏa ra không kịp truyền ra môi trường nước xung quanh, theo em khí H₂ sinh ra khi gặp nhiệt độ cực cao trong không khí sẽ xảy ra hiện tượng gì?',
         pedagogyNote: 'Khen ngợi, gợi mở về điều kiện bắt cháy của hỗn hợp khí H2 và oxi không khí.',
       },
       {
         turn: 2,
         user: 'Dạ khí H₂ sẽ tự bốc cháy với oxi trong không khí gây nổ và bắn các giọt kiềm NaOH ăn mòn vào người làm thí nghiệm!',
-        ai: 'Hoàn toàn chính xác! Ngọn lửa vàng đặc trưng là vạch phát xạ 589 nm của Natri. Đây là lý do an toàn sống còn: chỉ được dùng mẩu nhỏ bằng hạt đậu và bắt buộc có kính bảo hộ che mắt!',
+        ai: 'Hoàn toàn chính xác! Ngọn lửa vàng đặc trưng là vạch phát xạ 589 nm của Sodium. Đây là lý do an toàn sống còn: chỉ được dùng mẩu nhỏ bằng hạt đậu và bắt buộc có kính bảo hộ che mắt!',
         pedagogyNote: 'Xác nhận đúng, củng cố quy tắc an toàn phòng lab.',
       },
     ],
@@ -242,8 +242,8 @@ function runSmartMockSocraticEngine(ctx: SocraticTutorContext): AITutorResponse 
   if (ctx.isRequestingFullAnswer) {
     if (expId === 'titration') {
       return {
-        message: '📘 LỜI GIẢI KHOA HỌC CHI TIẾT (CHUẨN ĐỘ AXIT - BAZƠ):\n\n' +
-          '1. Bản chất: Phản ứng trung hòa H⁺ + OH⁻ → H₂O. Ban đầu HCl phân li hoàn toàn tạo môi trường axit mạnh (pH ≈ 1.0), phenolphthalein ở dạng phân tử không màu.\n' +
+        message: '📘 LỜI GIẢI KHOA HỌC CHI TIẾT (CHUẨN ĐỘ ACID - BASE):\n\n' +
+          '1. Bản chất: Phản ứng trung hòa H⁺ + OH⁻ → H₂O. Ban đầu HCl phân li hoàn toàn tạo môi trường acid mạnh (pH ≈ 1.0), phenolphthalein ở dạng phân tử không màu.\n' +
           '2. Giai đoạn nhỏ NaOH: Từng giọt OH⁻ vào lập tức bị lượng H⁺ dư trung hòa, vệt hồng tan ngay khi khuấy từ.\n' +
           '3. Điểm tương đương (V = 25.0 mL): Lượng NaOH vừa đủ trung hòa hết 25.0 mL HCl. Thêm 1 lượng rất nhỏ OH⁻ dư tiếp theo sẽ đẩy pH vượt qua 8.2 (vùng bước nhảy pH 4.0 → 10.0), làm phenolphthalein chuyển sang dạng ion mang màu HỒNG NHẠT BỀN VỮNG.\n' +
           '4. Sai số thừa (V > 25.2 mL): Dư thừa nhiều OH⁻ đẩy pH > 10, dung dịch chuyển sang hồng cánh sen đậm.',
@@ -280,14 +280,14 @@ function runSmartMockSocraticEngine(ctx: SocraticTutorContext): AITutorResponse 
   if (expId === 'titration') {
     if (query.includes('biến mất') || query.includes('mất tiêu') || query.includes('vệt hồng') || query.includes('tan')) {
       return {
-        message: 'Chào em! Khi vệt hồng vừa xuất hiện rồi biến mất ngay, em hãy nghĩ xem trong bình tam giác lúc này lượng ion H⁺ (từ axit HCl) đang nhiều hơn hay ít hơn lượng ion OH⁻ vừa nhỏ vào?',
+        message: 'Chào em! Khi vệt hồng vừa xuất hiện rồi biến mất ngay, em hãy nghĩ xem trong bình tam giác lúc này lượng ion H⁺ (từ acid HCl) đang nhiều hơn hay ít hơn lượng ion OH⁻ vừa nhỏ vào?',
         isGuidingHint: true,
         canRequestFullAnswer: true,
       };
     }
-    if (query.includes('h+ dư') || query.includes('nhiều hơn') || query.includes('axit còn dư')) {
+    if (query.includes('h+ dư') || query.includes('nhiều hơn') || query.includes('acid còn dư')) {
       return {
-        message: 'Chính xác! Vậy khi lượng H⁺ còn dư rất nhiều thì các ion OH⁻ vừa nhỏ vào sẽ bị phản ứng gì triệt tiêu ngay lập tức, khiến môi trường vẫn mang tính axit và làm phenolphthalein mất màu?',
+        message: 'Chính xác! Vậy khi lượng H⁺ còn dư rất nhiều thì các ion OH⁻ vừa nhỏ vào sẽ bị phản ứng gì triệt tiêu ngay lập tức, khiến môi trường vẫn mang tính acid và làm phenolphthalein mất màu?',
         isGuidingHint: true,
         canRequestFullAnswer: true,
       };
@@ -312,7 +312,7 @@ function runSmartMockSocraticEngine(ctx: SocraticTutorContext): AITutorResponse 
   if (expId === 'sodium-water') {
     if (query.includes('vo tròn') || query.includes('viên bi') || query.includes('nổi') || query.includes('lướt')) {
       return {
-        message: 'Chào em! Khối lượng riêng của Natri nhỏ hơn nước nên nó nổi. Còn về việc vo tròn, em hãy xem phản ứng 2Na + 2H₂O tỏa nhiệt hay thu nhiệt, và nhiệt độ nóng chảy của Na (97.8°C) so với nhiệt lượng sinh ra thế nào?',
+        message: 'Chào em! Khối lượng riêng của Sodium nhỏ hơn nước nên nó nổi. Còn về việc vo tròn, em hãy xem phản ứng 2Na + 2H₂O tỏa nhiệt hay thu nhiệt, và nhiệt độ nóng chảy của Na (97.8°C) so với nhiệt lượng sinh ra thế nào?',
         isGuidingHint: true,
         canRequestFullAnswer: true,
       };
@@ -326,14 +326,14 @@ function runSmartMockSocraticEngine(ctx: SocraticTutorContext): AITutorResponse 
     }
     if (query.includes('khí') || query.includes('h2') || query.includes('cháy') || query.includes('nổ') || query.includes('mẩu lớn')) {
       return {
-        message: 'Chào em! Khí sinh ra là H₂. Khi thả mẩu Natri quá lớn, nhiệt lượng không kịp tản ra nước khiến hỗn hợp H₂ và oxi không khí đạt tới nhiệt độ bắt cháy sinh ra hiện tượng nguy hiểm gì?',
+        message: 'Chào em! Khí sinh ra là H₂. Khi thả mẩu Sodium quá lớn, nhiệt lượng không kịp tản ra nước khiến hỗn hợp H₂ và oxi không khí đạt tới nhiệt độ bắt cháy sinh ra hiện tượng nguy hiểm gì?',
         isGuidingHint: true,
         canRequestFullAnswer: true,
       };
     }
     if (query.includes('hồng') || query.includes('fuchsia') || query.includes('đổi màu')) {
       return {
-        message: 'Chào em! Phản ứng giữa Na và H₂O sinh ra dung dịch NaOH có tính kiềm hay axit, và môi trường này làm chất chỉ thị phenolphthalein đổi sang màu gì?',
+        message: 'Chào em! Phản ứng giữa Na và H₂O sinh ra dung dịch NaOH có tính kiềm hay acid, và môi trường này làm chất chỉ thị phenolphthalein đổi sang màu gì?',
         isGuidingHint: true,
         canRequestFullAnswer: true,
       };
@@ -365,72 +365,268 @@ function runSmartMockSocraticEngine(ctx: SocraticTutorContext): AITutorResponse 
     }
   }
 
-  // 3. XỬ LÝ CÂU HỎI HÓA HỌC CHUNG & PHÒNG THÍ NGHIỆM ẢO (VIRTUAL LAB)
-  // Nhóm A: Phenolphthalein & NaOH / Bazơ / pH
-  if (query.includes('phenol') || query.includes('naoh') || query.includes('hồng') || query.includes('kiềm') || query.includes('chỉ thị')) {
-    if (query.includes('hồng') || query.includes('đổi màu') || query.includes('tại sao') || query.includes('hiện tượng')) {
-      return {
-        message: '💡 Giải đáp Phenolphthalein & NaOH:\n- Phenolphthalein là chất chỉ thị axit - bazơ. Trong môi trường axit và trung tính (pH < 8.3), nó tồn tại ở dạng phân tử không màu.\n- Khi gặp môi trường kiềm (như dung dịch NaOH, pH > 8.3), nhóm OH⁻ làm mở vòng lacton chuyển thành ion quinoid mang màu HỒNG CÁNH SEN rực rỡ.\n- Nếu tiếp tục thêm axit (HCl) để trung hòa hết kiềm (pH < 8.3), dung dịch sẽ mất màu hồng và trở lại trong suốt!',
-        isGuidingHint: false,
-        canRequestFullAnswer: true,
-      };
-    }
+  // 3. XỬ LÝ CÂU HỎI HÓA HỌC CHUYÊN SÂU & NGỮ CẢNH PHÒNG LAB 3D THỜI GIAN THỰC
+  // Kết hợp từ khóa câu hỏi (query) VÀ hóa chất thực tế đang có trong bình (stage) khi học sinh hỏi "tại sao / hiện tượng / khí gì / màu gì / giải thích"
+  const stage = (ctx.currentStage || '').toLowerCase();
+  const isContextFollowup =
+    /tại sao|vì sao|giải thích|hiện tượng|phương trình|pthh|khí gì|màu gì|chất gì|kết tủa|bản chất|như thế nào|sao lại/.test(query);
+  const effectiveText = isContextFollowup ? `${query} || ${stage}` : query;
+
+  // Phản ứng khảo sát 1: H2SO4 đặc (98%) + Đường Saccharose / Glucose (Rắn Carbon đen)
+  if (
+    ((effectiveText.includes('saccharose') || effectiveText.includes('đường') || effectiveText.includes('than hóa') || effectiveText.includes('rắn carbon')) &&
+      (effectiveText.includes('h2so4') || effectiveText.includes('h₂so₄') || effectiveText.includes('sulfuric')))
+  ) {
+    return {
+      message:
+        '🖤 Giải thích H₂SO₄ đặc (98%) + Đường Saccharose ("Rắn Carbon"):\n' +
+        '1. Tính háo nước mãnh liệt: H₂SO₄ đặc chiếm nước kết cấu của carbohydrate tạo khối than (carbon) màu đen:\n' +
+        '   C₁₂H₂₂O₁₁ ──(H₂SO₄ đặc)──> 12C (đen) + 11H₂O (tỏa nhiệt rất mạnh).\n' +
+        '2. Tính oxi hóa mạnh: Ở nhiệt độ cao sinh ra, một phần C bị H₂SO₄ đặc oxi hóa sinh khí CO₂ và khí SO₂ mùi hắc:\n' +
+        '   C + 2H₂SO₄(đặc) ──t°──> CO₂↑ + 2SO₂↑ + 2H₂O.\n' +
+        '3. Hiện tượng cột than trào lên: Khí CO₂ và SO₂ thoát ra từ bên trong đẩy khối carbon nóng thành cột xốp đen dâng trào khỏi miệng cốc!',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
   }
 
-  // Nhóm B: Phản ứng thế kim loại (Fe, Zn, Cu + CuSO4, AgNO3)
-  if (query.includes('đinh sắt') || query.includes('fe') || query.includes('cuso4') || query.includes('thế kim loại') || query.includes('đồng bám')) {
+  // Phản ứng khảo sát 2: Cu + HNO3 đặc (68%) hoặc HNO3 loãng
+  if (
+    (effectiveText.includes('cu') || effectiveText.includes('đồng')) &&
+    (effectiveText.includes('hno3') || effectiveText.includes('hno₃') || effectiveText.includes('nitric') || effectiveText.includes('no2') || effectiveText.includes('nâu đỏ'))
+  ) {
     return {
-      message: '🔬 Phản ứng thế kim loại (Fe + CuSO₄ ⟶ FeSO₄ + Cu↓):\n- Sắt (Fe) có tính khử mạnh hơn Đồng (Cu) trong dãy hoạt động hóa học, nên đẩy Cu²⁺ ra khỏi muối.\n- Hiện tượng: Đinh sắt bị ăn mòn và bám một lớp kim loại Đồng màu đỏ gạch bên ngoài. Dung dịch màu xanh lam (Cu²⁺) nhạt dần chuyển sang màu xanh lục nhạt của Fe²⁺.',
+      message:
+        '🟤 Giải thích Đồng (Cu) + Nitric acid (HNO₃):\n' +
+        '• Với HNO₃ đặc (68%): Phản ứng xảy ra ngay ở nhiệt độ thường, đồng tan dần tạo dung dịch Cu(NO₃)₂ màu XANH LAM và thoát ra khí NO₂ màu NÂU ĐỎ, mùi hắc (rất độc):\n' +
+        '   Cu + 4HNO₃(đặc) ⟶ Cu(NO₃)₂ + 2NO₂↑ (nâu đỏ) + 2H₂O.\n' +
+        '• Với HNO₃ loãng: Sinh ra khí NO không màu, nhưng vừa ra khỏi miệng ống nghiệm gặp O₂ không khí lập tức hóa nâu đỏ (2NO + O₂ → 2NO₂):\n' +
+        '   3Cu + 8HNO₃(loãng) ⟶ 3Cu(NO₃)₂ + 2NO↑ + 4H₂O.\n' +
+        '• Bản chất: Cu đứng sau H nhưng HNO₃ có tính oxi hóa rất mạnh (do N⁺⁵) nên oxi hóa được Cu⁰ lên Cu⁺² (không giải phóng H₂!).',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Phản ứng khảo sát 4: Fe hoặc Al bị thụ động hóa trong H2SO4 đặc nguội / HNO3 đặc nguội
+  if (
+    (effectiveText.includes('thụ động') ||
+      ((effectiveText.includes('fe') || effectiveText.includes('sắt') || effectiveText.includes('al') || effectiveText.includes('nhôm')) &&
+        (effectiveText.includes('h2so4 đặc') || effectiveText.includes('h₂so₄ đặc') || effectiveText.includes('hno3 đặc') || effectiveText.includes('hno₃ đặc') || effectiveText.includes('đặc, nguội') || effectiveText.includes('đặc nguội'))))
+  ) {
+    return {
+      message:
+        '🛡️ Hiện tượng Thụ Động Hóa của Fe, Al, Cr trong H₂SO₄ đặc nguội & HNO₃ đặc nguội:\n' +
+        '- Ở nhiệt độ thường (nguội): Fe, Al, Cr KHÔNG phản ứng với H₂SO₄ đặc nguội và HNO₃ đặc nguội do bề mặt kim loại lập tức tạo lớp màng oxide cực mỏng, bền chắc ngăn cản acid tiếp xúc kim loại bên trong.\n' +
+        '- Ứng dụng thực tế: Dùng bình nhôm hoặc téc sắt để chuyên chở H₂SO₄ đặc nguội và HNO₃ đặc nguội!\n' +
+        '- Khi ĐUN NÓNG (bật đèn cồn): Màng thụ động bị phá vỡ, phản ứng xảy ra mạnh giải phóng khí SO₂↑ (với H₂SO₄ đặc nóng) hoặc khí nâu đỏ NO₂↑ (với HNO₃ đặc nóng) đưa sắt lên thẳng Fe³⁺!',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Phản ứng khảo sát 3: Cu + H2SO4 đặc nóng
+  if (
+    (effectiveText.includes('cu') || effectiveText.includes('đồng')) &&
+    (effectiveText.includes('h2so4') || effectiveText.includes('h₂so₄') || effectiveText.includes('sulfuric') || effectiveText.includes('so2'))
+  ) {
+    return {
+      message:
+        '🔵 Giải thích Đồng (Cu) + Sulfuric acid đặc (H₂SO₄ 98%):\n' +
+        '- Ở nhiệt độ thường & với H₂SO₄ loãng: Cu đứng sau H trong dãy điện hóa nên KHÔNG phản ứng.\n' +
+        '- Khi ĐUN NÓNG với H₂SO₄ đặc: S⁺⁶ đóng vai trò chất oxi hóa mạnh, hòa tan Cu tạo dung dịch CuSO₄ màu XANH LAM và sủi bọt khí SO₂ không màu, mùi hắc:\n' +
+        '   Cu + 2H₂SO₄(đặc) ──t°──> CuSO₄ + SO₂↑ + 2H₂O.',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Phản ứng khảo sát 5: MnO2 + HCl đặc (12M) điều chế khí Cl2
+  if (effectiveText.includes('mno2') || effectiveText.includes('mno₂') || effectiveText.includes('cl2') || effectiveText.includes('chlorine') || effectiveText.includes('vàng lục')) {
+    return {
+      message:
+        '🟢 Điều chế khí Chlorine (MnO₂ + HCl đặc 12M):\n' +
+        '- Phương trình: MnO₂(rắn, đen) + 4HCl(đặc) ──t°──> MnCl₂ + Cl₂↑ (vàng lục) + 2H₂O.\n' +
+        '- Vai trò: MnO₂ là chất oxi hóa (Mn⁺⁴ xuống Mn⁺²), HCl đặc vừa là chất khử (2Cl⁻ → Cl₂ + 2e) vừa là môi trường tạo muối MnCl₂.\n' +
+        '- Lưu ý an toàn: Khí Cl₂ màu vàng lục, mùi xốc rất độc — trong thực tế phải thực hiện trong tủ hút và dẫn khí dư qua dung dịch NaOH!',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Mưa vàng PbI2
+  if (effectiveText.includes('pbi2') || effectiveText.includes('pbi₂') || effectiveText.includes('mưa vàng') || (effectiveText.includes('ki') && effectiveText.includes('pb'))) {
+    return {
+      message:
+        '✨ Bản chất thí nghiệm "Cơn Mưa Vàng" (Pb(NO₃)₂ + 2KI ⟶ PbI₂↓ + 2KNO₃):\n' +
+        '1. Khi mới trộn ở nhiệt độ thường: Xuất hiện kết tủa vàng đục PbI₂↓ dạng bột mịn vô định hình (chưa lấp lánh).\n' +
+        '2. Khi đun nóng gần 100°C: Độ tan của PbI₂ tăng mạnh theo nhiệt độ nên kết tủa tan ra tạo dung dịch trong suốt.\n' +
+        '3. Khi tắt đèn để nguội từ từ: Dung dịch trở nên quá bão hòa, PbI₂ kết tinh chậm thành các vảy tinh thể lục giác mỏng phản xạ ánh sáng lấp lánh như mưa vàng!',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Phản ứng Tráng bạc Tollens
+  if (effectiveText.includes('tráng bạc') || effectiveText.includes('tráng gương') || effectiveText.includes('tollens') || (effectiveText.includes('glucose') && effectiveText.includes('ag'))) {
+    return {
+      message:
+        '🪞 Bản chất Phản Ứng Tráng Bạc (Glucose + Thuốc thử Tollens [Ag(NH₃)₂]OH):\n' +
+        '- Phương trình: CH₂OH[CHOH]₄CHO + 2[Ag(NH₃)₂]OH ──(60–70°C)──> CH₂OH[CHOH]₄COONH₄ + 2Ag↓ + 3NH₃ + H₂O.\n' +
+        '- Vì sao phải ĐUN CÁCH THỦY (60–70°C) chứ không đun trực tiếp bằng đèn cồn? Vì đun cách thủy giữ nhiệt đều, không gây sôi bùng và giữ yên thành ống nghiệm giúp bạc kim loại (Ag) kết tủa chậm bám thành lớp gương sáng bóng (nếu đun sôi mạnh hoặc lắc ống nghiệm, Ag sẽ vón thành bột đen!).',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Điện phân NaCl (Có màng ngăn vs Không màng ngăn - Nước Javel)
+  if ((effectiveText.includes('điện phân') || effectiveText.includes('màng ngăn') || effectiveText.includes('javel')) && (effectiveText.includes('nacl') || effectiveText.includes('muối ăn') || effectiveText.includes('màng ngăn') || effectiveText.includes('javel'))) {
+    return {
+      message:
+        '⚡ So sánh Điện Phân Dung Dịch NaCl CÓ và KHÔNG có màng ngăn:\n' +
+        '1. CÓ màng ngăn xốp: Ngăn không cho Cl₂ (sinh ra ở Anode +) tiếp xúc với NaOH (sinh ra ở Cathode −):\n' +
+        '   2NaCl + 2H₂O ──(đpdd có màng ngăn)──> 2NaOH + H₂↑ + Cl₂↑.\n' +
+        '2. KHÔNG có màng ngăn (bấm nút bỏ màng ngăn trên thanh công cụ): Khí Cl₂ tác dụng ngay với dd NaOH trong bình tạo Nước Javel (có tính tẩy màu, sát khuẩn):\n' +
+        '   Cl₂ + 2NaOH ⟶ NaCl + NaClO + H₂O  ⇒ Tổng quát: NaCl + H₂O ──(đpdd không màng ngăn)──> NaClO + H₂↑.',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Tách nước Ethanol (140°C tạo Ether vs 170°C tạo Alkene)
+  if (effectiveText.includes('ethanol') && (effectiveText.includes('140') || effectiveText.includes('170') || effectiveText.includes('ether') || effectiveText.includes('ethylene') || effectiveText.includes('h2so4'))) {
+    return {
+      message:
+        '🌡️ Ảnh hưởng của Nhiệt độ tới phản ứng tách nước Ethanol (xúc tác H₂SO₄ đặc):\n' +
+        '• Ở ~140°C (tách nước liên phân tử tạo Ether):\n' +
+        '   2C₂H₅OH ──(H₂SO₄ đặc, 140°C)──> C₂H₅–O–C₂H₅ (Diethyl ether) + H₂O.\n' +
+        '• Ở ~170°C (tách nước nội phân tử tạo Alkene):\n' +
+        '   C₂H₅OH ──(H₂SO₄ đặc, 170°C)──> CH₂=CH₂↑ (khí Ethylene) + H₂O.\n' +
+        '(Em có thể kéo thanh Nhiệt độ đun trên Lab 3D giữa 140°C và 170°C để kiểm chứng ngay!)',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // CaCO3 / Đá vôi + Acid
+  if (effectiveText.includes('caco3') || effectiveText.includes('caco₃') || effectiveText.includes('đá vôi')) {
+    return {
+      message:
+        '🫧 Đá vôi (CaCO₃) tác dụng với Acid:\n' +
+        '- Phương trình: CaCO₃(rắn) + 2HCl ⟶ CaCl₂ + CO₂↑ + H₂O.\n' +
+        '- Hiện tượng: Mẩu đá vôi tan dần, sủi bọt khí CO₂ không màu mạnh. Khí CO₂ không duy trì sự cháy (làm tắt que đóm đang cháy) và làm đục nước vôi trong Ca(OH)₂.',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // KHTN 6: Hỗn hợp, Dung dịch, Huyền phù, Nhũ tương, Tách chất (Lọc, Cô cạn, Chiết)
+  if (effectiveText.includes('huyền phù') || effectiveText.includes('nhũ tương') || effectiveText.includes('phễu chiết') || effectiveText.includes('cô cạn') || effectiveText.includes('tinh khiết')) {
+    return {
+      message:
+        '📘 Tóm tắt Hỗn hợp & Tách chất (KHTN 6 — Kết nối tri thức):\n' +
+        '• Dung dịch: Hỗn hợp đồng nhất của dung môi và chất tan (VD: nước đường, nước muối).\n' +
+        '• Huyền phù: Hạt chất rắn không tan lơ lửng trong chất lỏng, để yên lắng đáy (VD: nước bột sắn dây, nước phù sa) → Tách bằng LẮNG, GẠN, LỌC.\n' +
+        '• Nhũ tương: Các giọt chất lỏng lơ lửng trong chất lỏng khác không tan vào nhau (VD: sữa, dầu ăn + nước) → Tách dầu ăn & nước bằng PHỄU CHIẾT.\n' +
+        '• Tách muối/đường tan khỏi nước: Dùng phương pháp CÔ CẠN (nước bay hơi hết còn lại chất rắn).',
+      isGuidingHint: false,
+      canRequestFullAnswer: false,
+    };
+  }
+
+  // Nhóm A: Phenolphthalein & NaOH / Base / pH
+  if (query.includes('phenol') || query.includes('naoh') || query.includes('hồng') || query.includes('kiềm') || query.includes('chỉ thị')) {
+    return {
+      message:
+        '💡 Giải đáp Phenolphthalein & Môi trường Kiềm (NaOH):\n' +
+        '- Trong môi trường acid và trung tính (pH < 8.2), phenolphthalein không màu.\n' +
+        '- Trong môi trường kiềm (pH ≥ 8.3, như NaOH, KOH), phenolphthalein chuyển màu HỒNG CÁNH SEN đặc trưng; khi nhỏ acid (HCl) trung hòa về pH ≤ 7 thì mất màu trở lại trong suốt.',
       isGuidingHint: false,
       canRequestFullAnswer: true,
     };
   }
 
-  // Nhóm C: Kẽm / Magie / Nhôm tác dụng axit sinh khí H2
-  if (query.includes('kẽm') || query.includes('zn') || query.includes('khí h2') || query.includes('sủi bọt') || query.includes('hcl') || query.includes('axit')) {
+  // Nhóm B: Phản ứng thế kim loại (Fe, Zn + CuSO4)
+  if (query.includes('đinh sắt') || (effectiveText.includes('fe') && effectiveText.includes('cuso4')) || query.includes('thế kim loại')) {
     return {
-      message: '💨 Phản ứng sinh khí Hiđro:\n- Zn + 2HCl ⟶ ZnCl₂ + H₂↑ (hoặc Mg + 2HCl ⟶ MgCl₂ + H₂↑).\n- Hiện tượng: Kim loại tan dần, bề mặt sủi bọt khí không màu H₂ liên tục. Dùng que đóm đang cháy đưa lại gần miệng ống nghiệm sẽ nghe tiếng nổ "bốp" đặc trưng của khí H₂.',
+      message:
+        '🔬 Phản ứng thế kim loại (Fe + CuSO₄ ⟶ FeSO₄ + Cu↓):\n' +
+        '- Fe mạnh hơn Cu trong dãy điện hóa nên khử Cu²⁺ thành kim loại Cu màu đỏ gạch bám ngoài đinh sắt; màu xanh lam của Cu²⁺ nhạt dần chuyển sang xanh lục nhạt của Fe²⁺.',
+      isGuidingHint: false,
+      canRequestFullAnswer: true,
+    };
+  }
+
+  // Nhóm C: Kẽm / Magnesium tác dụng acid loãng (HCl, H2SO4 loãng) sinh khí H2 — KHÔNG bắt nhầm chữ "acid" chung chung!
+  if (
+    query.includes('kẽm') ||
+    query.includes('zn') ||
+    query.includes('magnesium') ||
+    query.includes('khí h2') ||
+    ((effectiveText.includes('zn') || effectiveText.includes('mg')) && (effectiveText.includes('hcl') || effectiveText.includes('h2so4_1m')))
+  ) {
+    return {
+      message:
+        '💨 Kim loại đứng trước H tác dụng Acid loãng (HCl, H₂SO₄ loãng):\n' +
+        '- Phương trình: Zn + 2HCl ⟶ ZnCl₂ + H₂↑ (hoặc Mg + H₂SO₄(loãng) ⟶ MgSO₄ + H₂↑).\n' +
+        '- Hiện tượng: Kim loại tan dần, sủi bọt khí H₂ không màu; thử bằng que đóm đang cháy ở miệng ống nghiệm nghe tiếng nổ "bốp" nhỏ.',
       isGuidingHint: false,
       canRequestFullAnswer: true,
     };
   }
 
   // Nhóm D: Nhôm (Al) tác dụng kiềm NaOH
-  if (query.includes('nhôm') || query.includes('al') || (query.includes('kiềm') && query.includes('al'))) {
+  if ((query.includes('nhôm') || query.includes('al')) && (query.includes('naoh') || query.includes('kiềm') || stage.includes('naoh'))) {
     return {
-      message: '⚡ Nhôm tan trong dung dịch kiềm:\n- 2Al + 2NaOH + 6H₂O ⟶ 2Na[Al(OH)₄] + 3H₂↑\n- Ban đầu màng Al₂O₃ lưỡng tính bị hòa tan, sau đó kim loại Al phản ứng mãnh liệt với nước có xúc tác kiềm, giải phóng bọt khí H₂ dữ dội và tạo dung dịch natri aluminat trong suốt.',
+      message:
+        '⚡ Nhôm tan trong dung dịch kiềm:\n' +
+        '- 2Al + 2NaOH + 2H₂O ⟶ 2NaAlO₂ + 3H₂↑ (hoặc viết dạng phức hydroxo: 2Na[Al(OH)₄]).\n' +
+        '- Nhôm tan dần và sủi bọt khí H₂ mạnh không màu, tạo dung dịch trong suốt.',
       isGuidingHint: false,
       canRequestFullAnswer: true,
     };
   }
 
-  // Nhóm E: Điện phân dung dịch (Electrolysis)
-  if (query.includes('điện phân') || query.includes('anot') || query.includes('catot') || query.includes('anode') || query.includes('cathode') || query.includes('faraday') || query.includes('dòng điện')) {
+  // Nhóm E: Điện phân dung dịch CuSO4
+  if (query.includes('điện phân') || query.includes('anot') || query.includes('catot') || query.includes('anode') || query.includes('cathode') || query.includes('faraday')) {
     return {
-      message: '⚡ Nguyên lý Điện Phân Dung Dịch CuSO₄:\n- Tại Cathode (-): Xảy ra quá trình khử Cu²⁺: Cu²⁺ + 2e ⟶ Cu↓ (đồng đỏ bám lên điện cực cathode).\n- Tại Anode (+): Xảy ra quá trình oxi hóa nước: 2H₂O ⟶ O₂↑ + 4H⁺ + 4e (sủi bọt khí O₂ thoát ra).\n- Phương trình tổng quát: 2CuSO₄ + 2H₂O ──đpdd──> 2Cu↓ + O₂↑ + 2H₂SO₄.\n- Khối lượng đồng bám tính theo định luật Faraday: m = (A·I·t) / (n·F).',
+      message:
+        '⚡ Nguyên lý Điện Phân Dung Dịch CuSO₄ (điện cực trơ):\n' +
+        '- Tại Cathode (−): Cu²⁺ + 2e ⟶ Cu↓ (kim loại đồng màu đỏ bám lên cực âm).\n' +
+        '- Tại Anode (+): 2H₂O ⟶ O₂↑ + 4H⁺ + 4e (sủi bọt khí O₂ không màu ở cực dương).\n' +
+        '- Tổng quát: 2CuSO₄ + 2H₂O ──đpdd──> 2Cu↓ + O₂↑ + 2H₂SO₄ (pH dung dịch giảm dần do tạo H₂SO₄).\n' +
+        '- Định luật Faraday: m = (A·I·t) / (n·F), với F = 96500 C/mol.',
       isGuidingHint: false,
       canRequestFullAnswer: true,
     };
   }
 
   // Nhóm F: Quỳ tím & pH
-  if (query.includes('quỳ tím') || query.includes('ph') || query.includes('axit bazo')) {
+  if (query.includes('quỳ tím') || query.includes('thang ph') || query.includes('độ ph')) {
     return {
-      message: '🧪 Thang đo pH và Quỳ Tím:\n- pH < 7: Môi trường axit (nồng độ [H⁺] > 10⁻⁷ M), làm quỳ tím hóa ĐỎ.\n- pH = 7: Môi trường trung tính (nước cất nguyên chất), quỳ tím giữ màu TÍM.\n- pH > 7: Môi trường kiềm (bazơ, nồng độ [OH⁻] > 10⁻⁷ M), làm quỳ tím hóa XANH LAM.',
+      message:
+        '🧪 Thang đo pH và Chất chỉ thị:\n' +
+        '- pH < 7 (Môi trường Acid): Quỳ tím hóa ĐỎ, phenolphthalein không màu.\n' +
+        '- pH = 7 (Môi trường Trung tính): Quỳ tím giữ màu TÍM.\n' +
+        '- pH > 7 (Môi trường Base/Kiềm): Quỳ tím hóa XANH; khi pH ≥ 8.3 phenolphthalein hóa HỒNG.',
       isGuidingHint: false,
       canRequestFullAnswer: true,
     };
   }
 
-  // 4. Phản hồi thông minh dựa trên số liệu thực tế trong cốc thí nghiệm
-  if (ctx.telemetrySummary) {
+  // 4. Phân tích trực tiếp phương trình và hóa chất đang có mặt trên bàn 3D (trả lời trúng ngữ cảnh thực tế!)
+  if (ctx.currentStage && !ctx.currentStage.includes('chưa có hóa chất')) {
     return {
-      message: `🔬 Trợ lý LabVerse đang theo dõi bình phản ứng:\n` +
-               `- Trạng thái: ${ctx.currentStage}\n` +
-               `- Thông số: ${ctx.telemetrySummary}\n` +
-               `Bạn vừa hỏi: "${ctx.studentQuestion}". Bạn hãy chú ý đến sự thay đổi màu sắc, hiện tượng sủi bọt khí hoặc lớp kết tủa ở đáy cốc để nhận biết phản ứng hóa học đang diễn ra nhé! Bạn muốn tôi giải thích chi tiết phương trình nào?`,
+      message:
+        `🔬 Giải tích trực tiếp thí nghiệm em đang thực hiện:\n` +
+        `• Bàn thí nghiệm hiện tại: ${ctx.currentStage}\n` +
+        `• Số liệu đo thời gian thực: ${ctx.telemetrySummary}\n\n` +
+        `💡 Về câu hỏi "${ctx.studentQuestion}":\n` +
+        (ctx.currentStage.includes('Phản ứng: Chưa có')
+          ? `- Hiện các chất trong bình chưa thỏa điều kiện phản ứng ở ${ctx.telemetrySummary}. Em hãy thử kiểm tra xem phản ứng có cần ĐUN NÓNG (bật Đèn cồn / chỉnh nhiệt độ), ĐIỆN PHÂN, hay thêm thuốc thử tương ứng không nhé!`
+          : `- Phản ứng đang diễn ra theo đúng phương trình ghi nhận ở trên. Em hãy đối chiếu hệ số mol, sự thay đổi độ pH và dấu hiệu kết tủa (↓) hoặc khí thoát ra (↑) để kết luận bản chất phản ứng nhé!`),
       isGuidingHint: false,
-      canRequestFullAnswer: true,
+      canRequestFullAnswer: false,
     };
   }
 

@@ -1,7 +1,7 @@
 // src/data/gamificationConfig.ts
 // Configuration, formulas, level curve, bilingual badges, unlockable rewards, and Leitner intervals
 
-import { BadgeDefinition, UnlockRewardItem, StarRating } from '../types/gamification';
+import { BadgeDefinition, UnlockRewardItem, StarRating } from '../types';
 
 export interface LevelThreshold {
   level: number;

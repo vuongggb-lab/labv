@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { createBubbleMaterial, createFresnelGlassMaterial } from '../equipment/materials';
 import { VolumetricFlame } from '../equipment/LabHardware';
 import { getGlowTexture, getSmokeTexture } from '../realism/proceduralTextures';
-import { ULTRA_4K_PROFILE } from '../realism/graphicsStore';
+import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
 import type { BuiltVessel } from '../equipment/glassProfiles';
 
 /* ------------------------------------------------------------------ */

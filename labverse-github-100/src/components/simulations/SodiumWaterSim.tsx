@@ -308,8 +308,8 @@ export const SodiumWaterSim: React.FC<SodiumWaterSimProps> = ({
           sound.playMemeBoing();
           onTriggerMeme?.('sodium_explode');
           onTriggerSafetyAlert?.(
-            'Cảnh Báo Cháy Nổ: Natri Bốc Cháy Trong Nước!',
-            'Mẩu Natri quá lớn tỏa nhiệt lượng vượt ngưỡng 97.8°C khiến khí H₂ tự bốc cháy ngọn lửa màu vàng đặc trưng (589 nm) và nổ văng giọt kiềm! Hãy luôn dùng lượng cực nhỏ.'
+            'Cảnh Báo Cháy Nổ: Sodium Bốc Cháy Trong Nước!',
+            'Mẩu Sodium quá lớn tỏa nhiệt lượng vượt ngưỡng 97.8°C khiến khí H₂ tự bốc cháy ngọn lửa màu vàng đặc trưng (589 nm) và nổ văng giọt kiềm! Hãy luôn dùng lượng cực nhỏ.'
           );
         }
 
@@ -400,7 +400,7 @@ export const SodiumWaterSim: React.FC<SodiumWaterSimProps> = ({
               <Flame className="w-5 h-5 text-amber-500 animate-bounce" />
               <div>
                 <div className="text-rose-700 font-black">⚠️ CẢNH BÁO CHÁY NỔ KIM LOẠI KIỀM!</div>
-                <div>Phát quang ngọn lửa Natri (589 nm) &amp; nổ văng giọt kiềm NaOH</div>
+                <div>Phát quang ngọn lửa Sodium (589 nm) &amp; nổ văng giọt kiềm NaOH</div>
               </div>
             </div>
           </div>

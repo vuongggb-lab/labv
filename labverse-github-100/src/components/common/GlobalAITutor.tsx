@@ -109,13 +109,13 @@ export const GlobalAITutor: React.FC<GlobalAITutorProps> = ({
     },
     {
       id: 'ester_synth',
-      title: '3. Điều chế Este Etyl Axetat (Hóa 12)',
+      title: '3. Điều chế Ester Etyl Acetate (Hóa 12)',
       titleEn: '3. Ethyl Acetate Ester Synthesis (Grade 12)',
       grade: isEn ? 'Grade 12 — Practical Question' : 'Hóa 12 — Câu Hỏi Thực Nghiệm',
       chemicalEquation: 'CH₃COOH + C₂H₅OH ⇌ H₂SO₄ đ, t° ⇌ CH₃COOC₂H₅ + H₂O',
-      phenomenon: 'Chất lỏng tách 2 lớp rõ rệt, lớp este nhẹ nổi lên trên có mùi thơm ngọt hoa quả.',
+      phenomenon: 'Chất lỏng tách 2 lớp rõ rệt, lớp ester nhẹ nổi lên trên có mùi thơm ngọt hoa quả.',
       phenomenonEn: 'Immiscible two-layer phase separation; upper fragrant ester layer floats on aqueous phase.',
-      examTrap: '⚠️ Bẫy đề thi: (1) Vai trò H₂SO₄ đặc: vừa xúc tác vừa hút nước chuyển dịch cân bằng thuận. (2) Đá bọt: điều hòa sôi tránh trào. (3) Thêm NaCl bão hòa để tăng tỉ trọng dung dịch giúp este dễ tách lớp và giảm độ tan este. (4) Ống sinh hàn: nước làm mát đi vào từ đầu dưới, ra ở đầu trên.',
+      examTrap: '⚠️ Bẫy đề thi: (1) Vai trò H₂SO₄ đặc: vừa xúc tác vừa hút nước chuyển dịch cân bằng thuận. (2) Đá bọt: điều hòa sôi tránh trào. (3) Thêm NaCl bão hòa để tăng tỉ trọng dung dịch giúp ester dễ tách lớp và giảm độ tan ester. (4) Ống sinh hàn: nước làm mát đi vào từ đầu dưới, ra ở đầu trên.',
       examTrapEn: '⚠️ Exam Trap: Saturated NaCl increases aqueous density aiding phase separation; condenser water enters bottom and exits top.',
       presetLink: '/virtual-lab',
     },
@@ -127,7 +127,7 @@ export const GlobalAITutor: React.FC<GlobalAITutorProps> = ({
       chemicalEquation: '(RCOO)₃C₃H₅ + 3NaOH ──t°──> 3RCOONa (Xà phòng đóng bánh) + C₃H₅(OH)₃',
       phenomenon: 'Sau khi thêm dung dịch NaCl bão hòa, xà phòng màu trắng ngà kết tinh đóng bánh nổi lên trên mặt nước.',
       phenomenonEn: 'Adding saturated NaCl salts out creamy white soap curds floating on the surface.',
-      examTrap: '⚠️ Bẫy đề thi: Trong quá trình đun phải liên tục thêm nước cất để giữ thể tích không đổi tránh hỗn hợp bị cạn cháy; NaCl bão hòa dùng để kết tinh tách xà phòng (muối natri của axit béo).',
+      examTrap: '⚠️ Bẫy đề thi: Trong quá trình đun phải liên tục thêm nước cất để giữ thể tích không đổi tránh hỗn hợp bị cạn cháy; NaCl bão hòa dùng để kết tinh tách xà phòng (muối sodium của acid béo).',
       examTrapEn: '⚠️ Exam Trap: Add distilled water periodically to prevent dry scorching; NaCl salts out insoluble soap.',
       presetLink: '/virtual-lab',
     },
@@ -145,7 +145,7 @@ export const GlobalAITutor: React.FC<GlobalAITutorProps> = ({
     },
     {
       id: 'titration_lab',
-      title: '6. Chuẩn độ Axit - Bazơ (HCl + NaOH) (Hóa 11)',
+      title: '6. Chuẩn độ Acid - Base (HCl + NaOH) (Hóa 11)',
       titleEn: '6. Acid - Base Titration (Grade 11)',
       grade: isEn ? 'Grade 11 — Titration Lab' : 'Hóa 11 — Chuẩn Độ Thực Nghiệm',
       chemicalEquation: 'HCl + NaOH ⟶ NaCl + H₂O  [Bước nhảy pH 4.0 → 10.0]',
@@ -164,31 +164,31 @@ export const GlobalAITutor: React.FC<GlobalAITutorProps> = ({
   const sampleExamQuestion = {
     prompt: isEn
       ? 'Practical Question (National Exam Format): Conduct an experiment to prepare ethyl acetate by adding 2 mL of absolute ethanol, 2 mL of glacial acetic acid, and 1 mL of concentrated H₂SO₄ into a test tube containing boiling chips. Heat gently in a water bath at 65-70°C for 10 minutes, cool down, and add 2 mL of saturated NaCl solution. Which of the following statements are TRUE (T) or FALSE (F)?'
-      : 'Câu hỏi thực hành (Định dạng đề thi THPTQG mới): Tiến hành thí nghiệm điều chế etyl axetat: Cho vào ống nghiệm 2 mL ancol etylic nguyên chất, 2 mL axit axetic băng và 1 mL H₂SO₄ đặc, thêm vài viên đá bọt. Lắc đều rồi đun cách thủy ở 65-70°C trong 10-15 phút. Sau đó để nguội, thêm 2 mL dung dịch NaCl bão hòa. Cho các phát biểu sau:',
+      : 'Câu hỏi thực hành (Định dạng đề thi THPTQG mới): Tiến hành thí nghiệm điều chế etyl acetate: Cho vào ống nghiệm 2 mL ancol etylic nguyên chất, 2 mL acetic acid băng và 1 mL H₂SO₄ đặc, thêm vài viên đá bọt. Lắc đều rồi đun cách thủy ở 65-70°C trong 10-15 phút. Sau đó để nguội, thêm 2 mL dung dịch NaCl bão hòa. Cho các phát biểu sau:',
     statements: [
       {
         id: 's1',
-        text: isEn ? '(a) Concentrated H₂SO₄ acts both as a catalyst and a dehydrating agent to shift equilibrium favorably.' : '(a) Axit H₂SO₄ đặc vừa đóng vai trò là chất xúc tác, vừa hút nước làm cân bằng chuyển dịch theo chiều thuận.',
+        text: isEn ? '(a) Concentrated H₂SO₄ acts both as a catalyst and a dehydrating agent to shift equilibrium favorably.' : '(a) Acid H₂SO₄ đặc vừa đóng vai trò là chất xúc tác, vừa hút nước làm cân bằng chuyển dịch theo chiều thuận.',
         isCorrect: true,
-        explanation: isEn ? 'TRUE. H₂SO₄ absorbs water formed, shifting equilibrium to produce more ester.' : 'ĐÚNG. H₂SO₄ đặc hút nước sinh ra, theo nguyên lý Le Chatelier cân bằng chuyển dịch tạo thêm este.',
+        explanation: isEn ? 'TRUE. H₂SO₄ absorbs water formed, shifting equilibrium to produce more ester.' : 'ĐÚNG. H₂SO₄ đặc hút nước sinh ra, theo nguyên lý Le Chatelier cân bằng chuyển dịch tạo thêm ester.',
       },
       {
         id: 's2',
-        text: isEn ? '(b) Boiling chips are added to serve as a chemical catalyst for the esterification reaction.' : '(b) Thêm các viên đá bọt nhằm mục đích làm chất xúc tác cho phản ứng este hóa.',
+        text: isEn ? '(b) Boiling chips are added to serve as a chemical catalyst for the esterification reaction.' : '(b) Thêm các viên đá bọt nhằm mục đích làm chất xúc tác cho phản ứng ester hóa.',
         isCorrect: false,
         explanation: isEn ? 'FALSE. Boiling chips regulate vapor nucleation and prevent liquid eruption, NOT a catalyst.' : 'SAI. Đá bọt là chất trơ điều hòa quá trình sôi tránh sôi cục bộ gây trào hỗn hợp, không có tính xúc tác.',
       },
       {
         id: 's3',
-        text: isEn ? '(c) Saturated NaCl is added to increase the density of the aqueous layer, facilitating ester layer separation.' : '(c) Thêm dung dịch NaCl bão hòa để tăng khối lượng riêng lớp chất lỏng bên dưới, giúp este dễ tách lớp.',
+        text: isEn ? '(c) Saturated NaCl is added to increase the density of the aqueous layer, facilitating ester layer separation.' : '(c) Thêm dung dịch NaCl bão hòa để tăng khối lượng riêng lớp chất lỏng bên dưới, giúp ester dễ tách lớp.',
         isCorrect: true,
-        explanation: isEn ? 'TRUE. Ester has lower density (~0.90 g/mL) than brine (~1.20 g/mL) and lower solubility in salt water.' : 'ĐÚNG. Etyl axetat nhẹ hơn nước muối và ít tan trong dung dịch muối nên dễ dàng nổi lên trên thành lớp riêng biệt.',
+        explanation: isEn ? 'TRUE. Ester has lower density (~0.90 g/mL) than brine (~1.20 g/mL) and lower solubility in salt water.' : 'ĐÚNG. Etyl acetate nhẹ hơn nước muối và ít tan trong dung dịch muối nên dễ dàng nổi lên trên thành lớp riêng biệt.',
       },
       {
         id: 's4',
-        text: isEn ? '(d) Replacing glacial acetic acid with dilute vinegar (5%) will significantly increase the reaction yield.' : '(d) Có thể thay axit axetic nguyên chất bằng giấm ăn 5% thì hiệu suất phản ứng este hóa sẽ tăng cao hơn.',
+        text: isEn ? '(d) Replacing glacial acetic acid with dilute vinegar (5%) will significantly increase the reaction yield.' : '(d) Có thể thay acetic acid nguyên chất bằng giấm ăn 5% thì hiệu suất phản ứng ester hóa sẽ tăng cao hơn.',
         isCorrect: false,
-        explanation: isEn ? 'FALSE. Vinegar contains 95% water, which shifts equilibrium backwards according to Le Chatelier principle.' : 'SAI. Giấm ăn chứa 95% nước, làm cân bằng chuyển dịch mạnh theo chiều nghịch (thủy phân este) khiến hiệu suất giảm mạnh.',
+        explanation: isEn ? 'FALSE. Vinegar contains 95% water, which shifts equilibrium backwards according to Le Chatelier principle.' : 'SAI. Giấm ăn chứa 95% nước, làm cân bằng chuyển dịch mạnh theo chiều nghịch (thủy phân ester) khiến hiệu suất giảm mạnh.',
       },
     ],
   };

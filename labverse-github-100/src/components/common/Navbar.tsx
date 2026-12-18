@@ -19,11 +19,13 @@ import {
   Compass,
   LayoutGrid,
   Flag,
+  Search,
 } from 'lucide-react';
 import { AppTier } from '../../types';
 import { storageService } from '../../services/storage';
 import { sound } from '../../services/soundService';
 import { LabVerseLogo } from './LabVerseLogo';
+import { GlobalQuickSearch } from './GlobalQuickSearch';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface NavbarProps {
@@ -50,6 +52,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { user, isAdmin } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Track scroll for navbar shadow effect
   useEffect(() => {
@@ -132,8 +148,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Right Quick Grade Selector + Language */}
+          {/* Right Quick Search + Grade Selector + Language */}
           <div className="flex items-center space-x-2">
+            {/* Global Quick Search Button (Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-cyan-700 bg-slate-100/90 hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 transition-all"
+              title={isEnglish ? 'Quick Search (Ctrl+K)' : 'Tìm kiếm nhanh chức năng, bài giảng, hóa chất (Ctrl+K)'}
+            >
+              <Search className="w-3.5 h-3.5 text-cyan-600" />
+              <span className="hidden xl:inline">{isEnglish ? 'Search...' : 'Tìm kiếm...'}</span>
+              <kbd className="hidden md:inline px-1.5 py-0.2 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-400">
+                Ctrl K
+              </kbd>
+            </button>
+
             {/* Quick Grade Selector (Hóa 10 / 11 / 12) */}
             <div className="hidden sm:flex items-center bg-slate-100/80 border border-slate-200/80 rounded-xl p-0.5">
               {(['10', '11', '12'] as const).map((g) => {
@@ -203,6 +233,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
       </header>
+
+      <GlobalQuickSearch
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        isEn={isEnglish}
+      />
 
       {/* Mobile Slide Menu */}
       {isMobileMenuOpen && (

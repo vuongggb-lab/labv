@@ -77,7 +77,7 @@ export const AITutorSidebar: React.FC<AITutorSidebarProps> = ({
       'Tại sao nhỏ quá 25 mL dung dịch lại chuyển sang hồng đậm?',
     ],
     'sodium-water': [
-      'Tại sao Natri lại tự vo tròn thành viên bi bạc?',
+      'Tại sao Sodium lại tự vo tròn thành viên bi bạc?',
       'Khí sinh ra là khí gì và có nguy cơ cháy nổ không?',
       'Vì sao dung dịch lại đổi sang màu hồng fuchsia?',
     ],

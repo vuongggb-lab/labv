@@ -47,18 +47,18 @@ import {
 } from '../reactions/ReactionEffects3D';
 import { ChemicalDeliveryAnim3D } from '../reactions/ChemicalDeliveryAnim3D';
 import { getGlowTexture, getGraduationTexture } from '../realism/proceduralTextures';
-import { ULTRA_4K_PROFILE } from '../realism/graphicsStore';
+import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
 
 const glassShellMat = createFresnelGlassMaterial({
   color: '#f5fbff',
   edgeTint: '#c8ebe5',
-  baseAlpha: 0.015,
-  fresnelAlpha: 0.45,
-  fresnelPower: 3.1,
-  roughness: 0.02,
-  envMapIntensity: 1.85,
-  specBoost: 1.45,
-  edgeDarken: 0.42,
+  baseAlpha: 0.012,
+  fresnelAlpha: 0.28,
+  fresnelPower: 3.3,
+  roughness: 0.04,
+  envMapIntensity: 1.15,
+  specBoost: 0.95,
+  edgeDarken: 0.36,
 });
 
 /** Nhãn vạch chia men trắng chuẩn Pyrex — hiệu chuẩn 1:1 chính xác tuyệt đối theo thể tích thật */
@@ -282,19 +282,27 @@ export const VesselMesh3D: React.FC<{
   const calibratedDecal = useMemo(() => computeCalibratedDecal(built), [built]);
   const causticGlowTex = useMemo(() => getGlowTexture(), []);
 
-  const useHotplate =
-    vessel.heaterType === 'hotplate' ||
-    (vessel.heaterType !== 'burner' &&
-      vessel.contents.some((c) => c.chemId === 'cooking_oil' || c.chemId === 'ethanol' || c.chemId === 'ch3cooh'));
-
-  const isElevatedHardware = vessel.kind === 'burette' || vessel.kind === 'separatory_funnel';
   const isTube = vessel.kind === 'test_tube';
   const isRound = vessel.kind === 'round_flask';
+
+  const useWaterBath =
+    vessel.heaterType === 'water_bath' ||
+    (isTube && vessel.contents.some((c) => c.chemId === 'tollens'));
+
+  const useHotplate =
+    !useWaterBath &&
+    (vessel.heaterType === 'hotplate' ||
+      (vessel.heaterType !== 'burner' &&
+        vessel.contents.some((c) => c.chemId === 'cooking_oil' || c.chemId === 'ethanol' || c.chemId === 'ch3cooh')));
+
+  const isElevatedHardware = vessel.kind === 'burette' || vessel.kind === 'separatory_funnel';
 
   const targetBaseY = isElevatedHardware
     ? built.profile.elevate
     : vessel.isHeated
-    ? useHotplate
+    ? useWaterBath
+      ? HOTPLATE_TOP + 0.12
+      : useHotplate
       ? HOTPLATE_TOP
       : isTube
       ? 0.68
@@ -366,14 +374,7 @@ export const VesselMesh3D: React.FC<{
     return { targetColor: c, isClearWater: false, isDarkOpaque: dark };
   }, [vessel.liquidColorHex]);
 
-  const isGoldenRain = useMemo(() => {
-    const pName = (vessel.precipitateName || '').toLowerCase();
-    return (
-      pName.includes('pbi') ||
-      pName.includes('mưa vàng') ||
-      (vessel.contents.some((c) => c.chemId === 'pbno32') && vessel.contents.some((c) => c.chemId === 'ki'))
-    );
-  }, [vessel.precipitateName, vessel.contents]);
+  const isGoldenRain = Boolean(vessel.goldenRainCrystallized);
 
   const isCarbonSnake = useMemo(() => {
     const hasSugar = vessel.contents.some((c) => c.chemId === 'saccharose' || c.chemId === 'glucose');
@@ -570,14 +571,61 @@ export const VesselMesh3D: React.FC<{
       {!isElevatedHardware && (
         <>
           {((!vessel.isHeated && (isTripodSetupMode || vessel.hasTripod)) ||
-            (vessel.isHeated && !useHotplate && !isTube)) && (
+            (vessel.isHeated && !useHotplate && !useWaterBath && !isTube)) && (
             <TripodGauze ringY={0.61} hot={vessel.isHeated} />
           )}
 
-          {vessel.isHeated && !useHotplate && (
+          {vessel.isHeated && useWaterBath && (
+            <>
+              {/* Bếp gia nhiệt ổn nhiệt + Cốc nước nóng đun cách thủy (~65°C) chuẩn thí nghiệm tráng bạc Tollens */}
+              <Hotplate temperature={Math.min(70, Math.max(60, vessel.temperature))} on />
+              <group position={[0, HOTPLATE_TOP, 0]}>
+                <mesh position={[0, 0.32, 0]} renderOrder={4}>
+                  <cylinderGeometry args={[0.38, 0.36, 0.64, 36, 1, true]} />
+                  <meshPhysicalMaterial
+                    color="#e0f2fe"
+                    transparent
+                    opacity={0.22}
+                    roughness={0.08}
+                    metalness={0.05}
+                    side={THREE.DoubleSide}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <mesh position={[0, 0.25, 0]} renderOrder={2}>
+                  <cylinderGeometry args={[0.355, 0.34, 0.48, 36]} />
+                  <meshPhysicalMaterial
+                    color="#bae6fd"
+                    transparent
+                    opacity={0.38}
+                    roughness={0.06}
+                    ior={1.333}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <mesh position={[0, 0.64, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[0.38, 0.012, 12, 36]} />
+                  <meshPhysicalMaterial color="#f0f9ff" transparent opacity={0.55} roughness={0.1} />
+                </mesh>
+              </group>
+              <RetortStand
+                rodPos={[-0.64, -0.14]}
+                height={Math.max(1.55, built.rimY + 0.78)}
+                clampY={targetBaseY + built.rimY * 0.72}
+                clampTarget={[0, 0]}
+                clampRadius={Math.max(0.055, built.radiusAt(built.rimY * 0.72) + 0.014)}
+              />
+              <Html position={[0.45, HOTPLATE_TOP + 0.45, 0]} center zIndexRange={[15, 0]}>
+                <div className="px-2.5 py-1 rounded-full bg-sky-950/90 text-sky-200 border border-sky-400/50 text-[10px] font-bold whitespace-nowrap shadow-md pointer-events-none">
+                  ♨️ Đun cách thủy (~65°C)
+                </div>
+              </Html>
+            </>
+          )}
+
+          {vessel.isHeated && !useHotplate && !useWaterBath && (
             <>
               <AlcoholLamp lit flameColor={vessel.flameTestColorHex} flameHeight={0.31} />
-              {/* Chỉ kẹp giá sắt ở cổ ống nghiệm / bình cầu / bình tam giác; cốc đáy phẳng đặt vững trực tiếp trên kiềng 3 chân + lưới sứ */}
               {(isTube || isRound || vessel.kind === 'erlenmeyer' || vessel.kind === 'volumetric_flask') && (
                 <RetortStand
                   rodPos={[-0.64, -0.14]}
@@ -618,9 +666,7 @@ export const VesselMesh3D: React.FC<{
               rimY={built.rimY}
               spacing={electrodeSpacing}
               copperDeposit={vessel.contents.some((c) => c.chemId === 'cuso4')}
-              membrane={Boolean(
-                vessel.hasMembrane || vessel.contents.some((c) => c.chemId === 'nacl' || c.chemId === 'nacl_solid')
-              )}
+              membrane={Boolean(vessel.hasMembrane)}
               membraneWidth={built.maxRadius * 1.65}
             />
             {vessel.liquidVolumeMl > 0 && (
@@ -628,7 +674,10 @@ export const VesselMesh3D: React.FC<{
                 floorY={built.floorY}
                 liquidLevel={liquidLevel}
                 spacing={electrodeSpacing}
-                isChlorineAnode={vessel.contents.some((c) => c.chemId === 'nacl' || c.chemId === 'nacl_solid')}
+                isChlorineAnode={Boolean(
+                  vessel.hasMembrane &&
+                    vessel.contents.some((c) => c.chemId === 'nacl' || c.chemId === 'nacl_solid')
+                )}
                 hasCathodeGas={!vessel.contents.some((c) => c.chemId === 'cuso4')}
               />
             )}
@@ -643,15 +692,17 @@ export const VesselMesh3D: React.FC<{
                 <meshPhysicalMaterial
                   ref={liquidMatRef}
                   color={targetColor}
+                  emissive={targetColor}
+                  emissiveIntensity={isClearWater || isDarkOpaque ? 0.02 : 0.14}
                   transparent={!isDarkOpaque}
                   opacity={liquidAlpha}
-                  roughness={isDarkOpaque ? 0.42 : 0.05}
-                  metalness={0.02}
+                  roughness={isDarkOpaque ? 0.42 : 0.12}
+                  metalness={0.01}
                   ior={1.333}
-                  reflectivity={0.9}
-                  clearcoat={isDarkOpaque ? 0.2 : 1}
-                  clearcoatRoughness={0.05}
-                  envMapIntensity={1.65}
+                  reflectivity={0.42}
+                  clearcoat={isDarkOpaque ? 0.1 : 0.16}
+                  clearcoatRoughness={0.18}
+                  envMapIntensity={0.55}
                   depthWrite={isDarkOpaque}
                 />
               </mesh>

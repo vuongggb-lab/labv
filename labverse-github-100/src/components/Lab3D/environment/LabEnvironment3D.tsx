@@ -16,7 +16,7 @@ import {
   getWhiteboardTexture,
 } from '../realism/proceduralTextures';
 import { createFresnelGlassMaterial, sharedMaterials } from '../equipment/materials';
-import { ULTRA_4K_PROFILE } from '../realism/graphicsStore';
+import { ULTRA_4K_PROFILE } from '../realism/RenderPipeline';
 import { InteractiveReagentShelves3D } from './InteractiveReagentShelves3D';
 import * as THREE from 'three';
 

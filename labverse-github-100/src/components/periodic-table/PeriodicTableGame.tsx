@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PERIODIC_ELEMENTS_DATA } from '../../data/periodicTableData';
-import { PeriodicElementData } from '../../types/curriculum';
+import { PeriodicElementData } from '../../types';
 import { sound } from '../../services/soundService';
 import { useAuth } from '../../contexts/AuthContext';
 

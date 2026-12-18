@@ -54,9 +54,15 @@ export interface LabVessel3D {
   flameTestColorHex: string | null;
   flameTestLabel: string | null;
   temperature: number;
+  targetTemperature?: number;
+  buretteDispensedMl?: number;
+  titrationEndpointReachedAt?: number | null;
+  titrationEndpointFaded?: boolean;
   ph: number;
   isHeated: boolean;
-  heaterType?: 'auto' | 'burner' | 'hotplate';
+  heaterType?: 'auto' | 'burner' | 'hotplate' | 'water_bath';
+  wasHeatedWithPbI2?: boolean;
+  goldenRainCrystallized?: boolean;
   hasTripod?: boolean;
   hasMembrane?: boolean;
   isFlameLoop?: boolean;
@@ -151,6 +157,7 @@ export interface GuidedExperimentPreset {
   title: string;
   description: string;
   vesselKind?: VesselKind;
+  withBurette?: { chemId: string; molarity: number; volumeMl?: number };
   isShowcase?: boolean;
   visualTag?: string;
   steps: Array<{
@@ -159,9 +166,11 @@ export interface GuidedExperimentPreset {
     vesselIndex?: number;
     addChem?: { chemId: string; volumeMl?: number; molarity?: number; massGrams?: number; solidForm?: SolidForm };
     extraChems?: Array<{ chemId: string; volumeMl?: number; molarity?: number; massGrams?: number; solidForm?: SolidForm }>;
+    titrateMl?: number;
     heat?: boolean;
     stir?: boolean;
     electrolyze?: boolean;
+    membrane?: boolean;
     observe?: boolean;
   }>;
 }
@@ -213,6 +222,8 @@ function parseCssColorForThree(cssColor: string): { color: string; opacity: numb
 }
 
 function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
+  const isTollensTube = vessel.kind === 'test_tube' && vessel.contents.some((c) => c.chemId === 'tollens');
+  const desiredHeatTemp = vessel.targetTemperature ?? (isTollensTube ? 65 : 100);
   const engineState: VesselState = {
     vesselType: vessel.kind === 'erlenmeyer' ? 'flask_250' : vessel.kind === 'test_tube' ? 'test_tube_1' : 'beaker_250',
     chemicals: vessel.contents.map((c, idx) => ({
@@ -220,10 +231,10 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
       amount: c.massGrams > 0 ? c.massGrams : c.volumeMl,
       addedAt: idx + 1,
     })),
-    temperature: vessel.isHeated ? 100 : 25,
+    temperature: vessel.isHeated ? desiredHeatTemp : 25,
     isHeatedByBurner: vessel.isHeated,
     isHeatedByHotplate: false,
-    hotplateTempSetting: vessel.isHeated ? 100 : 25,
+    hotplateTempSetting: vessel.isHeated ? desiredHeatTemp : 25,
     stirrerRpm: vessel.isStirring ? 600 : 0,
     burnerFlameType: vessel.isHeated ? 'blue' : 'none',
   };
@@ -287,7 +298,7 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     customOpacity = 0.55;
     extraEqs.push({
       equation: 'C₆H₅NH₂ + 3Br₂ → C₆H₂Br₃NH₂↓ (trắng vón) + 3HBr',
-      title: 'Aniline làm mất màu nước Bromine và tạo kết tủa trắng vón 2,4,6-tribromoanilin',
+      title: 'Aniline làm mất màu nước Bromine và tạo kết tủa trắng vón 2,4,6-tribromoaniline',
       type: 'organic',
     });
   }
@@ -434,14 +445,24 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         title: 'Điện phân dung dịch CuSO₄ (điện cực trơ)',
         type: 'electrolysis',
       });
-    } else if (chemIds.has('nacl')) {
-      customGasLabel = 'H₂ + Cl₂';
-      customGasName = 'H₂ (Cathode -) & Cl₂ vàng lục (Anode +)';
-      extraEqs.push({
-        equation: '2NaCl + 2H₂O —đpdd cmn→ 2NaOH + H₂↑ + Cl₂↑',
-        title: 'Điện phân dung dịch NaCl có màng ngăn',
-        type: 'electrolysis',
-      });
+    } else if (chemIds.has('nacl') || chemIds.has('nacl_solid')) {
+      if (vessel.hasMembrane) {
+        customGasLabel = 'H₂ + Cl₂';
+        customGasName = 'H₂ (Cathode -) & Cl₂ vàng lục (Anode +) — Có màng ngăn';
+        extraEqs.push({
+          equation: '2NaCl + 2H₂O —(đpdd có màng ngăn)→ 2NaOH + H₂↑ + Cl₂↑',
+          title: 'Điện phân dung dịch NaCl CÓ màng ngăn xốp',
+          type: 'electrolysis',
+        });
+      } else {
+        customGasLabel = 'H₂';
+        customGasName = 'H₂↑ (Cathode -) & tạo Nước Javel NaClO (Không màng ngăn)';
+        extraEqs.push({
+          equation: 'NaCl + H₂O —(đpdd không màng ngăn)→ NaClO (Nước Javel) + H₂↑',
+          title: 'Điện phân dung dịch NaCl KHÔNG màng ngăn (Cl₂ + 2NaOH → NaCl + NaClO + H₂O)',
+          type: 'electrolysis',
+        });
+      }
     } else {
       customGasLabel = 'H₂ + O₂';
       customGasName = 'Điện phân nước: H₂ (Cathode -) & O₂ (Anode +)';
@@ -449,6 +470,27 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
         equation: '2H₂O —đp→ 2H₂↑ + O₂↑',
         title: 'Điện phân nước',
         type: 'electrolysis',
+      });
+    }
+  }
+
+  // Phản ứng hữu cơ phụ thuộc ngưỡng nhiệt độ tự chọn (Ethanol + H2SO4 đặc ở 140°C vs 170°C)
+  if (chemIds.has('ethanol') && chemIds.has('h2so4_conc') && vessel.isHeated) {
+    if (desiredHeatTemp >= 165) {
+      customGas = true;
+      customGasLabel = 'C₂H₄';
+      customGasName = 'Khí Ethylene (C₂H₄ — tách nước nội phân tử ở ~170°C)';
+      extraEqs.push({
+        equation: 'C₂H₅OH —(H₂SO₄ đặc, 170°C)→ CH₂=CH₂↑ (Ethylene) + H₂O',
+        title: 'Tách nước tạo Alkene ở 170°C',
+        type: 'organic',
+      });
+    } else if (desiredHeatTemp >= 130) {
+      customGas = false;
+      extraEqs.push({
+        equation: '2C₂H₅OH —(H₂SO₄ đặc, 140°C)→ C₂H₅–O–C₂H₅ (Diethyl ether) + H₂O',
+        title: 'Ether hóa ở 140°C',
+        type: 'organic',
       });
     }
   }
@@ -483,7 +525,7 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   if (hasK && hasWater) {
     customGas = true;
     customGasLabel = 'H₂';
-    customGasName = 'Khí Hiđro cháy bùng lửa tím & khói trắng KOH';
+    customGasName = 'Khí Hydrogen cháy bùng lửa tím & khói trắng KOH';
     if (chemIds.has('ind_phenolphthalein')) {
       customColor = '#ec4899';
       customOpacity = 0.72;
@@ -532,7 +574,22 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
 
   // Đảm bảo MỌI hóa chất rắn (CuO, Cu(OH)2, Li, K, Ca, Saccharose, Glucose rắn, NaOH rắn, CuSO4 rắn, NaCl rắn, Phenol rắn, Đá bọt...)
   // đều hiện đúng hình dạng Bột / Viên / Lá-Thanh dưới đáy cốc (khi chưa tan hết hoặc ở cốc khô)!
-  const totalLiquidVol = Math.round(result.totalVolumeMl);
+  // QUAN TRỌNG: Chỉ tính thể tích chất lỏng thực sự (giữ chính xác tới 0.01 mL cho nhỏ giọt chuẩn độ 0.05 mL / 0.1 mL!)
+  const actualLiquidVolumeMl = Number(
+    vessel.contents
+      .reduce((sum, item) => {
+        const rawId = item.rawChemId || item.chemId;
+        const inv = CHEMICAL_INVENTORY.find((c) => c.id === rawId);
+        const isSolidItem =
+          item.massGrams > 0 ||
+          rawId.endsWith('_solid') ||
+          inv?.state === 'solid';
+        if (isSolidItem) return sum;
+        return sum + Math.max(0, item.volumeMl || 0);
+      }, 0)
+      .toFixed(2)
+  );
+  const totalLiquidVol = actualLiquidVolumeMl;
   for (const item of vessel.contents) {
     if (item.massGrams <= 0) continue;
     const rawId = item.rawChemId || item.chemId;
@@ -583,12 +640,13 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   }
 
   const hasEthanol = chemIds.has('ethanol');
-  const boilingPoint = hasEthanol ? 78.4 : 100.0;
+  const boilingPoint = hasEthanol && !chemIds.has('h2so4_conc') ? 78.4 : 100.0;
   const computedTemp = vessel.isHeated
-    ? Math.max(boilingPoint, result.temperature + extraTemp)
+    ? Math.max(desiredHeatTemp, result.temperature + extraTemp)
     : result.temperature + extraTemp;
   const computedIsBoiling = Boolean(
-    result.isBoiling || (vessel.isHeated && totalLiquidVol > 0 && computedTemp >= boilingPoint - 2)
+    (vessel.isHeated && totalLiquidVol > 0 && computedTemp >= boilingPoint - 2) ||
+      (!vessel.isHeated && result.isBoiling)
   );
   const computedHasVapor = Boolean(result.hasVapor || computedIsBoiling || (vessel.isHeated && totalLiquidVol > 0));
 
@@ -600,37 +658,227 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
   const isPhenolBromine = chemIds.has('phenol') && chemIds.has('br2_water');
   const isSaponificationSoap = chemIds.has('cooking_oil') && (chemIds.has('naoh_1m') || chemIds.has('koh')) && chemIds.has('nacl');
 
+  const hasPbI2Pair = chemIds.has('pbno32') && chemIds.has('ki');
+  const nextWasHeatedWithPbI2 = hasPbI2Pair
+    ? Boolean(vessel.wasHeatedWithPbI2 || vessel.isHeated)
+    : false;
+  const isGoldenRainDissolvedHot = hasPbI2Pair && vessel.isHeated;
+  const isGoldenRainCrystallized = hasPbI2Pair && !vessel.isHeated && nextWasHeatedWithPbI2;
+
   const resolvedPrecipitateColor = hasSugarCarbonization
     ? '#020617'
-    : (isBiuretDissolved || isGlycerolDissolved || isGlucoseColdDissolved)
+    : (isBiuretDissolved || isGlycerolDissolved || isGlucoseColdDissolved || isGoldenRainDissolvedHot)
     ? null
     : isGlucoseHeatedCu2O
     ? '#b91c1c'
     : (isAnilineBromine || isPhenolBromine)
     ? '#ffffff'
+    : hasPbI2Pair
+    ? '#eab308'
     : parsedPrecip ? parsedPrecip.color : null;
 
   const resolvedPrecipitateName = hasSugarCarbonization
     ? 'C (Khối carbon xốp đen)'
-    : (isBiuretDissolved || isGlycerolDissolved || isGlucoseColdDissolved)
+    : (isBiuretDissolved || isGlycerolDissolved || isGlucoseColdDissolved || isGoldenRainDissolvedHot)
     ? null
     : isGlucoseHeatedCu2O
     ? 'Cu₂O (Đỏ gạch)'
     : isAnilineBromine
-    ? '2,4,6-tribromoanilin (Trắng vón)'
+    ? '2,4,6-tribromoaniline (Trắng vón)'
     : isPhenolBromine
     ? '2,4,6-tribromophenol (Trắng)'
+    : hasPbI2Pair
+    ? isGoldenRainCrystallized
+      ? 'PbI₂ (Tinh thể lục giác mưa vàng lấp lánh)'
+      : 'PbI₂ (Kết tủa vàng đục — chưa đun nóng)'
     : result.precipitateEffect?.isFormed
     ? `${result.precipitateEffect.formula} (${result.precipitateEffect.name})`
     : null;
 
+  // --- CHUẨN ĐỘ ACID – BASE CHÍNH XÁC THEO SỐ MOL (V × C_M) & CỬA SỔ HỒNG NHẠT BỀN VỮNG (~30s) ---
+  let exactTitrationPh: number | null = null;
+  let isFaintPinkEndpoint = false;
+  let strongAcidMoles = 0;
+  let weakAcidMoles = 0;
+  let strongBaseMoles = 0;
+  for (const item of vessel.contents) {
+    const volL = Math.max(0, item.volumeMl || 0) / 1000;
+    const m = item.molarity && item.molarity > 0 ? item.molarity : 1.0;
+    if (item.chemId === 'hcl_1m' || item.chemId === 'hno3_1m') strongAcidMoles += volL * m;
+    else if (item.chemId === 'hcl_conc') strongAcidMoles += volL * (item.molarity || 12);
+    else if (item.chemId === 'hno3_conc') strongAcidMoles += volL * (item.molarity || 15);
+    else if (item.chemId === 'h2so4_1m') strongAcidMoles += volL * m * 2;
+    else if (item.chemId === 'h2so4_conc') strongAcidMoles += volL * (item.molarity || 18) * 2;
+    else if (item.chemId === 'ch3cooh') weakAcidMoles += volL * m;
+    else if (item.chemId === 'naoh_1m' || item.chemId === 'koh') strongBaseMoles += volL * m;
+    else if (item.chemId === 'baoh2' || item.chemId === 'caoh2') strongBaseMoles += volL * m * 2;
+  }
+  const totalAcidMoles = strongAcidMoles + weakAcidMoles;
+  const hasTitrationPair = totalAcidMoles > 0 && strongBaseMoles > 0 && actualLiquidVolumeMl > 0;
+  if (hasTitrationPair) {
+    const totalVolL = Math.max(0.001, actualLiquidVolumeMl / 1000);
+    const diff = strongBaseMoles - totalAcidMoles;
+    if (weakAcidMoles > 0 && strongAcidMoles === 0) {
+      // Weak acid (CH3COOH, Ka = 1.8e-5, pKa = 4.74) + Strong base (NaOH)
+      if (diff < -1e-7) {
+        const ratio = Math.max(1e-4, strongBaseMoles / Math.max(1e-7, weakAcidMoles - strongBaseMoles));
+        exactTitrationPh = Math.min(8.1, Math.max(2.6, 4.74 + Math.log10(ratio)));
+      } else if (Math.abs(diff) <= 1e-7) {
+        exactTitrationPh = 8.72; // Thủy phân CH3COO⁻ tạo môi trường kiềm nhẹ!
+      } else {
+        const concOH = diff / totalVolL;
+        exactTitrationPh = Math.min(14.0, Math.max(8.75, 14.0 + Math.log10(concOH)));
+      }
+    } else {
+      // Strong acid (HCl / H2SO4 / HNO3) + Strong base (NaOH / KOH)
+      if (diff < -1e-7) {
+        const concH = -diff / totalVolL;
+        exactTitrationPh = Math.max(0.0, Math.min(6.95, -Math.log10(concH)));
+      } else if (Math.abs(diff) <= 1e-7) {
+        exactTitrationPh = 7.0;
+      } else {
+        const concOH = diff / totalVolL;
+        exactTitrationPh = Math.min(14.0, Math.max(7.05, 14.0 + Math.log10(concOH)));
+      }
+    }
+
+    const acidFormula = chemIds.has('ch3cooh')
+      ? 'CH₃COOH'
+      : chemIds.has('h2so4_1m') || chemIds.has('h2so4_conc')
+      ? 'H₂SO₄'
+      : chemIds.has('hno3_1m') || chemIds.has('hno3_conc')
+      ? 'HNO₃'
+      : 'HCl';
+    const baseFormula = chemIds.has('koh') ? 'KOH' : 'NaOH';
+    const eqText =
+      acidFormula === 'H₂SO₄'
+        ? `H₂SO₄ + 2${baseFormula} ⟶ ${baseFormula === 'KOH' ? 'K₂SO₄' : 'Na₂SO₄'} + 2H₂O`
+        : `${acidFormula} + ${baseFormula} ⟶ ${acidFormula === 'CH₃COOH' ? 'CH₃COONa' : acidFormula === 'HNO₃' ? 'NaNO₃' : 'NaCl'} + H₂O`;
+
+    if (chemIds.has('ind_phenolphthalein')) {
+      if (exactTitrationPh < 8.2) {
+        customColor = '#e0f2fe';
+        customOpacity = 0.28;
+        extraEqs.unshift({
+          equation: `${eqText}  (pH = ${exactTitrationPh.toFixed(2)} — Chưa tới điểm tương đương)`,
+          title: 'Đang chuẩn độ acid bằng kiềm: Phenolphthalein vẫn không màu vì pH < 8,2',
+          type: 'titration',
+        });
+      } else if (exactTitrationPh <= 10.6 && diff <= 0.00018) {
+        isFaintPinkEndpoint = true;
+        if (vessel.titrationEndpointFaded) {
+          customColor = '#e0f2fe'; // Sau 30 giây ngoài không khí: CO₂ hòa tan làm phai màu hồng nhạt trở lại không màu!
+          customOpacity = 0.28;
+          extraEqs.unshift({
+            equation: `🌫️ Sau 30 giây để hở: CO₂ không khí hòa tan trung hòa lượng OH⁻ siêu nhỏ dư → Màu hồng nhạt đã phai trở lại KHÔNG MÀU!`,
+            title: 'Trong thực hành chuẩn độ, màu hồng nhạt bền khoảng 30 giây là đã đạt điểm cuối chuẩn độ',
+            type: 'titration',
+          });
+        } else {
+          customColor = '#f472b6'; // Hồng nhạt rõ nét dễ quan sát trong bình thủy tinh 3D!
+          customOpacity = 0.78;
+          extraEqs.unshift({
+            equation: `🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG! ${eqText}  (pH = ${exactTitrationPh.toFixed(2)} — Hồng nhạt bền ~30s)`,
+            title: 'Điểm dừng chuẩn độ! Khóa buret ngay và đọc thể tích dung dịch chuẩn đã tiêu thụ (sau 30s màu hồng nhạt sẽ phai dần do CO₂)',
+            type: 'titration',
+          });
+        }
+      } else {
+        customColor = '#db2777'; // Hồng cánh sen đậm rực (dư kiềm)
+        customOpacity = 0.94;
+        extraEqs.unshift({
+          equation: `⚠️ Quá điểm tương đương (dư ${baseFormula})! ${eqText}  (pH = ${exactTitrationPh.toFixed(2)})`,
+          title: 'Dung dịch chuyển hồng cánh sen đậm do nhỏ dư base quá điểm tương đương',
+          type: 'titration',
+        });
+      }
+    } else {
+      extraEqs.unshift({
+        equation: `${eqText}  (H⁺ + OH⁻ ⟶ H₂O | pH = ${exactTitrationPh.toFixed(2)})`,
+        title: 'Phản ứng trung hòa Acid – Base',
+        type: 'titration',
+      });
+    }
+  }
+
+  // --- CHUẨN ĐỘ OXI HÓA – KHỬ (HÓA HỌC 12): 10FeSO₄ + 2KMnO₄ + 8H₂SO₄ ⟶ 5Fe₂(SO₄)₃ + 2MnSO₄ + K₂SO₄ + 8H₂O ---
+  const hasFeSO4 = chemIds.has('feso4');
+  const hasKMnO4 = chemIds.has('kmno4');
+  const hasH2SO4Dilute = chemIds.has('h2so4_1m') || chemIds.has('h2so4_conc');
+  if (hasFeSO4 && hasKMnO4 && actualLiquidVolumeMl > 0) {
+    let molesFe2 = 0;
+    let molesMnO4 = 0;
+    for (const item of vessel.contents) {
+      const volL = Math.max(0, item.volumeMl || 0) / 1000;
+      const m = item.molarity && item.molarity > 0 ? item.molarity : 0.1;
+      if (item.chemId === 'feso4') molesFe2 += volL * m;
+      else if (item.chemId === 'kmno4') molesMnO4 += volL * m;
+    }
+    const eqDiff = 5 * molesMnO4 - molesFe2;
+    if (!hasH2SO4Dilute) {
+      customColor = '#78350f';
+      customOpacity = 0.85;
+      extraEqs.unshift({
+        equation: '⚠️ Thiếu môi trường H₂SO₄ loãng! KMnO₄ bị khử thành kết tủa nâu đen MnO₂↓ thay vì Mn²⁺.',
+        title: 'Bắt buộc acid hóa dung dịch FeSO₄ bằng H₂SO₄ loãng trước khi chuẩn độ bằng KMnO₄',
+        type: 'redox_titration',
+      });
+    } else if (eqDiff < -1e-6) {
+      // KMnO4 mất màu hoàn toàn → dung dịch không màu / vàng rất nhạt của Fe3+
+      customColor = '#fef9c3';
+      customOpacity = 0.36;
+      extraEqs.unshift({
+        equation: '10FeSO₄ + 2KMnO₄ + 8H₂SO₄ ⟶ 5Fe₂(SO₄)₃ + 2MnSO₄ + K₂SO₄ + 8H₂O  (KMnO₄ mất màu — chưa tới điểm tương đương)',
+        title: 'MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O (Dung dịch không màu / vàng rất nhạt)',
+        type: 'redox_titration',
+      });
+    } else if (eqDiff <= 0.00055) {
+      // Vừa dư 1-2 giọt KMnO4 → Hồng nhạt bền vững ~30 giây (Tự chỉ thị!), sau 30s phai dần!
+      isFaintPinkEndpoint = true;
+      if (vessel.titrationEndpointFaded) {
+        customColor = '#fef9c3';
+        customOpacity = 0.36;
+        extraEqs.unshift({
+          equation: '🌫️ Sau 30 giây: Lượng KMnO₄ dư cực nhỏ bị khử chậm ngoài không khí → Màu hồng nhạt đã phai trở lại!',
+          title: 'Điểm cuối chuẩn độ KMnO₄ được xác nhận khi màu hồng nhạt bền trong khoảng 30 giây',
+          type: 'redox_titration',
+        });
+      } else {
+        customColor = '#ec4899'; // Hồng rõ nét dễ quan sát trong bình tam giác 3D!
+        customOpacity = 0.76;
+        extraEqs.unshift({
+          equation: '🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG (Tự chỉ thị KMnO₄)! Dung dịch xuất hiện màu HỒNG NHẠT bền ~30 giây!',
+          title: '1·C(Fe²⁺)·V(Fe²⁺) = 5·C(MnO₄⁻)·V(MnO₄⁻) — Khóa buret và đọc thể tích KMnO₄ tiêu thụ',
+          type: 'redox_titration',
+        });
+      }
+    } else {
+      // Quá điểm tương đương → Dư KMnO4 tím đậm
+      customColor = '#7e22ce';
+      customOpacity = 0.94;
+      extraEqs.unshift({
+        equation: '⚠️ Quá điểm tương đương (dư KMnO₄)! Dung dịch chuyển sang màu TÍM ĐẬM thuốc tím.',
+        title: 'Nhỏ dư quá nhiều KMnO₄ gây sai số chuẩn độ — nên lặp lại 3 lần lấy giá trị trung bình',
+        type: 'redox_titration',
+      });
+    }
+  } else if (hasKMnO4 && !hasFeSO4 && actualLiquidVolumeMl > 0) {
+    // Dung dịch KMnO4 nguyên chất trong Buret hiển thị đúng màu tím đậm đặc trưng!
+    customColor = '#7e22ce';
+    customOpacity = 0.88;
+  }
+
   return {
     ...vessel,
-    liquidVolumeMl: Math.round(result.totalVolumeMl),
-    liquidColorHex: customColor,
-    liquidOpacity: customOpacity,
+    liquidVolumeMl: actualLiquidVolumeMl,
+    liquidColorHex: isGoldenRainDissolvedHot ? '#fefce8' : customColor,
+    liquidOpacity: isGoldenRainDissolvedHot ? 0.32 : customOpacity,
     precipitateColorHex: resolvedPrecipitateColor,
     precipitateName: resolvedPrecipitateName,
+    wasHeatedWithPbI2: nextWasHeatedWithPbI2,
+    goldenRainCrystallized: isGoldenRainCrystallized,
+    titrationEndpointReachedAt: isFaintPinkEndpoint ? (vessel.titrationEndpointReachedAt || Date.now()) : null,
+    titrationEndpointFaded: isFaintPinkEndpoint ? Boolean(vessel.titrationEndpointFaded) : false,
     gasBubbles: customGas,
     gasColorHex: hasCuHno3Conc ? '#9a3412' : parsedGas ? parsedGas.color : '#ffffff',
     gasName: customGasName,
@@ -642,8 +890,15 @@ function evaluateVesselWithEngine(vessel: LabVessel3D): LabVessel3D {
     hasVapor: computedHasVapor,
     flameTestColorHex: flameColor,
     flameTestLabel: flameLabel,
-    temperature: Number(Math.min(125, computedTemp).toFixed(1)),
-    ph: Number((hasK && hasWater && !hasAcid ? Math.max(result.phValue, 13.2) : result.phValue).toFixed(1)),
+    temperature: Number(Math.min(250, computedTemp).toFixed(1)),
+    ph: Number(
+      (exactTitrationPh !== null
+        ? exactTitrationPh
+        : hasK && hasWater && !hasAcid
+        ? Math.max(result.phValue, 13.2)
+        : result.phValue
+      ).toFixed(2)
+    ),
     reactionIntensity: Number(intensity.toFixed(2)),
     reactionLevel,
     hasExploded: vessel.isShattered || hasExploded,
@@ -956,6 +1211,7 @@ const EXTRA_CURRICULUM_PRESETS_3D: GuidedExperimentPreset[] = [
         narration: 'Cathode (-): 2H₂O + 2e → H₂↑ + 2OH⁻. Anode (+): 2Cl⁻ → Cl₂↑ + 2e.',
         vesselIndex: 0,
         electrolyze: true,
+        membrane: true,
       },
       {
         instruction: 'Bước 3: Quan sát khí H₂ và Cl₂ thoát ra ở hai điện cực.',
@@ -968,27 +1224,34 @@ const EXTRA_CURRICULUM_PRESETS_3D: GuidedExperimentPreset[] = [
   {
     id: 'golden_rain_pbi2',
     title: '✨ Mưa Vàng Lấp Lánh: Pb(NO₃)₂ + 2KI → PbI₂↓',
-    description: 'Hàng trăm tinh thể lục giác Chì(II) iodide ánh kim vàng óng rơi xoay lấp lánh trong bình tam giác.',
+    description: 'Tạo kết tủa vàng đục PbI₂ ở nhiệt độ thường, đun nóng hòa tan hoàn toàn rồi để nguội chậm kết tinh thành cơn mưa vàng lấp lánh.',
     vesselKind: 'erlenmeyer',
     isShowcase: true,
-    visualTag: 'Tinh thể ánh kim 4K',
+    visualTag: 'Kết tinh ánh kim 4K',
     steps: [
       {
-        instruction: 'Bước 1: Rót 80 mL dung dịch Lead(II) nitrate Pb(NO₃)₂ trong suốt vào bình tam giác.',
+        instruction: 'Bước 1: Rót 60 mL dung dịch Lead(II) nitrate Pb(NO₃)₂ trong suốt vào bình tam giác.',
         narration: 'Dung dịch muối Pb(NO₃)₂ chứa ion Pb²⁺ hoàn toàn không màu, trong vắt.',
         vesselIndex: 0,
-        addChem: { chemId: 'pbno32', volumeMl: 80, molarity: 0.5 },
+        addChem: { chemId: 'pbno32', volumeMl: 60, molarity: 0.5 },
       },
       {
-        instruction: 'Bước 2: Rót 80 mL dung dịch Potassium iodide (KI) vào bình.',
-        narration: 'Ngay lập tức xuất hiện cơn mưa tinh thể lục giác PbI₂ màu vàng ánh kim lấp lánh tuyệt đẹp!',
+        instruction: 'Bước 2: Rót 60 mL dung dịch Potassium iodide (KI) vào bình ở nhiệt độ thường.',
+        narration: 'Xuất hiện kết tủa vàng đục PbI₂↓ (chưa lấp lánh vì các hạt kết tủa vô định hình nhỏ li ti).',
         vesselIndex: 0,
-        addChem: { chemId: 'ki', volumeMl: 80, molarity: 1.0 },
+        addChem: { chemId: 'ki', volumeMl: 60, molarity: 1.0 },
       },
       {
-        instruction: 'Bước 3: Quan sát cơn mưa vàng óng ánh lắng xuống đáy bình.',
-        narration: 'Hoàn thành! Pb(NO₃)₂ + 2KI → PbI₂↓ (mưa vàng óng ánh) + 2KNO₃. Hãy xoay camera để ngắm ánh kim phản xạ!',
+        instruction: 'Bước 3: Đun nóng bình tam giác để hòa tan hoàn toàn kết tủa PbI₂.',
+        narration: 'Khi tăng nhiệt độ lên gần 100°C, độ tan của PbI₂ tăng mạnh nên kết tủa vàng tan hết tạo dung dịch trong suốt.',
         vesselIndex: 0,
+        heat: true,
+      },
+      {
+        instruction: 'Bước 4: Tắt đèn và để nguội từ từ — quan sát cơn mưa tinh thể vàng óng ánh!',
+        narration: 'Hoàn thành! Khi nguội chậm, PbI₂ kết tinh thành hàng trăm tinh thể lục giác ánh kim vàng rực rỡ rơi lấp lánh ("Cơn mưa vàng").',
+        vesselIndex: 0,
+        heat: false,
         observe: true,
       },
     ],
@@ -1113,6 +1376,130 @@ const EXTRA_CURRICULUM_PRESETS_3D: GuidedExperimentPreset[] = [
     ],
   },
   {
+    id: 'acid_base_titration',
+    title: '⚖️ Chuẩn Độ Acid – Base (HCl + NaOH · Phenolphthalein — Hóa 11)',
+    description: 'Buret 50 mL chứa NaOH 0,2 M chuẩn độ 50 mL HCl 0,1 M (+ 40 mL nước cất cho mực lỏng rõ nét) trong bình tam giác. Công thức: C_acid·V_acid·z_acid = C_base·V_base·z_base.',
+    vesselKind: 'erlenmeyer',
+    withBurette: { chemId: 'naoh_1m', molarity: 0.2, volumeMl: 50 },
+    isShowcase: true,
+    visualTag: 'Chuẩn độ Hóa 11',
+    steps: [
+      {
+        instruction: 'Bước 1: Lấy chính xác 50 mL HCl 0,1 M và thêm 40 mL nước cất vào Bình tam giác đặt dưới Buret (Buret đã nạp sẵn 50 mL NaOH 0,2 M).',
+        narration: 'Thêm nước cất giúp quan sát màu dung dịch trong bình tam giác thật rõ mà KHÔNG làm thay đổi số mol H⁺ (n_H⁺ = 0,005 mol; pH ≈ 1,25).',
+        vesselIndex: 0,
+        addChem: { chemId: 'hcl_1m', volumeMl: 50, molarity: 0.1 },
+        extraChems: [{ chemId: 'h2o_distilled', volumeMl: 40, molarity: 1 }],
+      },
+      {
+        instruction: 'Bước 2: Nhỏ 3 giọt (0,15 mL) chất chỉ thị Phenolphthalein vào bình tam giác.',
+        narration: 'Trong môi trường acid (pH < 8,2), Phenolphthalein hoàn toàn không màu.',
+        vesselIndex: 0,
+        addChem: { chemId: 'ind_phenolphthalein', volumeMl: 0.15, molarity: 0.1 },
+      },
+      {
+        instruction: 'Bước 3: Mở khóa Buret nhỏ 22,0 mL NaOH 0,2 M vào bình tam giác (tay lắc tròn nhẹ bình tam giác, không dùng đũa khuấy).',
+        narration: 'Phản ứng trung hòa H⁺ + OH⁻ → H₂O đang diễn ra. HCl còn dư nên pH ≈ 2,27, dung dịch vẫn trong suốt. Khi gần 25 mL cần nhỏ chậm từng giọt!',
+        vesselIndex: 0,
+        titrateMl: 22.0,
+      },
+      {
+        instruction: 'Bước 4: Nhỏ chậm từng giọt thêm 3,15 mL NaOH 0,2 M (tổng V = 25,15 mL) — vừa chạm điểm tương đương!',
+        narration: '🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG! Dung dịch chuyển sang HỒNG NHẠT BỀN VỮNG (~30 giây)! Khóa buret, tính C(HCl) = (0,2 × 25,0) / 50 = 0,10 M. (Lưu ý: lặp lại 3 lần lấy trung bình).',
+        vesselIndex: 0,
+        titrateMl: 3.15,
+        observe: true,
+      },
+      {
+        instruction: 'Bước 5: (Minh họa sai số) Nhỏ dư thêm 4,0 mL NaOH 0,2 M để thấy hiện tượng quá điểm tương đương.',
+        narration: '⚠️ Dư OH⁻ làm pH > 11,8 khiến dung dịch chuyển HỒNG CÁNH SEN ĐẬM — vượt quá điểm tương đương!',
+        vesselIndex: 0,
+        titrateMl: 4.0,
+        observe: true,
+      },
+    ],
+  },
+  {
+    id: 'redox_titration_kmno4',
+    title: '🟣 Chuẩn Độ Oxygen Hóa – Khử: FeSO₄ + KMnO₄ (Hóa học 12)',
+    description: 'Chuẩn độ 50 mL dung dịch Iron(II) sulfate (FeSO₄ 0,1 M) trong 40 mL H₂SO₄ loãng bằng dung dịch chuẩn thuốc tím KMnO₄ 0,05 M (tự chỉ thị). 1·C(Fe²⁺)·V(Fe²⁺) = 5·C(MnO₄⁻)·V(MnO₄⁻).',
+    vesselKind: 'erlenmeyer',
+    withBurette: { chemId: 'kmno4', molarity: 0.05, volumeMl: 50 },
+    isShowcase: true,
+    visualTag: 'Chuẩn độ Hóa 12',
+    steps: [
+      {
+        instruction: 'Bước 1: Đong 50 mL dung dịch FeSO₄ 0,1 M vào Bình tam giác đặt dưới Buret (Buret khóa thủy tinh nạp sẵn 50 mL KMnO₄ 0,05 M màu tím đậm).',
+        narration: 'Dung dịch Iron(II) sulfate (FeSO₄) có màu xanh lục rất nhạt (n_Fe²⁺ = 0,005 mol).',
+        vesselIndex: 0,
+        addChem: { chemId: 'feso4', volumeMl: 50, molarity: 0.1 },
+      },
+      {
+        instruction: 'Bước 2: Acid hóa bằng cách thêm 40 mL dung dịch H₂SO₄ loãng (1 M) vào bình tam giác.',
+        narration: 'Môi trường H⁺ dư đảm bảo MnO₄⁻ bị khử hoàn toàn về Mn²⁺ không màu (tránh tạo kết tủa nâu MnO₂). Không cần chất chỉ thị ngoài vì KMnO₄ tự chỉ thị!',
+        vesselIndex: 0,
+        addChem: { chemId: 'h2so4_1m', volumeMl: 40, molarity: 1.0 },
+      },
+      {
+        instruction: 'Bước 3: Mở khóa Buret nhỏ 18,0 mL KMnO₄ 0,05 M vào bình tam giác và lắc đều bình.',
+        narration: '10FeSO₄ + 2KMnO₄ + 8H₂SO₄ → 5Fe₂(SO₄)₃ + 2MnSO₄ + K₂SO₄ + 8H₂O. Màu tím KMnO₄ vừa rơi xuống đã mất màu ngay, dung dịch chuyển vàng rất nhạt của Fe³⁺.',
+        vesselIndex: 0,
+        titrateMl: 18.0,
+      },
+      {
+        instruction: 'Bước 4: Nhỏ chậm từng giọt thêm 2,2 mL KMnO₄ 0,05 M (tổng V = 20,2 mL) — đạt điểm tương đương!',
+        narration: '🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG! Dư 1 giọt KMnO₄ làm dung dịch xuất hiện màu HỒNG NHẠT bền ~30 giây! Tính C(FeSO₄) = (5 × 0,05 × 20,0) / 50 = 0,10 M.',
+        vesselIndex: 0,
+        titrateMl: 2.2,
+        observe: true,
+      },
+      {
+        instruction: 'Bước 5: (Minh họa sai số) Nhỏ dư thêm 4,0 mL KMnO₄ 0,05 M để thấy màu tím đậm khi vượt điểm tương đương.',
+        narration: '⚠️ Dư KMnO₄ làm dung dịch chuyển sang TÍM ĐẬM thuốc tím. Thực hành thực tế phải dừng ở màu hồng nhạt và lặp lại 3 lần lấy thể tích trung bình!',
+        vesselIndex: 0,
+        titrateMl: 4.0,
+        observe: true,
+      },
+    ],
+  },
+  {
+    id: 'weak_acid_titration',
+    title: '🍋 Chuẩn Độ Giấm Ăn (CH₃COOH + NaOH · Phenolphthalein)',
+    description: 'Xác định nồng độ Acetic acid (CH₃COOH) trong giấm ăn bằng dung dịch chuẩn NaOH 0,2 M trên Buret 50 mL. Điểm tương đương có pH ≈ 8,72.',
+    vesselKind: 'erlenmeyer',
+    withBurette: { chemId: 'naoh_1m', molarity: 0.2, volumeMl: 50 },
+    isShowcase: true,
+    visualTag: 'Chuẩn độ Acid yếu',
+    steps: [
+      {
+        instruction: 'Bước 1: Lấy 50 mL dung dịch CH₃COOH 0,1 M và thêm 40 mL nước cất vào bình tam giác dưới Buret NaOH 0,2 M.',
+        narration: 'CH₃COOH là acid yếu (Ka = 1,8×10⁻⁵) nên pH ban đầu khoảng 2,9; mực lỏng 90 mL giúp quan sát rõ sự chuyển màu.',
+        vesselIndex: 0,
+        addChem: { chemId: 'ch3cooh', volumeMl: 50, molarity: 0.1 },
+        extraChems: [{ chemId: 'h2o_distilled', volumeMl: 40, molarity: 1 }],
+      },
+      {
+        instruction: 'Bước 2: Nhỏ 3 giọt (0,15 mL) Phenolphthalein làm chất chỉ thị.',
+        narration: 'Phenolphthalein (khoảng đổi màu pH 8,3–10) là chỉ thị chuẩn cho phép chuẩn độ acid yếu bằng base mạnh!',
+        vesselIndex: 0,
+        addChem: { chemId: 'ind_phenolphthalein', volumeMl: 0.15, molarity: 0.1 },
+      },
+      {
+        instruction: 'Bước 3: Mở khóa Buret nhỏ 22,0 mL NaOH 0,2 M vào bình tam giác và lắc đều bình (vùng đệm CH₃COOH/CH₃COO⁻).',
+        narration: 'Hệ đệm CH₃COOH / CH₃COONa giữ pH ≈ 5,6, dung dịch vẫn trong suốt không màu.',
+        vesselIndex: 0,
+        titrateMl: 22.0,
+      },
+      {
+        instruction: 'Bước 4: Nhỏ chậm từng giọt thêm 3,0 mL NaOH 0,2 M (tổng V = 25,0 mL) — đạt điểm tương đương!',
+        narration: '🎯 ĐẠT ĐIỂM TƯƠNG ĐƯƠNG! Muối CH₃COONa thủy phân tạo pH ≈ 8,72 làm Phenolphthalein chuyển HỒNG NHẠT BỀN VỮNG! Suy ra C(CH₃COOH) = (0,2 × 25,0) / 50 = 0,10 M.',
+        vesselIndex: 0,
+        titrateMl: 3.0,
+        observe: true,
+      },
+    ],
+  },
+  {
     id: 'cu_hno3_conc',
     title: '🌫️ Cột Khí NO₂ Nâu Đỏ: Copper + HNO₃ đặc',
     description: 'Thanh đồng ánh kim tan trong HNO₃ đặc tạo dung dịch xanh ngọc lam và đám mây khí NO₂ nâu đỏ dày đặc.',
@@ -1215,7 +1602,7 @@ const VESSEL_LABEL_MAP: Record<VesselKind, string> = {
 const VESSEL_MAX_VOL_MAP: Record<VesselKind, number> = {
   beaker: 250,
   erlenmeyer: 250,
-  test_tube: 50,
+  test_tube: 20,
   volumetric_flask: 250,
   graduated_cylinder: 100,
   round_flask: 250,
@@ -1268,18 +1655,18 @@ function createDefaultVessels(kind: VesselKind = 'beaker'): LabVessel3D[] {
 }
 
 const BENCH_REAGENT_SLOTS: Array<[number, number, number]> = [
-  [-0.78, 0, 0.44],
-  [0.78, 0, 0.44],
-  [-1.12, 0, -0.02],
-  [1.12, 0, -0.02],
-  [-0.56, 0, 0.82],
-  [0.56, 0, 0.82],
-  [-1.46, 0, 0.44],
-  [1.46, 0, 0.44],
-  [-0.96, 0, 0.88],
-  [0.96, 0, 0.88],
-  [-1.82, 0, 0.08],
-  [1.82, 0, 0.08],
+  [-0.64, 0, 0.42],
+  [0.64, 0, 0.42],
+  [-0.96, 0, 0.14],
+  [0.96, 0, 0.14],
+  [-0.52, 0, 0.78],
+  [0.52, 0, 0.78],
+  [-1.08, 0, 0.52],
+  [1.08, 0, 0.52],
+  [-0.86, 0, 0.88],
+  [0.86, 0, 0.88],
+  [-1.32, 0, 0.25],
+  [1.32, 0, 0.25],
 ];
 
 function findOpenBenchSlot(
@@ -1383,12 +1770,17 @@ interface Lab3DStore {
   ) => void;
   pourBetweenVessels: (fromId: string, toId: string) => void;
   toggleHeatVessel: (vesselId: string) => void;
+  setVesselTargetTemp: (vesselId: string, tempC: number) => void;
   setVesselHeaterMode: (vesselId: string, mode: 'burner' | 'hotplate') => void;
   toggleTripodVessel: (vesselId: string) => void;
   toggleMembraneVessel: (vesselId: string) => void;
   toggleFlameLoopVessel: (vesselId: string) => void;
   toggleStirVessel: (vesselId: string) => void;
   toggleElectrolyzeVessel: (vesselId: string) => void;
+  titrateFromBurette: (dropVolumeMl: number) => void;
+  fillBuretteStandard: (chemId: string, molarity?: number) => void;
+  resetBuretteCounter: () => void;
+  fadeTitrationEndpoint: (vesselId: string) => void;
   resetLab: () => void;
 
   selectGuidedPreset: (presetId: string) => void;
@@ -1397,6 +1789,36 @@ interface Lab3DStore {
   prevGuidedStep: () => void;
   setIsPlayingGuided: (playing: boolean) => void;
   loadPresetInto3D: (presetId: string) => void;
+}
+
+function createVesselsForPreset(preset?: GuidedExperimentPreset): LabVessel3D[] {
+  const base = createDefaultVessels(preset?.vesselKind || 'beaker');
+  if (!preset?.withBurette) return base;
+  const buretteBase = createDefaultVessels('burette')[0];
+  const vol = preset.withBurette.volumeMl ?? 50;
+  const titrantLabel =
+    preset.withBurette.chemId === 'kmno4'
+      ? `KMnO₄ ${preset.withBurette.molarity}M`
+      : preset.withBurette.chemId === 'hcl_1m'
+      ? `HCl ${preset.withBurette.molarity}M`
+      : `NaOH ${preset.withBurette.molarity}M`;
+  const filledBurette: LabVessel3D = evaluateVesselWithEngine({
+    ...buretteBase,
+    id: 'vessel_2',
+    label: `Buret chuẩn độ (50 mL · ${titrantLabel})`,
+    position: [0, 0, 0],
+    buretteDispensedMl: 0,
+    contents: [
+      {
+        chemId: preset.withBurette.chemId,
+        rawChemId: preset.withBurette.chemId,
+        volumeMl: vol,
+        molarity: preset.withBurette.molarity,
+        massGrams: 0,
+      },
+    ],
+  });
+  return [base[0], filledBurette];
 }
 
 export const useLab3DStore = create<Lab3DStore>((set, get) => ({
@@ -1410,7 +1832,7 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
   activePresetId: GUIDED_PRESETS_3D[0]?.id || '',
   guidedStepIndex: -1,
   isPlayingGuided: false,
-  isAiChatOpen: true,
+  isAiChatOpen: false,
   safetyAlert: null,
   explosionEvent: null,
   pouringState: null,
@@ -2082,7 +2504,27 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
 
   toggleHeatVessel: (vesselId) => {
     const updated = get().vessels.map((v) =>
-      v.id === vesselId ? evaluateVesselWithEngine({ ...v, isHeated: !v.isHeated }) : v
+      v.id === vesselId
+        ? evaluateVesselWithEngine({
+            ...v,
+            isHeated: !v.isHeated,
+            targetTemperature: v.targetTemperature ?? (v.kind === 'test_tube' && v.contents.some((c) => c.chemId === 'tollens') ? 65 : 100),
+          })
+        : v
+    );
+    set({ vessels: updated });
+  },
+
+  setVesselTargetTemp: (vesselId, tempC) => {
+    const clamped = Math.max(25, Math.min(250, Math.round(tempC)));
+    const updated = get().vessels.map((v) =>
+      v.id === vesselId
+        ? evaluateVesselWithEngine({
+            ...v,
+            isHeated: clamped > 25 ? true : v.isHeated,
+            targetTemperature: clamped,
+          })
+        : v
     );
     set({ vessels: updated });
   },
@@ -2151,6 +2593,91 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     set({ vessels: updated });
   },
 
+  fillBuretteStandard: (chemId, molarity = 0.1) => {
+    const vessels = get().vessels;
+    const burette = vessels.find((v) => v.kind === 'burette');
+    if (!burette) return;
+    sound.playDropSound();
+    const updated = vessels.map((v) =>
+      v.id === burette.id
+        ? evaluateVesselWithEngine({
+            ...v,
+            contents: [{ chemId, rawChemId: chemId, volumeMl: 50, molarity, massGrams: 0 }],
+            buretteDispensedMl: 0,
+          })
+        : v
+    );
+    set({ vessels: updated });
+  },
+
+  resetBuretteCounter: () => {
+    set({
+      vessels: get().vessels.map((v) =>
+        v.kind === 'burette' ? { ...v, buretteDispensedMl: 0 } : v
+      ),
+    });
+  },
+
+  fadeTitrationEndpoint: (vesselId) => {
+    set((s) => ({
+      vessels: s.vessels.map((v) =>
+        v.id === vesselId && v.titrationEndpointReachedAt && !v.titrationEndpointFaded
+          ? evaluateVesselWithEngine({ ...v, titrationEndpointFaded: true })
+          : v
+      ),
+    }));
+  },
+
+  titrateFromBurette: (dropVolumeMl) => {
+    const vessels = get().vessels;
+    const burette = vessels.find((v) => v.kind === 'burette');
+    if (!burette || burette.contents.length === 0 || burette.liquidVolumeMl <= 0) return;
+    const receiver =
+      vessels.find((v) => v.id === get().selectedVesselId && v.id !== burette.id) ||
+      vessels.find((v) => v.id !== burette.id);
+    if (!receiver || receiver.isShattered) return;
+
+    const actualDrop = Number(Math.min(dropVolumeMl, burette.liquidVolumeMl).toFixed(2));
+    if (actualDrop <= 0) return;
+
+    const primary = burette.contents[0];
+    const remainingRatio = Math.max(0, (burette.liquidVolumeMl - actualDrop) / Math.max(0.01, burette.liquidVolumeMl));
+
+    sound.playDropSound();
+    const updated = vessels.map((v) => {
+      if (v.id === burette.id) {
+        const nextContents = v.contents
+          .map((c) => ({ ...c, volumeMl: Number((c.volumeMl * remainingRatio).toFixed(2)) }))
+          .filter((c) => c.volumeMl > 0.01);
+        return evaluateVesselWithEngine({
+          ...v,
+          contents: nextContents,
+          buretteDispensedMl: Number(((v.buretteDispensedMl || 0) + actualDrop).toFixed(2)),
+        });
+      }
+      if (v.id === receiver.id) {
+        // Auto-align receiver directly under burette tip for realistic titration!
+        const alignedPos: [number, number, number] = [burette.position[0], 0, burette.position[2]];
+        return evaluateVesselWithEngine({
+          ...v,
+          position: alignedPos,
+          contents: [
+            ...v.contents,
+            {
+              chemId: primary.chemId,
+              rawChemId: primary.rawChemId || primary.chemId,
+              volumeMl: actualDrop,
+              molarity: primary.molarity || 0.1,
+              massGrams: 0,
+            },
+          ],
+        });
+      }
+      return v;
+    });
+    set({ vessels: updated, selectedVesselId: receiver.id });
+  },
+
   resetLab: () =>
     set({
       vessels: createDefaultVessels(),
@@ -2168,7 +2695,7 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
   selectGuidedPreset: (presetId) => {
     const preset = GUIDED_PRESETS_3D.find((p) => p.id === presetId);
     set({
-      vessels: createDefaultVessels(preset?.vesselKind || 'beaker'),
+      vessels: createVesselsForPreset(preset),
       selectedVesselId: 'vessel_1',
       benchReagents: [],
       selectedReagentId: null,
@@ -2187,7 +2714,7 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     set({
       interactionMode: 'guided',
       activePresetId: preset.id,
-      vessels: createDefaultVessels(preset.vesselKind || 'beaker'),
+      vessels: createVesselsForPreset(preset),
       selectedVesselId: 'vessel_1',
       benchReagents: [],
       selectedReagentId: null,
@@ -2229,7 +2756,12 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
         addChemicalToVessel(targetVessel.id, extra);
       }
     }
-    if (step.heat && targetVessel && !targetVessel.isHeated) {
+    if (typeof step.titrateMl === 'number' && step.titrateMl > 0) {
+      get().titrateFromBurette(step.titrateMl);
+    }
+    if (step.heat === true && targetVessel && !targetVessel.isHeated) {
+      toggleHeatVessel(targetVessel.id);
+    } else if (step.heat === false && targetVessel && targetVessel.isHeated) {
       toggleHeatVessel(targetVessel.id);
     }
     if (step.stir && targetVessel && !targetVessel.isStirring) {
@@ -2237,6 +2769,9 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     }
     if (step.electrolyze && targetVessel && !targetVessel.isElectrolyzing) {
       toggleElectrolyzeVessel(targetVessel.id);
+    }
+    if (typeof step.membrane === 'boolean' && targetVessel && Boolean(targetVessel.hasMembrane) !== step.membrane) {
+      get().toggleMembraneVessel(targetVessel.id);
     }
     if (step.observe) {
       sound.playSuccessChime();
@@ -2272,7 +2807,7 @@ export const useLab3DStore = create<Lab3DStore>((set, get) => ({
     set({
       interactionMode: 'guided',
       activePresetId: found.id,
-      vessels: createDefaultVessels(found.vesselKind || 'beaker'),
+      vessels: createVesselsForPreset(found),
       selectedVesselId: 'vessel_1',
       benchReagents: [],
       selectedReagentId: null,

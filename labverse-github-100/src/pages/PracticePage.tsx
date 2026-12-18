@@ -74,7 +74,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ memeMode }) => {
       balanced: '2KMnO4 + 16HCl -> 2KCl + 2MnCl2 + 5Cl2 + 8H2O'
     },
     {
-      label: currentLang === 'en' ? 'Al + H₂SO₄ → Al₂(SO₄)₃ + H₂ (Aluminum acid displacement)' : 'Al + H₂SO₄ → Al₂(SO₄)₃ + H₂ (Nhôm tác dụng axit)',
+      label: currentLang === 'en' ? 'Al + H₂SO₄ → Al₂(SO₄)₃ + H₂ (Aluminum acid displacement)' : 'Al + H₂SO₄ → Al₂(SO₄)₃ + H₂ (Nhôm tác dụng acid)',
       eq: 'Al + H2SO4 -> Al2(SO4)3 + H2',
       balanced: '2Al + 3H2SO4 -> Al2(SO4)3 + 3H2'
     },
@@ -94,7 +94,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ memeMode }) => {
     {
       label: currentLang === 'en'
         ? '[Grade 10] Cl₂ + NaBr → NaCl + Br₂ (Halogen Displacement)'
-        : '[THPT Lớp 10] Cl₂ + NaBr → NaCl + Br₂ (Clo đẩy Brom khỏi muối - Halogen)',
+        : '[THPT Lớp 10] Cl₂ + NaBr → NaCl + Br₂ (Chlorine đẩy Bromine khỏi muối - Halogen)',
       eq: 'Cl2 + NaBr -> NaCl + Br2',
       balanced: 'Cl2 + 2NaBr -> 2NaCl + Br2'
     },
@@ -129,7 +129,7 @@ export const PracticePage: React.FC<PracticePageProps> = ({ memeMode }) => {
     {
       label: currentLang === 'en'
         ? '[Grade 12] C₆H₅NH₂ + Br₂ → C₆H₂Br₃NH₂↓ + HBr (Aniline White Precipitate)'
-        : '[THPT Lớp 12] C₆H₅NH₂ + Br₂ → C₆H₂Br₃NH₂↓ + HBr (Nhận biết Anilin bằng nước Brom tạo kết tủa trắng)',
+        : '[THPT Lớp 12] C₆H₅NH₂ + Br₂ → C₆H₂Br₃NH₂↓ + HBr (Nhận biết Aniline bằng nước Bromine tạo kết tủa trắng)',
       eq: 'C6H5NH2 + Br2 -> C6H2Br3NH2 + HBr',
       balanced: 'C6H5NH2 + 3Br2 -> C6H2Br3NH2 + 3HBr'
     },
